@@ -22,6 +22,9 @@ crashmetrics.energy
     Energy and force-displacement metrics.
 crashmetrics.lsdyna, crashmetrics.d3hsp
     LS-DYNA glstat, matsum and d3hsp readers.
+crashmetrics.strength
+    Homologation strength checks by Regulation and series: UN R14 09
+    anchorages, R17 08 seats, R21 01 interior fittings, R12 04 steering.
 crashmetrics.binout
     LS-DYNA binout files: every output as the ASCII readers return it.
 crashmetrics.lsdyna_ascii

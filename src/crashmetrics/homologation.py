@@ -129,6 +129,9 @@ class Requirement:
     """True or False, or None if not assessed."""
     unit: str = ""
     note: str = ""
+    relation: str = "<="
+    """How value and limit compare: ``"<="`` (at most) or ``">="`` (at
+    least)."""
 
 
 @dataclass(frozen=True)
@@ -188,7 +191,7 @@ class ComplianceResult:
                     "required" if r.limit else "not allowed")
             else:
                 shown = f"{r.value:.4g}"
-                lim = f"<= {r.limit:.4g}" if r.limit is not None else ""
+                lim = f"{r.relation} {r.limit:.4g}" if r.limit is not None else ""
             util = f"{r.utilisation:6.0%}" if r.utilisation is not None else " " * 6
             mark = "ok  " if r.passed else "FAIL"
             lines.append(f"  {r.name:{width}} {shown:>10} {r.unit:5} {lim:12} {util} "
@@ -208,7 +211,8 @@ def combine(regulation: str, *results: ComplianceResult) -> ComplianceResult:
         for key, req in res.requirements.items():
             name = f"{part}: {key}"
             merged[name] = Requirement(name, req.clause, req.value, req.limit,
-                                       req.utilisation, req.passed, req.unit, req.note)
+                                       req.utilisation, req.passed, req.unit, req.note,
+                                       req.relation)
         notes.extend(f"{part}: {n}" for n in res.notes)
     return ComplianceResult(regulation, merged, tuple(notes))
 

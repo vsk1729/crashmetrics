@@ -68,6 +68,7 @@ every scoring module; that is not repeated in each row below.
 | Bharat NCAP adult occupant, rating | Frontal and side scores worked by hand; exceedance curves; balance, capping and qualifier rules | Hand calculation | `test_bncap.py`, `test_bncap_channels.py`, `test_bncap_report.py` |
 | Bharat NCAP child occupant, complete rating | Clause by clause against AIS-197 Annexures V, VI and VIII, including the standard's own CRS installation example | Protocol example | `test_bncap_cop.py` |
 | UN R94, R95, R135, EV safety | Limit values; hand cases at and around each limit | Hand calculation | `test_homologation.py` |
+| UN R14, R17, R21, R12 strength checks | Loads from the tables; holding times of ramps and plateaus; anchorage positions against both R14 planes; interpolation at 373 N m; half-sine headform pulses with exact time above 80 g; cumulative against continuous 3 ms | Hand calculation | `test_strength.py` |
 
 ## Vehicle pulse, energy and intrusion
 
@@ -127,7 +128,7 @@ checks are described in the guides and are not part of the test suite.
 
 ## The examples
 
-All 36 example scripts run in the test suite, and their printed output
+All 37 example scripts run in the test suite, and their printed output
 must match the files shown in the guides character for character
 (`test_examples.py`). So every number in the documentation is the
 number the current code prints.

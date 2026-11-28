@@ -36,6 +36,7 @@ dataclass, so `dataclasses.asdict(result)` turns it into a plain dict.
 | [`whiplash`](whiplash.md) | BioRID NIC and Nkm, 2026 rear impact score |
 | [`bncap_cop` and `bncap_rating`](bncap_cop.md) | Bharat NCAP child occupant protection and complete rating with safety assist |
 | [`homologation`](homologation.md) | UN R94 / AIS-098, UN R95 / AIS-099, UN R135 and post-crash electrical safety checks |
+| [`strength`](strength.md) | Homologation strength checks, named by Regulation and series: UN R14 09 (anchorages), R17 08 (seats, head restraints, luggage), R21 01 (interior fittings), R12 04 (steering, AIS-096) |
 | [`intrusion`](intrusion.md) | Intrusion relative to the vehicle, node distances |
 | [`correlation`](correlation.md) | ISO/TS 18571, CC rating, error measures |
 | [`features`](features.md) | Signal shape features, feature tables, CSV / pandas / NumPy output |

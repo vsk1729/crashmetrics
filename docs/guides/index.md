@@ -21,6 +21,7 @@ its real output (the test suite checks that output on every change).
 | [Features for machine learning](ml-features.md) | Turn runs into a feature table of criteria, signal shape and design parameters for ML models | `11_ml_features.py` |
 | [Test-versus-CAE correlation](test-cae-correlation.md) | Rate CAE against test signals with ISO/TS 18571, the CC rating and error measures | `12_test_cae_correlation.py` |
 | [Intrusion measurement](intrusion.md) | Measure pedal, steering column, A-pillar and footwell intrusion relative to the vehicle, from CAE or before/after test measurements | `13_intrusion.py` |
+| [Homologation strength checks](strength-checks.md) | Check seat belt anchorage pulls (UN R14), seat and head restraint strength (R17), interior head impacts (R21) and steering impacts (R12 / AIS-096) from CAE or test, series by series | `37_strength_checks.py` |
 | [Homologation compliance](homologation.md) | Check UN R94 / AIS-098, UN R95 / AIS-099, UN R135 and post-crash electrical safety, requirement by requirement | `14_homologation.py` |
 | [Euro NCAP side and far side](euroncap-side.md) | Score the 2026 AE-MDB, pole and far side tests (35 points) with modifiers, robustness and the far side rules | `15_euroncap_side.py` |
 | [Bharat NCAP child occupant and complete rating](bharat-ncap-cop.md) | Score child occupant protection (dynamic, CRS installation, vehicle based) and apply the safety assist qualifiers to the stars | `16_bharat_ncap_cop_rating.py` |
