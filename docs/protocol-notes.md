@@ -256,6 +256,30 @@ Virtual Testing Protocol v1.0.2 and Frontal Impact Protocol v1.2.
 | Not assessed | | A requirement without a value is reported as not assessed and does not count as passed | Check `complete` |
 | R137 | Full-width frontal | Dummy limits not included until checked against the regulation text; electrical safety is the same as R94 5.2.8 | |
 
+## Homologation strength checks (UN R14, R17, R21, R12)
+
+Each function is named after the Regulation and the series whose text
+was used. Sources: UN R14 as published in the EU Official Journal (OJ L
+324, 13.12.2019, text up to the 09 series, in force 29 December 2018);
+UN R12 (04 series), R17 (08 series) and R21 (01 series) in the
+consolidated English texts of Japan's Ministry of Land, Infrastructure,
+Transport and Tourism. UN R14 has amendments notified up to 2025 and
+UN R17 has 09, 10 and 11 series; they are not covered until their texts
+are checked.
+
+| Topic | Source | crashmetrics | Change it |
+| --- | --- | --- | --- |
+| R14 holding | Loads ± 20 daN, held "not less than 0,2 second" (6.3.3) | Longest continuous time at or above target − 20 daN, at least 0.2 s; a peak above target + 20 daN is noted | `hold=` (noted on the sheet) |
+| R14 application time | Full load as rapidly as possible, within 60 s (4 s on request) | Not checked (CAE time is usually scaled) | |
+| ⚠️ R14 upper anchorage | Not forward of the plane through the R point and point C, or the plane through the R point inclined 10° forward (7.1.1) | Signed distance of the anchorage path from the plane; point C taken as vertically above the R point (plane vertical); vertical axis z | `plane=`, `forward=` |
+| R14 not checked | Lower anchorage spacing and upper anchorage location during the test (5.4.2.5, 5.4.3.6) | Not checked | |
+| R17 head restraint | X less than 102 mm under 373 N m (5.12, 6.4.3.3) | X interpolated where the moment first reaches 373 N m; strict "less than" | |
+| R17 and R21 headform | 80 g "continuously" for more than 3 ms | Longest single interval at or above 80 g, at most 3 ms | |
+| R12 headform | 80 g "cumulative" for more than 3 ms; below 120 g with CFC 600 | Total time at or above 80 g, at most 3 ms; peak after CFC 600, strictly below 120 g | `cfc=None` for filtered input |
+| ⚠️ R12 body block | "shall not exceed 1,111 daN" (5.2) | Peak force ≤ 11 110 N; no time exemption applied | |
+| Test conditions | Impact speeds (R21 24.1 / 19.3 km/h, R12 48.3–53.1 and 24.1 km/h) | Checked when the run's speed is given | |
+| ⚠️ R17 series | 09 series (2019) changed the luggage test (Annex 9); 10 and 11 series exist | 08 series values; luggage limits 150 / 100 mm as in the 08 text | |
+
 ## Test-versus-CAE correlation (ISO/TS 18571, CC rating)
 
 | Topic | Source | crashmetrics | Change it |

@@ -6,6 +6,22 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `crashmetrics.strength`: homologation strength checks, each named by
+  Regulation and series so later series can be added beside them:
+  UN R14 09 series (`r14_09_test_loads`, `check_r14_09`: anchorage
+  loads per category and seat mass, holding time, upper anchorage
+  against the R-point planes), UN R17 08 series (seat-back moment,
+  20 g / 30 ms deceleration, head restraint, rear-of-seat headform,
+  luggage displacement), UN R21 01 series (headform, projections under
+  37.8 daN), UN R12 04 series (column movement, body block, headform
+  with cumulative 3 ms and CFC 600 peak). Results are the
+  `ComplianceResult` of `crashmetrics.homologation`.
+- `Requirement.relation` ("<=", "<" or ">="), so a requirement can be a
+  minimum (a load held for at least 0.2 s).
+- Guide "Homologation strength checks" and example 37.
+
 ### Project
 
 - Issue forms (bug report, protocol or limit correction, feature

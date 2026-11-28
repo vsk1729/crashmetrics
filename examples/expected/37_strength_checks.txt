@@ -1,0 +1,49 @@
+R14 09 series test loads, M1, anchorages on the seat:
+  torso     13500 N
+  lower     13500 N
+  seat       4707 N
+UN R14 09 series (anchorages): PASS
+  torso_hold                   0.2411 s     >= 0.2          83% ok   [6.3.3, 7.1]  target 13500 N, peak 13520 N
+  lower_hold                   0.2409 s     >= 0.2          83% ok   [6.3.3, 7.1]  target 13500 N, peak 13480 N
+  seat_hold                    0.2437 s     >= 0.2          82% ok   [6.3.3, 7.1]  target 4707 N, peak 4757 N
+  upper_anchorage_position        -18 mm    <= 0                ok   [7.1.1]  furthest forward of the plane through the R point and point C (negative: behind it)
+UN R14 09 series (anchorages): FAIL
+  torso_hold               0.2411 s     >= 0.2          83% ok   [6.3.3, 7.1]  target 13500 N, peak 13520 N
+  lower_hold               0.1509 s     >= 0.2         133% FAIL [6.3.3, 7.1]  target 13500 N, peak 13480 N
+  seat_hold                0.2437 s     >= 0.2          82% ok   [6.3.3, 7.1]  target 4707 N, peak 4757 N
+
+UN R17 08 series (seat-back strength): PASS
+  moment_reached              600 N m   >= 530          88% ok   [6.2.1]
+  no_breakage                 yes       required            ok   [5.15]
+UN R17 08 series (head restraint): PASS
+  displacement_at_373Nm      97.81 mm    < 102           96% ok   [5.12]
+  force_890N                  1100 N     >= 890          81% ok   [6.4.3.6]
+  no_breakage                  yes       required            ok   [5.13]
+UN R17 08 series (energy dissipation): PASS
+  time_above_80g            2.392 ms    <= 3            80% ok   [5.2.3.1]  continuous time above 80 g; peak 86.0 g
+UN R17 08 series (luggage displacement): FAIL
+  head_restraint_forward        135 mm    <= 150          90% ok   [5.16.1]  furthest forward position relative to the R point
+  seat_back_forward             109 mm    <= 100         109% FAIL [5.16.1]  furthest forward position relative to the R point
+  locks_held                    yes       required            ok   [5.16.1]
+
+UN R21 01 series (energy dissipation): PASS
+  time_above_80g            1.691 ms    <= 3            56% ok   [Annex 4, 2.1]  continuous time above 80 g; peak 82.0 g
+  impact_speed               24.1 km/h  >= 24.1        100% ok   [Annex 4, 1.4.2]  the run's speed (test condition)
+UN R21 01 series (projections, component): FAIL
+  hazard switch               8.5 mm    <= 9.5          89% ok   [5.1.5]  projection under 37.8 daN
+  mirror knob                  11 mm    <= 9.5         116% FAIL [5.1.5]  projection under 37.8 daN
+  coat hook                    16 mm    <= 9.5              ok   [5.1.5]  detached under 37.8 daN
+
+UN R12 04 series (frontal impact): PASS
+  rearward                     88 mm    <= 127          69% ok   [5.1]
+  upward                       34 mm    <= 127          27% ok   [5.1]
+  impact_speed               48.6 km/h  >= 48.3             ok   [Annex 3, 2.5]  48.3 to 53.1 km/h (test condition)
+UN R12 04 series (body block): PASS
+  body_block_force      1.035e+04 N     <= 1.111e+04    93% ok   [5.2]  peak at 45.0 ms
+  impact_speed               24.2 km/h  >= 24.1        100% ok   [5.2]  the run's speed (test condition)
+UN R12 04 series (headform): FAIL
+  time_above_80g            3.946 ms    <= 3           132% FAIL [5.3]  cumulative time above 80 g; peak 92.0 g
+  peak                         92 g     < 120           77% ok   [5.3]  as given
+
+Programme X front seat and cockpit: FAIL, 13 requirements, worst headform: time_above_80g
+failures: luggage displacement: seat_back_forward, headform: time_above_80g

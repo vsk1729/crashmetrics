@@ -75,7 +75,7 @@ python -m pip install pandas matplotlib openpyxl
 
 ## Run the examples
 
-The repository has thirty-six runnable examples, with synthetic data except
+The repository has thirty-seven runnable examples, with synthetic data except
 the four LS-DYNA examples (9, 18, 35 and 36), which read real output files,
 binout and keyword decks:
 
