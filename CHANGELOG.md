@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-11-30
+
 ### Added
 
 - `crashmetrics.strength`: homologation strength checks, each named by
@@ -761,7 +763,8 @@ follow [Semantic Versioning](https://semver.org/).
 - `crashmetrics.pedestrian.calculate_hic` for HIC on a refined,
   linearly interpolated time grid.
 
-[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.23.0...main
+[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.24.0...main
+[0.24.0]: https://github.com/vsk1729/crashmetrics/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/vsk1729/crashmetrics/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/vsk1729/crashmetrics/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/vsk1729/crashmetrics/compare/v0.20.0...v0.21.0
