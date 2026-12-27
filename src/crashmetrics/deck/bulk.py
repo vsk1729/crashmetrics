@@ -232,7 +232,9 @@ def _chain_transform(deck: Deck, file: DeckFile) -> NDArray[np.float64] | None:
 class Elements:
     """Elements of one kind: IDs, parts, node IDs (n, nodes per element,
     0 where unused), and the shell thickness given per element (NaN where
-    not given)."""
+    not given). Second-order solids (10-node tetrahedra, 20- and 27-node
+    hexahedra) have their corner nodes in ``nodes`` and the others in
+    ``mid_nodes``."""
 
     kind: str
     ids: IntArray
@@ -240,7 +242,16 @@ class Elements:
     nodes: IntArray
     thickness: FloatArray
     files: tuple[str, ...]
+    second_order: NDArray[np.bool_]
+    """Quadratic solids, also those converted by the solver
+    (``_TET4TOTET10``, ``_H8TOH20``, ``_H8TOH27``)."""
+    mid_nodes: dict[int, tuple[int, ...]]
+    """Index of the element -> its edge, face and centre nodes."""
 
+
+_SOLID_NODES = {"H20": 20, "H27": 27}
+"""Solid options with their number of nodes, 10 per card."""
+_CONVERTED = {"TET4TOTET10", "H8TOH20", "H8TOH27"}
 
 _ELEMENT_LAYOUT = {
     # kind: (nodes, standard widths, extra-card options)
@@ -253,7 +264,7 @@ _ELEMENT_LAYOUT = {
 }
 _EXTRA = {
     "shell": {"THICKNESS": 1, "BETA": 1, "MCID": 1, "OFFSET": 1, "DOF": 1},
-    "solid": {"ORTHO": 2, "DOF": 1},
+    "solid": {"ORTHO": 2, "DOF": 1, **dict.fromkeys([*_SOLID_NODES, *_CONVERTED], 0)},
     "tshell": {"BETA": 1},
     "beam": {
         "THICKNESS": 1,
@@ -277,7 +288,10 @@ def elements(deck: Deck) -> dict[str, Elements]:
     if "elements" in deck.cache:
         return deck.cache["elements"]  # type: ignore[no-any-return]
     acc: dict[str, dict[str, list]] = {
-        k: {"ids": [], "parts": [], "nodes": [], "t": [], "files": []}
+        k: {
+            **{"ids": [], "parts": [], "nodes": [], "t": [], "files": []},
+            **{"second": [], "mid": []},
+        }
         for k in _ELEMENT_LAYOUT
     }
     for b in deck.blocks:
@@ -305,16 +319,35 @@ def elements(deck: Deck) -> dict[str, Elements]:
         if kind == "solid" and data:
             first = _fields(data[0][1], w)
             two_line = sum(1 for x in first[2:] if x) == 0 and len(data) > 1
+        many = next((_SOLID_NODES[o] for o in opts if o in _SOLID_NODES), 0)
+        if kind != "solid":
+            many = 0
         i = 0
         while i < len(data):
             line_no, line = data[i]
             f = _fields(line, w)
+            mid: list[int] = []
             try:
                 eid, pid = int(_value(f[0], b, "i")), int(_value(f[1], b, "i"))
-                if two_line:
+                if many:
+                    cards = data[i + 1 : i + 1 + (many + 9) // 10]
+                    i += (many + 9) // 10
+                    ns = [
+                        int(_value(x, b, "i"))
+                        for _, text in cards
+                        for x in _fields(text, w)[:10]
+                        if x
+                    ][:many]
+                    if len(ns) < many:
+                        raise ValueError(f"{len(ns)} of {many} nodes")
+                    ns, mid = ns[:8], ns[8:]
+                elif two_line:
                     i += 1
                     nf = _fields(data[i][1], w) if i < len(data) else []
-                    ns = [int(_value(x, b, "i")) for x in nf[:n_nodes] if x]
+                    ns = [int(_value(x, b, "i")) for x in nf[:10] if x]
+                    if len(ns) == 10 and ns[8] and ns[9]:  # 10-node tetrahedron
+                        ns, mid = ns[:4], ns[4:]
+                    ns = ns[:n_nodes]
                 else:
                     ns = [int(_value(x, b, "i")) for x in f[2 : 2 + n_nodes] if x]
             except (ValueError, IndexError, KeyError) as exc:
@@ -338,6 +371,8 @@ def elements(deck: Deck) -> dict[str, Elements]:
             a["nodes"].append(ns[:8])
             a["t"].append(t)
             a["files"].append(b.file.name)
+            a["second"].append(bool(mid) or bool(_CONVERTED & set(opts)))
+            a["mid"].append(tuple(n + noff for n in mid if n))
             i += 1 + extra
     out = {}
     for kind, a in acc.items():
@@ -350,6 +385,8 @@ def elements(deck: Deck) -> dict[str, Elements]:
             np.array(a["nodes"], dtype=np.int64).reshape(-1, 8),
             np.array(a["t"], dtype=float),
             tuple(a["files"]),
+            np.array(a["second"], dtype=bool),
+            {j: m for j, m in enumerate(a["mid"]) if m},
         )
     deck.cache["elements"] = out
     return out

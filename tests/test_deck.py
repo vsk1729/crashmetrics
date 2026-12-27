@@ -16,6 +16,7 @@ import pytest
 from crashmetrics import deck as dk
 from crashmetrics.deck._fields import format_value, replace_field, split_line, to_float
 from crashmetrics.deck.reader import evaluate
+from crashmetrics.mesh import read_mesh
 
 DATA = Path(__file__).parent / "data" / "lsdyna"
 COLD = DATA / "kagent" / "cold_start" / "ball_drop.k"
@@ -460,3 +461,81 @@ def test_an_undefined_parameter_is_reported_not_raised(text):
     par = _checks(text)["Parameters"]
     assert par.status == "FAIL"
     assert any("&scale is not defined" in i for i in par.items)
+
+
+# --------------------------------------------------------------------------
+# Solids with their nodes on more than one card
+
+CUBE = [(0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0),
+        (0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)]
+
+
+def _solid_deck(xyz, cards: str, option: str = "", elform: int = 1) -> str:
+    grid = "".join(f"{i:>8}" + "".join(f"{float(v):>16}" for v in p) + "\n"
+                   for i, p in enumerate(xyz, 1))
+    return (f"*KEYWORD\n*NODE\n{grid}*ELEMENT_SOLID{option}\n{cards}"
+            f"*PART\nblock\n{f10(1, 1, 1)}\n*SECTION_SOLID\n{f10(1, elform)}\n"
+            f"*MAT_ELASTIC\n{f10(1, 2.0, 210.0, 0.3)}\n*END\n")
+
+
+def _i8(*ids: int) -> str:
+    return "".join(f"{i:>8}" for i in ids) + "\n"
+
+
+@pytest.mark.parametrize("n, option", [(20, "_H20"), (27, "_H27")])
+def test_second_order_hexahedra(n, option, tmp_path):
+    # nodes 9 ... n: only their being used matters for the checks and the mass
+    xyz = CUBE + [(0.5, 0.5, k / 100) for k in range(n - 8)]
+    ids = list(range(1, n + 1))
+    nodes = "".join(_i8(*ids[k:k + 10]) for k in range(0, n, 10))
+    text = _solid_deck(xyz, _i8(11, 1) + nodes + _i8(12, 1) + nodes, option, 23)
+    deck = dk.parse_deck(text)
+    solids = dk.elements(deck)["solid"]
+    assert solids.ids.tolist() == [11, 12] and solids.parts.tolist() == [1, 1]
+    assert solids.nodes[0].tolist() == ids[:8]
+    assert solids.mid_nodes[0] == tuple(ids[8:])
+    assert not deck.notes
+    checks = {c.name: c for c in dk.check_deck(deck).checks}
+    assert not [c for c in checks.values() if c.status == "FAIL"]
+    assert "Free nodes" not in checks or checks["Free nodes"].status == "PASS"
+    assert dk.model_summary(deck).parts[0].mass == pytest.approx(2 * 2.0)
+    assert dk.time_steps(deck).skipped == {"second-order element (solid)": 2}
+    # an undefined edge node is found
+    broken = _solid_deck(xyz[:-1], _i8(11, 1) + nodes, option, 23)
+    missing = {c.name: c for c in dk.check_deck(dk.parse_deck(broken)).checks}
+    assert str(n) in missing["Missing nodes"].items[0]
+    # the plain mesh reader
+    path = tmp_path / "mesh.k"
+    path.write_text(text)
+    assert read_mesh(path).elements["solid"] == {11: (1, tuple(ids)),
+                                                 12: (1, tuple(ids))}
+
+
+def test_h20_with_missing_nodes_is_noted():
+    deck = dk.parse_deck(_solid_deck(CUBE, _i8(11, 1) + _i8(*range(1, 9)), "_H20", 23))
+    assert "solid" not in dk.elements(deck)
+    assert "unreadable *ELEMENT_SOLID_H20 line" in deck.notes[0]
+
+
+def test_ten_node_tetrahedron(tmp_path):
+    corners = [(0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1)]
+    edges = [(0, 1), (1, 2), (0, 2), (0, 3), (1, 3), (2, 3)]
+    xyz = corners + [tuple((a + b) / 2 for a, b in zip(corners[i], corners[j]))
+                     for i, j in edges]
+    text = _solid_deck(xyz, _i8(5, 1) + _i8(*range(1, 11)), elform=16)
+    deck = dk.parse_deck(text)
+    part = dk.model_summary(deck).parts[0]
+    assert part.mass == pytest.approx(2.0 / 6)
+    assert part.cg == pytest.approx((0.25, 0.25, 0.25))
+    assert not dk.check_deck(deck).failures
+    path = tmp_path / "mesh.k"
+    path.write_text(text)
+    assert read_mesh(path).elements["solid"] == {5: (1, tuple(range(1, 11)))}
+
+
+def test_solver_converted_solids():
+    text = _solid_deck(CUBE, _i8(1, 1, *range(1, 9)), "_H8TOH20", 23)
+    deck = dk.parse_deck(text)
+    assert dk.model_summary(deck).parts[0].mass == pytest.approx(2.0)
+    assert dk.time_steps(deck).skipped == {"second-order element (solid)": 1}
+    assert not deck.notes

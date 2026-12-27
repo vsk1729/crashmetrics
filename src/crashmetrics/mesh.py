@@ -133,6 +133,8 @@ def read_mesh(path: str | Path, *, parts: Iterable[int] | None = None) -> Mesh:
     long_format = False
     i10 = False
     part_lines: list[str] = []
+    many = 0                          # nodes of a 20- or 27-node solid
+    pending: tuple[int, int, list[int]] | None = None   # solid, nodes on next cards
 
     def flush_part() -> None:
         """A *PART block: a title line, then the line starting with the
@@ -166,6 +168,8 @@ def read_mesh(path: str | Path, *, parts: Iterable[int] | None = None) -> Mesh:
                 block = "shell"
             elif head.startswith("*ELEMENT_SOLID"):
                 block = "solid"
+                many = 20 if "_H20" in head else 27 if "_H27" in head else 0
+                pending = None
             elif head.startswith("*ELEMENT_BEAM"):
                 block = "beam"
             elif head.startswith("*PART") and not head.startswith(("*PART_SENSOR",
@@ -187,7 +191,27 @@ def read_mesh(path: str | Path, *, parts: Iterable[int] | None = None) -> Mesh:
         elif block in _ELEMENT_NODES:
             n = _ELEMENT_NODES[block]
             w: tuple[int, ...] = (20 if long_format else 10 if i10 else 8,) * (2 + n)
+            if block == "solid" and pending is not None:
+                eid, pid, got = pending
+                try:
+                    got += [int(x) for x in _fields(line, w[:1] * 10)[:10] if x]
+                except ValueError:
+                    pending = None
+                    continue
+                if len(got) < many:
+                    continue
+                pending = None
+                if keep is None or pid in keep:
+                    solid = (pid, tuple(k for k in got if k))
+                    elements.setdefault(block, {})[eid] = solid
+                continue
             f = _fields(line, w)
+            if block == "solid" and len(f) > 1 and f[1] and not any(f[2:]):
+                try:                   # the nodes follow on their own card(s)
+                    pending = (int(f[0]), int(f[1]), [])
+                except ValueError:
+                    pass
+                continue
             try:
                 eid, pid = int(f[0]), int(f[1])
                 nodes = tuple(k for k in (int(x) for x in f[2:2 + n] if x)

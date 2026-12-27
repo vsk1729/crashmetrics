@@ -737,7 +737,8 @@ def time_steps(
     that for triangles); ISDO 1: over the longest diagonal. Solids: volume
     over the largest face (three times that for tetrahedra). Beams: the
     length. Rigid parts and materials without E, PR in their first card
-    are skipped."""
+    are skipped, and so are parts with second-order solids, whose step is
+    smaller than this estimate of their corners would say."""
     ctrl = next(iter(deck.records("CONTROL_TIMESTEP")), None)
     tssfac = (ctrl.get("tssfac") if ctrl is not None else 0.0) or 0.9
     isdo = ctrl.get("isdo", 0) if ctrl is not None else 0
@@ -763,6 +764,9 @@ def time_steps(
                 props[int(pid)] = "rigid"
             else:
                 props[int(pid)] = _elastic(mat) or "no elastic constants"
+        for p in np.unique(e.parts[e.second_order]):
+            if not isinstance(props[int(p)], str):
+                props[int(p)] = "second-order element"
         ok = np.array([not isinstance(props[int(p)], str) for p in e.parts])
         for p, n in Counter(e.parts[~ok].tolist()).items():
             skipped[f"{props[int(p)]} ({kind})"] += n

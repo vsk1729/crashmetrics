@@ -6,6 +6,20 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.24.2] - 2026-12-28
+
+### Fixed
+
+- Deck reader: 20- and 27-node solids (`*ELEMENT_SOLID_H20`, `_H27`) are
+  read with all their node cards. Their second card was read as another
+  element, which gave false missing parts, zero volumes and densities.
+- Deck reader: 10-node tetrahedra were read as 8-node bricks, so the mass
+  and centre of gravity of their parts were wrong. They now use the four
+  corners.
+- `read_mesh` reads solids whose nodes are on their own cards.
+- The time step of parts with second-order solids is counted as not
+  estimated instead of estimated from the corner nodes.
+
 ## [0.24.1] - 2026-12-27
 
 ### Fixed
@@ -781,7 +795,8 @@ follow [Semantic Versioning](https://semver.org/).
 - `crashmetrics.pedestrian.calculate_hic` for HIC on a refined,
   linearly interpolated time grid.
 
-[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.24.1...main
+[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.24.2...main
+[0.24.2]: https://github.com/vsk1729/crashmetrics/compare/v0.24.1...v0.24.2
 [0.24.1]: https://github.com/vsk1729/crashmetrics/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/vsk1729/crashmetrics/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/vsk1729/crashmetrics/compare/v0.22.0...v0.23.0
