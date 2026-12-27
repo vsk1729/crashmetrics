@@ -207,7 +207,10 @@ separation of two faces (or edges), so zero thickness is allowed."""
 
 
 def _cohesive(
-    kind: str, pids: NDArray[np.int64], parts: dict[int, Record], secs: dict[int, Record]
+    kind: str,
+    pids: NDArray[np.int64],
+    parts: dict[int, Record],
+    secs: dict[int, Record],
 ) -> NDArray[np.bool_]:
     """True for the elements whose part has a cohesive formulation."""
     forms = {"solid": _COHESIVE_SOLIDS, "shell": _COHESIVE_SHELLS}.get(kind, set())
