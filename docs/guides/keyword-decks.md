@@ -96,8 +96,12 @@ moduli; give `unit_system=` to be sure.
 `time_steps` estimates every element's time step the way the solver
 does for shells and solids (characteristic length over sound speed,
 times TSSFAC) and, with negative `DT2MS`, the mass that mass scaling
-would add. Rigid parts and materials whose elastic constants are not
-read here are counted as not estimated.
+would add. Rigid parts, second-order solids (10-node tetrahedra, 20- and
+27-node hexahedra) and materials whose elastic constants are not read
+here are counted as not estimated.
+
+The mass of second-order solids is that of their corner nodes, exact
+when the edges are straight.
 
 ## 3. Checks
 

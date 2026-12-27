@@ -197,6 +197,9 @@ def _index(deck: Deck) -> _Index:
             for n in ns:
                 if n:
                     ix.refer("node", n, f"{kind} {eid} ({f})")
+        for j, mid in e.mid_nodes.items():
+            for n in mid:
+                ix.refer("node", n, f"{kind} {e.ids[j]} ({e.files[j]})")
     for (kind, sid), s in sets(deck).items():
         for w in s.where.split("; "):
             ix.define("set_" + kind, sid, w)
