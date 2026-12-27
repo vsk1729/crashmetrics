@@ -43,6 +43,7 @@ import warnings
 from collections.abc import Callable, Hashable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -351,14 +352,13 @@ def clearance(
               for name, q in hard_parts.items()}
     if not clouds:
         raise ValueError("Give at least one hard part.")
-    per_point = isinstance(direction, Mapping)
     normals = None
     if surface is not None:
         normals = surface_normals(np.asarray(surface, dtype=float) * length, pts, up=up)
     out: dict[Hashable, Clearance] = {}
     for i, key in enumerate(keys):
-        d = _unit(direction[key] if per_point else direction,  # type: ignore[index]
-                  "direction")
+        given: Any = direction[key] if isinstance(direction, Mapping) else direction
+        d = _unit(given, "direction")
         # The headform touches the bonnet at the point, where the surface
         # normal points to its centre; without a surface, head-on.
         c = pts[i] + radius * normals[i] if normals is not None else pts[i] - radius * d

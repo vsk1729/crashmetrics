@@ -410,3 +410,53 @@ def test_time_step_with_mass_scaling():
     assert ts.added_mass > 0
     assert ts.added_mass / ts.model_mass < 0.5
     assert not math.isnan(ts.dt)
+
+
+# --------------------------------------------------------------------------
+# Public decks that were judged wrongly up to 0.24.0
+
+
+def _curve(cid: int, sfa: object = 1.0) -> str:
+    return (f"*DEFINE_CURVE\n{f10(cid, 0, sfa, 1.0)}\n"
+            f"{0.0:>20}{0.4:>20}\n{1.0:>20}{0.5:>20}\n")
+
+
+def _checks(text: str) -> dict[str, dk.DeckCheck]:
+    sheet = dk.check_deck(dk.parse_deck(f"*KEYWORD\n{text}*END\n"))
+    return {c.name: c for c in sheet.checks}
+
+
+@pytest.mark.parametrize("head", ["*DEFINE_TABLE\n", "*DEFINE_TABLE_TITLE\nrates\n",
+                                  "*DEFINE_TABLE_2D\n"])
+def test_a_table_is_defined_once(head):
+    table = f"{head}{f10(110)}\n{0.0:>20}{111:>20}\n{5.0:>20}{112:>20}\n"
+    assert _checks(table + _curve(111) + _curve(112))["Duplicate IDs"].status == "PASS"
+    # a table and a curve share one ID space: a real duplicate is still found
+    twice = _checks(table + _curve(111) + _curve(112) + _curve(110))
+    dup = twice["Duplicate curves and tables"]
+    assert dup.status == "FAIL" and "110" in dup.items[0]
+
+
+def test_gaps_in_a_generated_set_are_allowed():
+    mesh = (f"*NODE\n{1:>8}{0.0:>16}{0.0:>16}{0.0:>16}\n"
+            f"{50:>8}{1.0:>16}{0.0:>16}{0.0:>16}\n")
+    ok = _checks(mesh + f"*SET_NODE_LIST_GENERATE\n{f10(9)}\n{f10(1, 100)}\n")
+    assert ok["All references"].status == "PASS"
+    assert "Empty _GENERATE sets" not in ok
+    empty = _checks(mesh + f"*SET_NODE_LIST_GENERATE\n{f10(9)}\n{f10(200, 300)}\n")
+    assert empty["Empty _GENERATE sets"].status == "WARN"
+    # a listed ID that does not exist is still an error
+    listed = _checks(mesh + f"*SET_NODE_LIST\n{f10(9)}\n{f10(1, 2)}\n")
+    assert listed["Missing nodes"].status == "FAIL"
+
+
+@pytest.mark.parametrize("text", [
+    _curve(1, "&scale"),
+    f"*DEFINE_CURVE\n{f10(1)}\n{'&scale':>20}{0.4:>20}\n",
+    f"*SET_SEGMENT\n{f10(1)}\n{f10('&scale', 2, 3, 4)}\n",
+    f"*SET_NODE_LIST\n{f10(1)}\n{f10('&scale')}\n",
+])
+def test_an_undefined_parameter_is_reported_not_raised(text):
+    par = _checks(text)["Parameters"]
+    assert par.status == "FAIL"
+    assert any("&scale is not defined" in i for i in par.items)

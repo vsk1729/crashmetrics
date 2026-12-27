@@ -47,6 +47,13 @@ def _value(text: str, block: Block, kind: str) -> float:
     return to_int(text) if kind == "i" else to_float(text)
 
 
+def _note(deck: Deck, where: str, what: str, exc: Exception) -> None:
+    """Note a line that could not be read; an undefined parameter is named,
+    so the deck check reports it as one."""
+    why = f" ({exc.args[0]})" if isinstance(exc, KeyError) and exc.args else ""
+    deck.notes.append(f"{where}: {what}{why}.")
+
+
 def _fields(line: str, widths: tuple[int, ...]) -> list[str]:
     if "," in line:
         return [t.strip() for t in line.split(",")]
@@ -171,7 +178,7 @@ def nodes(deck: Deck) -> Nodes:
             try:
                 nid = int(_value(f[0], b, "i"))
                 p = (_value(f[1], b, "f"), _value(f[2], b, "f"), _value(f[3], b, "f"))
-            except (ValueError, IndexError, KeyError):
+            except (ValueError, IndexError, KeyError) as exc:
                 parts = line.split()
                 try:
                     nid, p = (
@@ -179,7 +186,7 @@ def nodes(deck: Deck) -> Nodes:
                         (float(parts[1]), float(parts[2]), float(parts[3])),
                     )
                 except (ValueError, IndexError):
-                    deck.notes.append(f"{b.where(line_no)}: unreadable node line.")
+                    _note(deck, b.where(line_no), "unreadable node line", exc)
                     continue
             ids.append(nid + off)
             xyz.append(p)
@@ -310,8 +317,8 @@ def elements(deck: Deck) -> dict[str, Elements]:
                     ns = [int(_value(x, b, "i")) for x in nf[:n_nodes] if x]
                 else:
                     ns = [int(_value(x, b, "i")) for x in f[2 : 2 + n_nodes] if x]
-            except (ValueError, IndexError, KeyError):
-                deck.notes.append(f"{b.where(line_no)}: unreadable *{b.keyword} line.")
+            except (ValueError, IndexError, KeyError) as exc:
+                _note(deck, b.where(line_no), f"unreadable *{b.keyword} line", exc)
                 i += 1 + extra
                 continue
             t = math.nan
@@ -387,8 +394,8 @@ def mass_elements(deck: Deck) -> list[MassElement]:
                             where=b.where(line_no),
                         )
                     )
-                except (ValueError, KeyError):
-                    deck.notes.append(f"{b.where(line_no)}: unreadable *{k} line.")
+                except (ValueError, KeyError) as exc:
+                    _note(deck, b.where(line_no), f"unreadable *{k} line", exc)
         elif k in ("ELEMENT_MASS", "ELEMENT_MASS_NODE_SET"):
             for line_no, line in b.data_lines():
                 f = _fields(line, _widths(b, (8, 8, 16, 8)))
@@ -408,8 +415,8 @@ def mass_elements(deck: Deck) -> list[MassElement]:
                             where=b.where(line_no),
                         )
                     )
-                except (ValueError, KeyError, IndexError):
-                    deck.notes.append(f"{b.where(line_no)}: unreadable *{k} line.")
+                except (ValueError, KeyError, IndexError) as exc:
+                    _note(deck, b.where(line_no), f"unreadable *{k} line", exc)
         elif k.startswith("ELEMENT_INERTIA"):
             data = b.data_lines()
             step = 3 if "OFFSET" in k else 2
@@ -426,8 +433,8 @@ def mass_elements(deck: Deck) -> list[MassElement]:
                             where=b.where(data[j][0]),
                         )
                     )
-                except (ValueError, KeyError, IndexError):
-                    deck.notes.append(f"{b.where(data[j][0])}: unreadable *{k} lines.")
+                except (ValueError, KeyError, IndexError) as exc:
+                    _note(deck, b.where(data[j][0]), f"unreadable *{k} lines", exc)
     return out
 
 
@@ -446,6 +453,9 @@ class SetInfo:
     segments: list[tuple[int, ...]] = field(default_factory=list)
     add: list[int] = field(default_factory=list)
     """Set IDs of an ``_ADD`` set."""
+    generated: bool = False
+    """True for a ``_GENERATE`` set: its members are ID ranges, of which
+    LS-DYNA takes the IDs that exist."""
     resolved: bool = True
     """False for set types not read here (``_GENERAL``, ``_ADVANCED`` ...)."""
     where: str = ""
@@ -478,8 +488,8 @@ def sets(deck: Deck) -> dict[tuple[str, int], SetInfo]:
         head = _fields(data[pos][1], (w,) * 6)
         try:
             sid = int(_value(head[0], b, "i")) + _file_offset(b.file, "set_" + kind)
-        except (ValueError, KeyError):
-            deck.notes.append(f"{b.where(data[pos][0])}: unreadable set ID.")
+        except (ValueError, KeyError) as exc:
+            _note(deck, b.where(data[pos][0]), "unreadable set ID", exc)
             continue
         s = SetInfo(kind, sid, title, where=b.where())
         pos += 1
@@ -487,11 +497,17 @@ def sets(deck: Deck) -> dict[tuple[str, int], SetInfo]:
         if _UNRESOLVED & opts:
             s.resolved = False
         elif kind == "segment":
-            for _, line in data[pos:]:
+            for line_no, line in data[pos:]:
                 f = _fields(line, (w,) * 4)
-                seg = tuple(
-                    int(_value(x, b, "i")) + member_off for x in f[:4] if x and x != "0"
-                )
+                try:
+                    seg = tuple(
+                        int(_value(x, b, "i")) + member_off
+                        for x in f[:4]
+                        if x and x != "0"
+                    )
+                except (ValueError, KeyError) as exc:
+                    _note(deck, b.where(line_no), "unreadable segment", exc)
+                    continue
                 if seg:
                     s.segments.append(seg)
                     s.members.extend(seg)
@@ -502,11 +518,10 @@ def sets(deck: Deck) -> dict[tuple[str, int], SetInfo]:
                     if x:
                         try:
                             values.append(int(_value(x, b, "i")))
-                        except (ValueError, KeyError):
-                            deck.notes.append(
-                                f"{b.where()}: unreadable set member {x!r}."
-                            )
+                        except (ValueError, KeyError) as exc:
+                            _note(deck, b.where(), f"unreadable set member {x!r}", exc)
             if "GENERATE" in opts:
+                s.generated = True
                 if "INCREMENT" in opts:
                     for j in range(0, len(values) - 2, 3):
                         a, e, inc = values[j : j + 3]
@@ -587,22 +602,25 @@ def curves(deck: Deck) -> dict[int, Curve]:
         head = [t for t, _ in split_line(data[pos][1], [w] * 8)]
         try:
             cid = int(_value(head[0], b, "i")) + _file_offset(b.file, "curve")
-        except (ValueError, KeyError):
-            deck.notes.append(f"{b.where(data[pos][0])}: unreadable curve ID.")
+        except (ValueError, KeyError) as exc:
+            _note(deck, b.where(data[pos][0]), "unreadable curve ID", exc)
             continue
         x = y = np.zeros(0)
         if k in ("DEFINE_CURVE", "DEFINE_CURVE_TITLE"):
-            sfa, sfo, offa, offo = (
-                _value(head[i], b, "f") if len(head) > i else 0.0 for i in (2, 3, 4, 5)
-            )
-            sfa, sfo = sfa or 1.0, sfo or 1.0
+            scale = [0.0] * 4  # SFA, SFO, OFFA, OFFO
+            for j, text in enumerate(head[2:6]):
+                try:
+                    scale[j] = _value(text, b, "f")
+                except (ValueError, KeyError) as exc:
+                    _note(deck, b.where(data[pos][0]), "unreadable curve scale", exc)
+            sfa, sfo, offa, offo = scale[0] or 1.0, scale[1] or 1.0, *scale[2:]
             pts = []
             for line_no, line in data[pos + 1 :]:
                 f = [t for t, _ in split_line(line, [20, 20])]
                 try:
                     pts.append((_value(f[0], b, "f"), _value(f[1], b, "f")))
-                except (ValueError, KeyError):
-                    deck.notes.append(f"{b.where(line_no)}: unreadable curve point.")
+                except (ValueError, KeyError) as exc:
+                    _note(deck, b.where(line_no), "unreadable curve point", exc)
             arr = np.array(pts, dtype=float).reshape(-1, 2)
             x, y = sfa * arr[:, 0] + offa, sfo * arr[:, 1] + offo
         c = Curve(cid, title, x, y, k, b.where())
