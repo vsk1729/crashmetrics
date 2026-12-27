@@ -27,7 +27,8 @@ follow [Semantic Versioning](https://semver.org/).
     (`crashmetrics.d3plot.synthetic`).
   - Compressed, HDF5 and unknown files are refused with a message.
 - Command `crashmetrics-d3plot`: contents, checks, table per part and hot
-  spots of a run; CSV and ParaView files.
+  spots of a run, the intrusion map of a panel (`--map`), the change against
+  another run (`--baseline`); CSV, SVG and ParaView files.
 - `crashmetrics.deck`: the output check covers d3plot (written, number of
   states, strain tensors, DCOMP); `prepare_outputs(plot_dt=...)` adds it;
   layout of `*DATABASE_EXTENT_BINARY`.

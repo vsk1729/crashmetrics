@@ -137,13 +137,21 @@ other and gives one row per place: the worst element, its position, when
 the strain got there, how many elements it covers and how many failed.
 Elements that failed count with the highest value they had before.
 
+In a vehicle, foams and the barrier have the highest strains. Look at
+the shells only (`kinds="shell"`), or leave parts out:
+
+```python
+soft = d3.select_parts(["*foam*", "*barrier*"])
+hot_spots(d3, threshold=0.2, parts=[p for p in d3.parts if p not in soft])
+```
+
 `d3.values(quantity, kind, state, parts, point)` gives any quantity in
 one state, one value per element, in the order of `d3.elements(kind,
 parts)`. `d3.quantities("shell")` lists what your file has:
 
 | Quantity | Meaning |
 | --- | --- |
-| `plastic_strain` | Effective plastic strain. Some materials write another variable in its place (composites, foams, null material): check the material's page |
+| `plastic_strain` | Effective plastic strain. Some materials write another variable in its place (composites, some foams): check the material's page. Parts where it is 1 in every element at the start (composites: 1 is intact) are left out of peaks, hot spots and part tables, with a note |
 | `von_mises`, `pressure`, `triaxiality`, `max_principal_stress`, `min_principal_stress`, `max_shear_stress` | From the stress tensor at each point |
 | `max_principal_strain`, `min_principal_strain` | From the strain tensors, if the run wrote them |
 | `thickness`, `thinning` | Shell thickness; thinning in % of the first state |
@@ -225,11 +233,13 @@ crashmetrics-d3plot runs/loop12 --baseline runs/base      # what changed
 
 It prints the summary, the checks of the reading, the table per part and
 the hot spots, and with `--map` and `--baseline` the intrusion map and
-the comparison. `--parts` limits the tables, `--threshold` sets the
-plastic strain that counts as high. `--csv` writes `parts.csv`,
-`plastic_strain.csv`, `failed_elements.csv` and `intrusion.csv`, `--vtu`
-the last state for ParaView. The exit code is 0, or 1 if a check of the
-reading failed, or 2 if the file could not be read.
+the comparison. `--parts` and `--exclude` choose the parts of the tables
+(`--exclude "*foam*" "*barrier*"`), `--threshold` sets the plastic
+strain that counts as high, and `--every 5` reads only every fifth state
+of a very large run. `--csv` writes `parts.csv`, `plastic_strain.csv`,
+`failed_elements.csv` and `intrusion.csv`, `--vtu` the last state for
+ParaView. The exit code is 0, or 1 if a check of the reading failed, or
+2 if the file could not be read or an option was wrong.
 
 ## What the run must write
 

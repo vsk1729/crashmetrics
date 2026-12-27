@@ -804,16 +804,13 @@ def part_table(
         peaks = d3.peaks("plastic_strain", chosen, states=wanted)
         known = np.isfinite(peaks.value)
         order = np.argsort(peaks.part_ids[known], kind="stable")
-        ids, first = np.unique(peaks.part_ids[known][order], return_index=True)
-        values = dict(
-            zip(
-                ids.tolist(),
-                np.split(peaks.value[known][order], first[1:]),
-                strict=True,
-            )
+        sorted_ids, sorted_values = (
+            peaks.part_ids[known][order],
+            peaks.value[known][order],
         )
         for worst in peaks.by_part():
-            v = values[worst.part_id]
+            a, b = np.searchsorted(sorted_ids, (worst.part_id, worst.part_id + 1))
+            v = sorted_values[a:b]
             strain[worst.part_id] = (
                 worst.value,
                 worst.element_id,

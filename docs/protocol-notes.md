@@ -411,7 +411,7 @@ something else, the choice is listed here (see also
 | --- | --- | --- | --- |
 | ⚠️ Value of a shell or solid | The solver writes several integration points | The highest of the points stored (for stresses, strains, plastic strain, history variables) | `point=` "min", "mean", "all", a number, "mid", "inner", "outer" |
 | Tensors of an element | Several points | `stress()` and `strain()` give the mean over the points, in the axes the run wrote them in: global, or the material's with CMPFLG | `point=` |
-| ⚠️ Plastic strain word | Some materials write another variable there | Reported as plastic strain for every part | Choose the parts |
+| ⚠️ Plastic strain word | Some materials write another variable there | Reported as plastic strain, except for parts where it is 1 in every element of the first state (composite materials: 1 is intact): these have none in peaks, hot spots and part tables | `values("plastic_strain")` gives the words; choose the parts |
 | ⚠️ Failed element | The deletion table holds the part number or 0 | 0 is failed, any other number not (composites hold other numbers) | |
 | Failure time | Only the output times are known | The first state in which the element is gone; `time_before` is the last with it | |
 | Values of a failed element | Zeros in the file | NaN; peaks and hot spots keep the highest value before the failure | |

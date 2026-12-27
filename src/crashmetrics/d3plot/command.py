@@ -54,6 +54,12 @@ def _arguments(argv: list[str]) -> argparse.Namespace:
     add("--info", action="store_true", help="only what is in the file, and checks")
     add("--parts", nargs="+", metavar="PART", help="limit the tables to these parts")
     add(
+        "--exclude",
+        nargs="+",
+        metavar="PART",
+        help='leave these parts out of the tables ("*foam*", barrier)',
+    )
+    add(
         "--reference",
         nargs="+",
         metavar="PART",
@@ -66,6 +72,13 @@ def _arguments(argv: list[str]) -> argparse.Namespace:
         help="plastic strain counted as strained, and for hot spots (default 0.1)",
     )
     add("--top", type=int, default=10, help="rows per table (default 10)")
+    add(
+        "--every",
+        type=int,
+        default=1,
+        metavar="N",
+        help="read every N-th state for the tables, and the last (large models)",
+    )
     add("--map", nargs="+", metavar="PART", help="intrusion map of these parts")
     add(
         "--direction",
@@ -83,7 +96,7 @@ def _arguments(argv: list[str]) -> argparse.Namespace:
         else:
             joined.append(word)
     args = parser.parse_args(joined)
-    for name in ("parts", "reference", "map"):
+    for name in ("parts", "exclude", "reference", "map"):
         given = getattr(args, name)
         if given is not None:
             ids = [int(v) if v.isdigit() else v for v in given]
@@ -102,16 +115,31 @@ def _open(path: str, *selections: Any) -> D3plot:
     return d3
 
 
+def _chosen(d3: D3plot, args: argparse.Namespace) -> list[int]:
+    """The parts for the tables."""
+    out = d3.select_parts(args.parts)
+    if args.exclude:
+        gone = set(d3.select_parts(args.exclude))
+        out = [pid for pid in out if pid not in gone]
+    if not out:
+        raise ValueError("--parts and --exclude leave no part.")
+    return out
+
+
 def _run(args: argparse.Namespace) -> int:
     # Wrong options first: the tables of a large run take a while.
     if args.svg and args.map is None:
         raise ValueError("--svg draws the intrusion map: give its parts with --map.")
     if args.direction is not None:
         _unit(args.direction)
-    d3 = _open(args.path, args.parts, args.reference, args.map)
+    if args.every < 1:
+        raise ValueError("--every must be 1 or more.")
+    d3 = _open(args.path, args.parts, args.exclude, args.reference, args.map)
+    _chosen(d3, args)
     before = None
     if args.baseline:
-        before = _open(args.baseline, args.parts, args.reference)
+        before = _open(args.baseline, args.parts, args.exclude, args.reference)
+        _chosen(before, args)
 
     print(d3.summary(args.top))
     if not d3.n_states:
@@ -121,7 +149,11 @@ def _run(args: argparse.Namespace) -> int:
         print(f"  {'ok' if c.passed else 'CHECK'}: {c.name}: {c.detail}")
     failed = 0 if all(c.passed for c in checks) else 1
     if not args.info:
-        for path in _tables(d3, before, args):
+        known = len(d3.notes)
+        written = _tables(d3, before, args)
+        for note in d3.notes[known:]:
+            print(f"note: {note}")
+        for path in written:
             print(f"written: {path}")
     return failed
 
@@ -134,21 +166,26 @@ def _tables(d3: D3plot, before: D3plot | None, args: argparse.Namespace) -> list
         folder = Path(args.csv)
         folder.mkdir(parents=True, exist_ok=True)
 
+    def states(run: D3plot) -> list[int]:
+        return [*range(0, run.n_states, args.every), run.n_states - 1]
+
     def table_of(run: D3plot) -> PartTable:
         return part_table(
             run,
-            args.parts,
+            _chosen(run, args),
             threshold=args.threshold,
             reference_parts=args.reference,
+            states=states(run),
         )
 
+    parts = _chosen(d3, args)
     table = table_of(d3)
     print(f"\n{table.table(args.top)}")
     strained = any("plastic_strain" in d3.quantities(k) for k in d3.kinds)
     if strained:
-        peaks = d3.peaks("plastic_strain", args.parts)
+        peaks = d3.peaks("plastic_strain", parts, states=states(d3))
         spots = hot_spots(
-            d3, threshold=args.threshold, parts=args.parts, top=args.top, peaks=peaks
+            d3, threshold=args.threshold, parts=parts, top=args.top, peaks=peaks
         )
         if spots:
             print(f"\n{hot_spot_table(spots)}")
@@ -169,9 +206,9 @@ def _tables(d3: D3plot, before: D3plot | None, args: argparse.Namespace) -> list
         if strained:
             written.append(peaks.to_csv(folder / "plastic_strain.csv"))
         if d3.has_failure:
-            gone = d3.failed_elements(args.parts)
+            gone = d3.failed_elements(parts)
             written.append(gone.to_csv(folder / "failed_elements.csv"))
     if args.vtu:
         quantity = ("plastic_strain",) if strained else ()
-        written += write_vtu(d3, args.vtu, quantities=quantity, parts=args.parts)
+        written += write_vtu(d3, args.vtu, quantities=quantity, parts=parts)
     return written

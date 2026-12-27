@@ -275,6 +275,33 @@ def test_verify(run):
     assert "21 of 1241 elements deleted" in checks[-1].detail
 
 
+def test_verify_finds_a_wrong_reading(tmp_path):
+    """Files whose data contradict each other, as after reading a wrong place."""
+    x = np.array([[0.0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0]])
+    shell = D3Elements("shell", np.array([7]), np.array([3]), np.array([[0, 1, 2, 3]]))
+    zero = {"energy_density": [0.0], "thickness": [2.0]}
+    full = {"energy_density": [0.5], "thickness": [2.0]}      # 0.5 x 2 x 100 = 100
+
+    def failing(name, first=x, energy=None, total=1.0):
+        folder = tmp_path / name
+        folder.mkdir()
+        states = [D3State(0.0, first, shell=zero),
+                  D3State(1.0, x, shell=full, internal_energy=energy or {})]
+        write_d3plot(folder / "d3plot", x, [shell], states)
+        d3 = read_d3plot(folder)
+        file, at = d3._db.places[1]
+        words = np.fromfile(d3.files[file], "<f4")
+        words[at + 2] *= total                    # time, kinetic, internal energy
+        words.tofile(d3.files[file])
+        return [c.name for c in read_d3plot(folder).verify() if not c.passed]
+
+    assert failing("right") == []
+    wrong = failing("shell", energy={3: 120.0})
+    assert wrong == ["shell energy: elements against part"]
+    assert failing("model", total=1.5) == ["internal energy: parts against model"]
+    assert failing("nodes", first=x[:, ::-1]) == ["first state against the geometry"]
+
+
 def test_double_precision(tmp_path, run):
     d3 = read_d3plot(write_footwell_run(tmp_path, precision="double", states=6))
     assert d3.precision == "double"
@@ -547,6 +574,37 @@ def test_element_centres_count_repeated_nodes_once():
 # --- Parts, runs, features ------------------------------------------------------
 
 
+def test_failure_flags_of_composites_are_no_plastic_strain(tmp_path):
+    """A bird strike run on a composite plate has 1, 0 and -1 per ply in the
+    place of the plastic strain (checked locally)."""
+    x = np.array([[0.0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 10, 0], [20, 0, 0],
+                  [20, 10, 0]])
+    corners = np.array([[0, 1, 2, 3], [1, 4, 5, 2], [0, 1, 2, 3], [1, 4, 5, 2]])
+    shells = D3Elements("shell", np.arange(1, 5), np.array([1, 1, 2, 2]), corners)
+    flags = [[1, 1, 0], [1, 0, -1]]
+    failing = [[1, 0.5, 0], [0, 0, -1]]
+    states = [
+        D3State(0.0, x, shell={"plastic_strain": [*flags, [1, 0, 0], [0, 1.3, 0]]}),
+        D3State(1.0, x, shell={"plastic_strain": [*failing, [1.2, 0, 0], [0, 1.4, 0]]}),
+    ]
+    d3 = read_d3plot(write_d3plot(tmp_path / "d3plot", x, [shells], states)[0])
+    peaks = d3.peaks()
+    np.testing.assert_allclose(peaks.value, [np.nan, np.nan, 1.2, 1.4], rtol=1e-6)
+    assert [p.part_id for p in d3.max_plastic_strain()] == [2]
+    assert sum("as composite materials write it" in n for n in d3.notes) == 1
+    assert d3.notes[-1].startswith("Part 1: ")
+    np.testing.assert_allclose(d3.plastic_strain(state=1), [1, 0, 1.2, 1.4], rtol=1e-6)
+    (spot,) = hot_spots(d3, threshold=0.1)
+    assert spot.part_ids == (2,)
+    table = part_table(d3)
+    assert np.isnan(table.row(1).plastic_strain)
+    assert table.row(2).plastic_strain == pytest.approx(1.4)
+    # Nothing but composites.
+    only = part_table(d3, [1])
+    assert np.isnan(only.row(1).plastic_strain) and "| part (1) | - |" in only.table()
+    assert hot_spots(d3, parts=[1]) == []
+
+
 def test_part_table(run, model, tmp_path):
     table = part_table(run, reference_parts="Rear floor", threshold=0.1)
     assert len(table) == 7
@@ -714,8 +772,27 @@ def test_command_line_map_and_baseline(folder, tmp_path, capsys):
     assert text.count("written: ") == 5
 
 
+def test_command_line_leaves_parts_and_states_out(folder, capsys):
+    base = str(folder / "base")
+    assert main([base, "--exclude", "*foam*", "131"]) == 0
+    text = capsys.readouterr().out.split("\n\n", 1)[1]
+    assert "Bumper foam" not in text and "(131)" not in text
+    assert "| Front rail LH (130) | 0.437 | 130169 | 50 |" in text
+    # States 0, 8, 16 and the last of 21: the peaks between them are missed.
+    assert main([base, "--exclude", "*foam*", "--every", "8"]) == 0
+    text = capsys.readouterr().out.split("\n\n", 1)[1]
+    d3 = read_d3plot(base)
+    peak = d3.peaks(parts=[130], states=[0, 8, 16, 20]).by_part()[0]
+    assert peak.value < 0.43
+    assert f"| Front rail LH (130) | {peak.value:.3f} | {peak.element_id} |" in text
+
+
 def test_command_line_errors(folder, tmp_path, capsys):
     base = str(folder / "base")
+    assert main([base, "--exclude", "*"]) == 2
+    assert main([base, "--every", "0"]) == 2
+    errors = capsys.readouterr().out.splitlines()
+    assert "leave no part" in errors[0] and "--every" in errors[1]
     assert main([str(tmp_path / "nothing")]) == 2
     assert main([str(tmp_path)]) == 2
     assert main([base, "--parts", "Roof"]) == 2

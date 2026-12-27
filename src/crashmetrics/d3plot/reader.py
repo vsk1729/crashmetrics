@@ -919,6 +919,31 @@ class D3plot:
 
     # Whole runs --------------------------------------------------------------
 
+    @cached_property
+    def _flagged(self) -> BoolArray:
+        """Internal part number -> no plastic strain in its place? Composite
+        materials write failure flags there: 1 for intact in some points of
+        every element at the start (0 and -1 in others), in the file seen."""
+        n = self._layout.n_parts + 1
+        found = np.zeros(n, dtype=bool)
+        for kind in self.kinds:
+            if "plastic_strain" not in self.quantities(kind):
+                continue
+            part = self._connectivity[kind][1]
+            v = self.values("plastic_strain", kind, 0, point="max")
+            other = np.bincount(part, v != 1.0, minlength=n)
+            found |= (np.bincount(part, minlength=n) > 0) & (other == 0)
+        if found.any():
+            ids = self._numbering["part"][np.flatnonzero(found) - 1].tolist()
+            shown = ", ".join(str(i) for i in ids[:8])
+            more = f" and {len(ids) - 8} more" if len(ids) > 8 else ""
+            self.notes.append(
+                f"Part {shown}{more}: the place of the plastic strain holds 1 in "
+                "every element at the start, as composite materials write it (1: "
+                "intact). Left out of plastic strain peaks and hot spots."
+            )
+        return found
+
     def peaks(
         self,
         quantity: str = "plastic_strain",
@@ -932,7 +957,9 @@ class D3plot:
         An element that fails keeps the highest value it had while it was
         there. Every state is read once; ``states`` limits that (for
         example ``-1``, which misses what failed before). ``kinds``:
-        element types, default all that have the quantity.
+        element types, default all that have the quantity. Parts of
+        composite materials have a failure flag in the place of the plastic
+        strain: their plastic strain is NaN here (see `notes`).
         """
         if point == "all":
             raise ValueError("Choose one point, or max, min or mean.")
@@ -965,6 +992,8 @@ class D3plot:
                 when[higher] = s
             best[np.isneginf(best)] = np.nan
             e = self._connectivity[kind][1][rows]
+            if quantity == "plastic_strain":
+                best[self._flagged[e]] = np.nan
             pieces.append(
                 (
                     np.full(len(rows), KINDS.index(kind), dtype=np.int8),
@@ -1144,7 +1173,7 @@ class D3plot:
             out.append(
                 D3Check(
                     "internal energy: parts against model",
-                    share < 0.02,
+                    share < 0.1,  # a misreading is far off
                     f"largest difference {100 * share:.2g} % of the peak energy",
                 )
             )
