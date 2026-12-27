@@ -47,6 +47,12 @@ are not needed; `Binout.verify` compares them with the records). When a
 run was restarted and an output goes back in time, the states from the
 restart time on are replaced by the restarted ones, as for the ASCII
 files.
+
+An MPP run can split one output over several files, each with some of the
+entities (nodes, parts, contact sides). Files whose entities differ and
+that start together are read side by side and joined by entity and time;
+files with the same entities, or that start later, are restarts or
+continuations.
 """
 
 from __future__ import annotations
@@ -224,7 +230,8 @@ class Binout:
                     self._branch(parent).states.append((i, d, int(m.group(1))))
         for b in self._branches.values():
             b.states.sort(key=lambda s: (s[0], s[2]))
-        self._cache: dict[str, list[tuple[int, str]]] = {}
+        self._cache: dict[tuple[str, int], list[tuple[int, str]]] = {}
+        self._pieces: dict[str, list[list[int]]] = {}
 
     def _branch(self, path: str) -> _Branch:
         name = path.strip("/")
@@ -302,15 +309,78 @@ class Binout:
             out[name] = v.rstrip() if isinstance(v, str) else v
         return out
 
-    def _states(self, branch: str) -> list[tuple[int, str]]:
-        """State folders after restarts are resolved: (file, folder)."""
+    def _entities(self, branch: _Branch, file: int, folder: str) -> set[Any]:
+        """Entities a file holds of an output: its own IDs (with the contact
+        side), empty if it stores none."""
+        f = self._files[file]
+        where = [branch.meta[file]] if file in branch.meta else []
+        for d in [*where, folder]:
+            for key in ("ids", "force_ids"):
+                if key in f.dirs[d]:
+                    ids = np.asarray(self._value(file, d, key)).tolist()
+                    if "side" in f.dirs[d]:
+                        side = np.asarray(self._value(file, d, "side")).tolist()
+                        if len(side) == len(ids):
+                            return set(zip(ids, side))
+                    if ids:
+                        return set(ids)
+        return set()
+
+    def _split(self, branch: str) -> list[list[int]]:
+        """The files of an output, grouped: each group is one series in
+        time (a file, its continuations and restarts); several groups hold
+        different entities of the same run."""
         key = branch.strip("/")
-        if key in self._cache:
-            return self._cache[key]
+        if key in self._pieces:
+            return self._pieces[key]
         b = self._get(key)
+        first: dict[int, str] = {}
+        for i, folder, _ in b.states:
+            first.setdefault(i, folder)
+        groups: list[list[int]] = []
+        known: list[set[Any]] = []
+        starts: list[float] = []
+        for i, folder in first.items():
+            ids = self._entities(b, i, folder)
+            t = (
+                float(self._value(i, folder, "time")[0])
+                if "time" in self._files[i].dirs[folder]
+                else np.nan
+            )
+            stem = self.files[i].name.split("%")[0]
+            join = None
+            for g, files in enumerate(groups):
+                same_run = any(self.files[j].name.split("%")[0] == stem for j in files)
+                if ids == known[g] or same_run or not ids or not known[g]:
+                    join = g
+                    break
+            if join is None:
+                shared = [len(ids & k) for k in known]
+                if shared and max(shared) and t > starts[int(np.argmax(shared))]:
+                    join = int(np.argmax(shared))  # a restart with a changed model
+            if join is None:
+                groups.append([i])
+                known.append(ids)
+                starts.append(t)
+            else:
+                groups[join].append(i)
+                known[join] |= ids
+        self._pieces[key] = groups or [[]]
+        return self._pieces[key]
+
+    def _states(self, branch: str, piece: int = 0) -> list[tuple[int, str]]:
+        """State folders of one group of files (`_split`) after restarts
+        are resolved: (file, folder)."""
+        key = branch.strip("/")
+        if (key, piece) in self._cache:
+            return self._cache[key, piece]
+        b = self._get(key)
+        files = set(self._split(key)[piece])
         kept: list[tuple[int, str]] = []
         times: list[float] = []
         for i, folder, _ in b.states:
+            if i not in files:
+                continue
             vars_ = self._files[i].dirs[folder]
             t = float(self._value(i, folder, "time")[0]) if "time" in vars_ else np.nan
             if times and not np.isnan(t) and t <= times[-1]:
@@ -318,13 +388,17 @@ class Binout:
                 del times[cut:], kept[cut:]
             kept.append((i, folder))
             times.append(t)
-        self._cache[key] = kept
+        self._cache[key, piece] = kept
         return kept
 
     def time(self, branch: str) -> np.ndarray:
         """Output times of an output (model time unit)."""
+        times = [self._time(branch, p) for p in range(len(self._split(branch)))]
+        return times[0] if len(times) == 1 else np.unique(np.concatenate(times))
+
+    def _time(self, branch: str, piece: int) -> np.ndarray:
         out = []
-        for i, folder in self._states(branch):
+        for i, folder in self._states(branch, piece):
             v = self._files[i].dirs[folder]
             out.append(
                 float(self._value(i, folder, "time")[0]) if "time" in v else np.nan
@@ -335,11 +409,13 @@ class Binout:
         """Names of the variables of an output's states, in file order;
         sub-folder variables as ``"misc/x_moment0"``."""
         names: dict[str, None] = {}
-        for i, folder in self._states(branch)[:1] + self._states(branch)[-1:]:
-            for d in self._subfolders(i, folder):
-                prefix = d[len(folder) + 1 :]
-                for name in self._files[i].dirs[d]:
-                    names[f"{prefix}/{name}" if prefix else name] = None
+        for p in range(len(self._split(branch))):
+            states = self._states(branch, p)
+            for i, folder in states[:1] + states[-1:]:
+                for d in self._subfolders(i, folder):
+                    prefix = d[len(folder) + 1 :]
+                    for name in self._files[i].dirs[d]:
+                        names[f"{prefix}/{name}" if prefix else name] = None
         return list(names)
 
     def _subfolders(self, file: int, folder: str) -> list[str]:
@@ -350,7 +426,8 @@ class Binout:
         ]
 
     def variable(self, branch: str, name: str, state: int = 0) -> BinoutVariable:
-        """Where a variable of one state is stored."""
+        """Where a variable of one state is stored (for an output split
+        over several files: in the first of them)."""
         i, folder = self._states(branch)[state]
         sub, _, leaf = name.rpartition("/")
         d = f"{folder}/{sub}" if sub else folder
@@ -360,9 +437,46 @@ class Binout:
     def read(self, branch: str, name: str) -> np.ndarray:
         """One variable over all states: shape ``(states, values)``, or
         ``(states,)`` when every state has one value. States with fewer
-        values are padded with NaN; missing in a state: NaN."""
+        values are padded with NaN; missing in a state: NaN.
+
+        An output split over several files (MPP) gives the values of all of
+        them side by side, in the order of ``read(branch, "ids")`` if the
+        states store IDs, else of ``output(branch).ids``."""
+        pieces = range(len(self._split(branch)))
+        if len(pieces) == 1:
+            return self._read(branch, name, 0)
+        time = self.time(branch)
+        if name == "time":
+            return time
+        blocks = []
+        for p in pieces:
+            try:
+                v = self._read(branch, name, p)
+            except KeyError:
+                continue
+            v = v.reshape(len(v), -1)
+            at = np.searchsorted(time, self._time(branch, p))
+            if len(at) == len(time):
+                blocks.append(v)
+            else:
+                full = np.full((len(time), v.shape[1]), np.nan)
+                full[at] = v
+                blocks.append(full)
+        if not blocks:
+            raise KeyError(
+                f"{branch}: no variable {name!r}; variables: "
+                f"{', '.join(self.variables(branch))}."
+            )
+        if name == "cycle":
+            out = blocks[0][:, 0].astype(float)
+            for v in blocks[1:]:
+                out = np.where(np.isnan(out), v[:, 0], out)
+            return out
+        return np.hstack(blocks)
+
+    def _read(self, branch: str, name: str, piece: int) -> np.ndarray:
         rows = []
-        for i, folder in self._states(branch):
+        for i, folder in self._states(branch, piece):
             sub, _, leaf = name.rpartition("/")
             d = f"{folder}/{sub}" if sub else folder
             vars_ = self._files[i].dirs.get(d, {})
@@ -389,20 +503,36 @@ class Binout:
                     out[k, : len(r)] = r
         return out[:, 0] if width == 1 else out
 
-    def _ids(self, branch: str) -> np.ndarray | None:
-        meta = self.metadata(branch)
+    def _ids(self, branch: str, piece: int | None = None) -> np.ndarray | None:
+        if piece is None:
+            found = [self._ids(branch, p) for p in range(len(self._split(branch)))]
+            some = [x for x in found if x is not None]
+            return np.concatenate(some) if some else None
+        meta = self._piece_meta(branch, piece)
         for key in ("ids", "force_ids"):
             if key in meta and not isinstance(meta[key], str) and len(meta[key]):
                 return np.asarray(meta[key], dtype=np.int64)
         return None
 
+    def _piece_meta(self, branch: str, piece: int) -> dict[str, Any]:
+        """Metadata of a group of files: of its first file that has it."""
+        b = self._get(branch)
+        files = self._split(branch)[piece]
+        return self.metadata(branch, next((i for i in files if i in b.meta), None))
+
     def legend(self, branch: str) -> dict[int, str]:
         """Entity titles from the metadata legend (fixed-width entries)."""
-        meta = self.metadata(branch)
+        out: dict[int, str] = {}
+        for p in range(len(self._split(branch))):
+            out.update(self._legend(branch, p))
+        return out
+
+    def _legend(self, branch: str, piece: int) -> dict[int, str]:
+        meta = self._piece_meta(branch, piece)
         text, ids = meta.get("legend"), meta.get("legend_ids")
         if not isinstance(text, str) or ids is None or not len(ids):
             return {}
-        raw = self._raw_meta(branch, "legend")
+        raw = self._raw_meta(branch, "legend", piece)
         width = len(raw) // len(ids) if len(raw) % len(ids) == 0 else 80
         return {
             int(k): raw[j * width : (j + 1) * width].strip()
@@ -410,9 +540,10 @@ class Binout:
             if raw[j * width : (j + 1) * width].strip()
         }
 
-    def _raw_meta(self, branch: str, name: str) -> str:
+    def _raw_meta(self, branch: str, name: str, piece: int) -> str:
         b = self._get(branch)
-        where = self._meta_folder(b, min(b.meta or {0}))
+        own = [i for i in self._split(branch)[piece] if i in b.meta]
+        where = self._meta_folder(b, own[0] if own else min(b.meta or {0}))
         if where is None:
             return ""
         v = self._value(where[0], where[1], name)
@@ -456,13 +587,17 @@ class Binout:
         key = branch.strip("/")
         if key not in self._branches and self._children(key):
             return self._merged(key)
+        pieces = [self._output(key, p) for p in range(len(self._split(key)))]
+        return pieces[0] if len(pieces) == 1 else self._joined(key, pieces)
+
+    def _output(self, key: str, piece: int) -> AsciiOutput:
         kind = key.split("/")[0]
-        states = self._states(key)
-        meta = self.metadata(key)
+        states = self._states(key, piece)
+        meta = self._piece_meta(key, piece)
         n = len(states)
-        time = self.time(key)
+        time = self._time(key, piece)
         side = meta.get("side") if kind == "rcforc" else None
-        meta_ids = self._ids(key)
+        meta_ids = self._ids(key, piece)
         moment_ids = meta.get("moment_ids") if kind == "spcforc" else None
         # (state, channel, entity IDs, values, add duplicate IDs)
         pieces: list[tuple[int, str, np.ndarray, np.ndarray, bool]] = []
@@ -525,10 +660,65 @@ class Binout:
             ids=ids_out,
             data=data,
             totals=totals,
-            names=self.legend(key),
+            names=self._legend(key, piece),
             title=_text(meta.get("title", "")),
             version=f"ls-dyna {version}".strip() if version else "",
             cycle=cycles if n and not np.all(np.isnan(cycles)) else None,
+        )
+
+    def _joined(self, name: str, parts: list[AsciiOutput]) -> AsciiOutput:
+        """One output from the entities several files hold (MPP). An entity
+        in more than one file must have the same values in each."""
+        time = self.time(name)
+        order = tuple(dict.fromkeys(k for p in parts for k in p.ids))
+        col = {k: j for j, k in enumerate(order)}
+        data: dict[str, np.ndarray] = {}
+        totals: dict[str, np.ndarray] = {}
+        dropped: set[str] = set()
+        names: dict[int, str] = {}
+        cycle = np.full(len(time), np.nan)
+
+        def put(arr: np.ndarray, at: Any, v: np.ndarray) -> bool:
+            old = arr[at]
+            both = ~np.isnan(old) & ~np.isnan(v)
+            if not np.allclose(old[both], v[both], rtol=1e-5, atol=0.0):
+                return False
+            arr[at] = np.where(np.isnan(v), old, v)
+            return True
+
+        for p in parts:
+            rows = np.searchsorted(time, p.time)
+            at = np.ix_(rows, [col[k] for k in p.ids])
+            for c, v in p.data.items():
+                arr = data.setdefault(c, np.full((len(time), len(order)), np.nan))
+                if not put(arr, at, v):
+                    raise ValueError(
+                        f"{name}/{c}: files {', '.join(f.name for f in self.files)} "
+                        "hold different values for the same entity and time; read "
+                        "the files one by one."
+                    )
+            for c, v in p.totals.items():
+                arr = totals.setdefault(c, np.full(len(time), np.nan))
+                if not put(arr, rows, v):
+                    dropped.add(c)
+            if p.cycle is not None:
+                put(cycle, rows, p.cycle)
+            names.update(p.names)
+        for c in sorted(dropped):
+            del totals[c]
+            note = f"{name}: total {c!r} differs between the files; left out."
+            if note not in self.notes:
+                self.notes.append(note)
+        return AsciiOutput(
+            kind=name,
+            time=time,
+            ids=order,
+            data=data,
+            totals=totals,
+            names=names,
+            title=parts[0].title,
+            version=parts[0].version,
+            cycle=None if np.all(np.isnan(cycle)) else cycle,
         )
 
     def _merged(self, name: str) -> AsciiOutput:
@@ -769,9 +959,10 @@ def _place(
 
 def find_binout(folder: str | Path) -> list[Path]:
     """The binout files of a run folder (``binout``, ``binout0000`` ...,
-    also with a job prefix such as ``run1.binout0000``), in name order."""
+    also with a job prefix such as ``run1.binout0000``) and their
+    continuations (``binout0000%001`` ...), in name order."""
     folder = Path(folder)
-    pattern = re.compile(r"(^|\.)binout\d*$", re.I)
+    pattern = re.compile(r"(^|\.)binout\d*(%\d+)?$", re.I)
     return sorted(p for p in folder.iterdir() if p.is_file() and pattern.search(p.name))
 
 

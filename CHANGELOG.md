@@ -6,6 +6,22 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Deck check: `*DEFINE_TABLE` was reported as a duplicate ID in every deck
+  that has one; gaps in the ID ranges of `*SET_..._GENERATE` were reported
+  as missing IDs (LS-DYNA takes the IDs that exist). A range without any
+  defined ID is now a warning.
+- Deck check: an undefined parameter in a curve's scale factors or offsets,
+  or in a segment set, raised an error; it is now reported by the
+  parameter check, as for other cards.
+- binout: when an MPP run split one output over several files, only the
+  entities of the last file were kept, without a message. The files are
+  now joined by entity and time; an entity with different values in two
+  files is an error.
+- binout: continuation files (`binout0000%001`) are now found in a run
+  folder.
+
 ## [0.24.0] - 2026-11-30
 
 ### Added

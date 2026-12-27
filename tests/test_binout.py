@@ -415,3 +415,87 @@ def test_springs_weld_failure_times_and_sub_outputs(tmp_path):
     assert joints.ids == (100, 200)
     assert joints.data["alpha_degrees"][:, 1].tolist() == [0.0, 2.0, 4.0]
     assert np.isnan(joints.data["alpha_degrees"][:, 0]).all()
+
+
+# --------------------------------------------------------------------------
+# One output split over the files of an MPP run
+
+
+def _nodout(ids, times, scale=1.0):
+    ids = np.array(ids)
+    out = {"/nodout/metadata": {
+        "ids": ids, "legend_ids": ids,
+        "legend": "".join(f"node {i}".ljust(80) for i in ids)}}
+    for k, t in enumerate(times):
+        out[f"/nodout/d{k + 1:06d}"] = {
+            "time": np.array([t]), "cycle": np.array([10 * k]),
+            "x_displacement": scale * (ids + t)}
+    return out
+
+
+def test_output_split_over_files_is_joined(tmp_path):
+    write_binout(tmp_path / "binout0000", _nodout([11, 12], [0.0, 1.0, 2.0]))
+    write_binout(tmp_path / "binout0003", _nodout([21], [0.0, 1.0, 2.0]))
+    bo = read_binout(tmp_path)
+    o = bo.output("nodout")
+    assert o.ids == (11, 12, 21)
+    assert o.data["x_displacement"].tolist() == [
+        [11, 12, 21], [12, 13, 22], [13, 14, 23]]
+    assert o.names == {11: "node 11", 12: "node 12", 21: "node 21"}
+    assert o.cycle.tolist() == [0, 10, 20]
+    assert np.array_equal(bo.read("nodout", "x_displacement"), o.data["x_displacement"])
+    assert bo.read("nodout", "cycle").tolist() == [0, 10, 20]
+    assert "3 states, time 0 to 2, 3 entities" in bo.summary()
+
+
+def test_split_output_with_a_restart_and_missing_states(tmp_path):
+    write_binout(tmp_path / "binout0000", _nodout([11], [0.0, 1.0, 2.0]))
+    write_binout(tmp_path / "binout0001", _nodout([21], [0.0, 1.0]))  # stopped early
+    write_binout(tmp_path / "binout0002", _nodout([11], [1.5, 2.5], scale=2.0))
+    o = read_binout(tmp_path).output("nodout")
+    assert o.time.tolist() == [0.0, 1.0, 1.5, 2.5]
+    np.testing.assert_array_equal(
+        o.data["x_displacement"],
+        [[11, 21], [12, 22], [25, np.nan], [27, np.nan]])
+
+
+def test_entity_in_two_files_must_agree(tmp_path):
+    write_binout(tmp_path / "binout0000", _nodout([11, 12], [0.0, 1.0]))
+    write_binout(tmp_path / "binout0001", _nodout([12, 13], [0.0, 1.0]))
+    assert read_binout(tmp_path).output("nodout").ids == (11, 12, 13)
+    write_binout(tmp_path / "binout0001", _nodout([12, 13], [0.0, 1.0], scale=2.0))
+    with pytest.raises(ValueError, match="different values"):
+        read_binout(tmp_path).output("nodout")
+
+
+def test_continuation_files_are_found(tmp_path):
+    write_binout(tmp_path / "binout0000", _nodout([11], [0.0, 1.0]))
+    more = _nodout([11], [2.0, 3.0])
+    del more["/nodout/metadata"]
+    write_binout(tmp_path / "binout0000%001", more)
+    write_binout(tmp_path / "binout0001", _nodout([21], [0.0, 1.0, 2.0, 3.0]))
+    bo = read_binout(tmp_path)
+    assert [p.name for p in bo.files] == ["binout0000", "binout0000%001", "binout0001"]
+    o = bo.output("nodout")
+    assert o.time.tolist() == [0.0, 1.0, 2.0, 3.0]
+    assert o.data["x_displacement"].tolist() == [[11, 21], [12, 22], [13, 23], [14, 24]]
+
+
+def test_real_spcforc_split_by_node_gives_the_same_output(plate, tmp_path):
+    whole = plate.output("spcforc")
+    meta = plate.metadata("spcforc")
+    n = len(meta["force_ids"])
+    for rank, part in enumerate((slice(0, n // 2), slice(n // 2, n))):
+        m = {"force_ids": meta["force_ids"][part], "moment_ids": meta["moment_ids"][:0]}
+        folders = {"/spcforc/metadata": m}
+        for k, t in enumerate(plate.time("spcforc")):
+            v = {"time": np.array([t])}
+            for c in ("x_force", "y_force", "z_force"):
+                v[c] = plate.read("spcforc", c)[k][part]
+            folders[f"/spcforc/d{k + 1:06d}"] = v
+        write_binout(tmp_path / f"binout000{rank}", folders)
+    joined = read_binout(tmp_path).output("spcforc")
+    assert set(joined.ids) == set(whole.ids)
+    order = [whole.ids.index(i) for i in joined.ids]
+    for c in ("x_force", "y_force", "z_force"):
+        np.testing.assert_allclose(joined.data[c], whole.data[c][:, order], rtol=1e-6)

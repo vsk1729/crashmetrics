@@ -39,7 +39,13 @@ Anything that takes an `AsciiOutput` (for example
 
 Files are found by name: `binout`, `binout0000`, `binout0001` ... (an
 MPP run writes several, each with some of the outputs), also with a job
-prefix such as `run1.binout0000`. They are read in name order.
+prefix such as `run1.binout0000`, and their continuations
+(`binout0000%001` ...). They are read in name order.
+
+When an MPP run splits one output over several files, each with some of
+the nodes, parts or contacts, they are joined by entity and time. An
+entity that has different values in two files is an error: read those
+files one by one.
 
 ## What you get
 

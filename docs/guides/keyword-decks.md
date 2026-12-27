@@ -107,7 +107,7 @@ read here are counted as not estimated.
 | --- | --- | --- |
 | Reading | Include files, parameters | A file or a parameter is missing (other reading notes warn) |
 | IDs | Duplicate IDs | The same part, section, material, curve, set, node or element ID is defined twice, also across include files and after include offsets |
-| References | Missing sections, materials, curves, sets ... | A card refers to an ID that is not defined |
+| References | Missing sections, materials, curves, sets ... | A card refers to an ID that is not defined (gaps in the ranges of a `_GENERATE` set are allowed; a set whose ranges hold no defined ID warns) |
 | Model | Parts without elements | Warns |
 | Model | Shell thickness, density | A shell part has no thickness, or a part has no density |
 | Model | Degenerate elements | A shell has zero area or a solid zero or negative volume |

@@ -32,6 +32,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from crashmetrics.deck.bulk import (
+    SetInfo,
     _file_offset,
     curves,
     elements,
@@ -170,6 +171,10 @@ class _Index:
             lambda: defaultdict(list)
         )
 
+        self.ranges: list[tuple[str, SetInfo]] = []
+        """``_GENERATE`` sets with their member kind."""
+        self.empty_ranges: list[str] = []
+
     def define(self, ns: str, i: int, where: str) -> None:
         self.defs[ns][int(i)].append(where)
 
@@ -196,6 +201,9 @@ def _index(deck: Deck) -> _Index:
         for w in s.where.split("; "):
             ix.define("set_" + kind, sid, w)
         member = "node" if kind == "segment" else kind
+        if s.generated:  # ID ranges: gaps are allowed
+            ix.ranges.append((member, s))
+            continue
         for m in s.members if not s.add else []:
             ix.refer(member, m, f"{kind} set {sid} ({s.where.split('; ')[0]})")
         for a in s.add:
@@ -206,6 +214,11 @@ def _index(deck: Deck) -> _Index:
         ix.define("curve", cid, c.where)
     for cid, where in deck.cache.get("curve_duplicates", []):
         ix.define("curve", cid, where)
+    in_curves = {
+        id(b)
+        for b in deck.blocks
+        if b.keyword.startswith(("DEFINE_CURVE", "DEFINE_TABLE", "DEFINE_FUNCTION"))
+    }
     for me in mass_elements(deck):
         if me.kind == "node":
             ix.refer("node", me.target, f"mass element {me.id} ({me.where})")
@@ -224,7 +237,9 @@ def _index(deck: Deck) -> _Index:
         for rec in b.records():
             where = b.where(rec.title_line if rec.title_line > 0 else 0)
             ns, key = sp.defines
-            if ns and key in rec:
+            if ns == "curve" and id(b) in in_curves:
+                pass  # defined above
+            elif ns and key in rec:
                 ix.define(ns, record_id(rec, key, ns), where)
             for fname, ref in references(sp):
                 if fname in rec and ref:
@@ -238,6 +253,13 @@ def _index(deck: Deck) -> _Index:
                             f"*{b.keyword} ({where})",
                         )
             _dynamic(ix, b.family, b.subtype, rec, where)
+    for member, s in ix.ranges:
+        known = ix.defs.get(member, {})
+        found = [m for m in s.members if m in known]
+        for m in found:
+            ix.refer(member, m, f"{s.kind} set {s.id} ({s.where.split('; ')[0]})")
+        if not found:
+            ix.empty_ranges.append(f"{s.kind} set {s.id} ({s.where.split('; ')[0]})")
     return ix
 
 
@@ -361,6 +383,17 @@ def check_deck(
             )
         ]
     )
+
+    if ix.empty_ranges:
+        add(
+            DeckCheck(
+                "References",
+                "Empty _GENERATE sets",
+                "WARN",
+                f"{len(ix.empty_ranges)} sets whose ID ranges hold no defined ID",
+                tuple(ix.empty_ranges),
+            )
+        )
 
     # Model
     summary = model_summary(deck, unit_system)
