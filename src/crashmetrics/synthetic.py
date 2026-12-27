@@ -543,6 +543,7 @@ class FrontalRun:
         t = self.time if times is None else np.asarray(times, dtype=float)
         q = self.model.quality
         p = self.part_energies(t)
+        assert p.kinetic is not None and p.hourglass is not None
         kinetic = np.nan_to_num(p.kinetic).sum(axis=1)
         internal = p.internal.sum(axis=1)
         hourglass = np.nan_to_num(p.hourglass).sum(axis=1)

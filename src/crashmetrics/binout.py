@@ -355,9 +355,10 @@ class Binout:
                     join = g
                     break
             if join is None:
-                shared = [len(ids & k) for k in known]
-                if shared and max(shared) and t > starts[int(np.argmax(shared))]:
-                    join = int(np.argmax(shared))  # a restart with a changed model
+                common = [len(ids & k) for k in known]
+                best = int(np.argmax(common)) if common else 0
+                if common and common[best] and t > starts[best]:
+                    join = best  # a restart with a changed model
             if join is None:
                 groups.append([i])
                 known.append(ids)
