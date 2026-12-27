@@ -129,7 +129,7 @@ def _frame(
     track = [x0, *(d3._nodal_values("coordinates", s, rows) for s in states)]
     rotation, start, centre, rms = _rigid_fit(np.stack(track, axis=1))
     return _Frame(
-        states, rotation[1:], start, centre[1:], float(rms.max(initial=0.0)), text
+        states, rotation[1:], start, centre[1:], float(np.max(rms, initial=0.0)), text
     )
 
 
@@ -236,8 +236,8 @@ class IntrusionMap:
         values = self.static if static else self.dynamic
         h, v, sign, _ = self._view()
         a, b = self.coordinates[:, h] * sign, self.coordinates[:, v]
-        edges_a = np.linspace(a.min(), a.max(), columns + 1)
-        edges_b = np.linspace(b.min(), b.max(), rows + 1)
+        edges_a = np.linspace(np.min(a), np.max(a), columns + 1)
+        edges_b = np.linspace(np.min(b), np.max(b), rows + 1)
         i = np.clip(np.searchsorted(edges_a, a, side="right") - 1, 0, columns - 1)
         j = np.clip(np.searchsorted(edges_b, b, side="right") - 1, 0, rows - 1)
         best = np.full((rows, columns), -np.inf)
@@ -344,8 +344,8 @@ class IntrusionMap:
         if height > 1.4 * width:
             scale *= (1.4 * width - head - foot) / (height - head - foot)
             height = 1.4 * width
-        px = left + (a - a.min()) * scale
-        py = height - foot - (b - b.min()) * scale
+        px = left + (a - np.min(a)) * scale
+        py = height - foot - (b - np.min(b)) * scale
         kind = "static" if static else "dynamic"
         heading = title or f"{', '.join(self.parts)}: {kind} intrusion"
         ink, soft = "#191919", "#666666"
@@ -394,13 +394,13 @@ class IntrusionMap:
         base = height - foot
         for share in (0.0, 0.5, 1.0):
             at = left + share * float(np.ptp(a)) * scale
-            place = float(a.min() + share * np.ptp(a)) * sign + 0.0
+            place = float(np.min(a) + share * np.ptp(a)) * sign + 0.0
             out.append(
                 f'<text x="{at:.1f}" y="{base + 18:.1f}" font-size="11" fill="{soft}" '
                 f'text-anchor="middle">{axis[h]} {place:.0f}</text>'
             )
             up = base - share * float(np.ptp(b)) * scale
-            place = float(b.min() + share * np.ptp(b))
+            place = float(np.min(b) + share * np.ptp(b))
             out.append(
                 f'<text x="{left - 8}" y="{up + 4:.1f}" font-size="11" fill="{soft}" '
                 f'text-anchor="end">{axis[v]} {place:.0f}</text>'
@@ -606,7 +606,7 @@ def hot_spots(
     finite = np.isfinite(p.value)
     if not finite.any():
         return []
-    limit = 0.5 * float(p.value[finite].max()) if threshold is None else threshold
+    limit = 0.5 * float(np.max(p.value[finite])) if threshold is None else threshold
     high = finite & (p.value >= limit) & (p.value > 0)
     out = []
     for code in np.unique(p.codes[high]):

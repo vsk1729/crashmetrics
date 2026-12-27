@@ -738,10 +738,12 @@ class D3plot:
             return values
         if n == 1:
             return cast(FloatArray, values[:, 0])
-        if point in ("max", "min", "mean"):
-            f = {"max": np.maximum, "min": np.minimum, "mean": np.add}[str(point)]
-            out = f.reduce(values, axis=1)
-            return cast(FloatArray, out / n if point == "mean" else out)
+        if point == "max":
+            return cast(FloatArray, np.max(values, axis=1))
+        if point == "min":
+            return cast(FloatArray, np.min(values, axis=1))
+        if point == "mean":
+            return cast(FloatArray, np.mean(values, axis=1))
         return cast(FloatArray, values[:, self._point_index(kind, point, surfaces, n)])
 
     def _point_index(self, kind: str, point: Point, surfaces: bool, n: int) -> int:
@@ -1119,8 +1121,8 @@ class D3plot:
         layout = self._layout
         if "coordinates" in layout.nodal:
             d = np.linalg.norm(self.displacement(0), axis=1)
-            size = float(np.ptp(self.nodes, axis=0).max(initial=0.0)) or 1.0
-            moved = float(d.max(initial=0.0))
+            size = float(np.max(np.ptp(self.nodes, axis=0), initial=0.0)) or 1.0
+            moved = float(np.max(d, initial=0.0))
             detail = f"largest difference {_num(moved)} at time {self.time[0]:.4g}"
             if moved > 1e-4 * size:
                 detail += " (deformed or moved before the first state)"
@@ -1178,7 +1180,8 @@ class D3plot:
                 for i in self._numbering["part"]
             ]
         )
-        big = only & (internal > 0.01 * max(float(internal.max(initial=0.0)), 1e-300))
+        most = float(np.max(internal, initial=1e-300))
+        big = only & (internal > 0.01 * most)
         name = "shell energy: elements against part"
         if not big.any():
             return D3Check(name, True, "no shell part with internal energy yet")

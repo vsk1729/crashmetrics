@@ -177,7 +177,7 @@ class Family:
         """Single words at ``pos + index`` (few words, far apart)."""
         at = pos + index
         out = np.empty(at.shape, self.dtype("f"))
-        first, last = 0, int(at.max()) if at.size else -1
+        first, last = 0, int(np.max(at)) if at.size else -1
         while first <= last:
             size = self.sizes[file]
             here = (at >= first) & (at < first + size)
