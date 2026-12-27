@@ -96,7 +96,7 @@ moduli; give `unit_system=` to be sure.
 `time_steps` estimates every element's time step the way the solver
 does for shells and solids (characteristic length over sound speed,
 times TSSFAC) and, with negative `DT2MS`, the mass that mass scaling
-would add. Rigid parts, second-order solids (10-node tetrahedra, 20- and
+would add. Rigid parts, cohesive elements, second-order solids (10-node tetrahedra, 20- and
 27-node hexahedra) and materials whose elastic constants are not read
 here are counted as not estimated.
 
@@ -114,7 +114,7 @@ when the edges are straight.
 | References | Missing sections, materials, curves, sets ... | A card refers to an ID that is not defined (gaps in the ranges of a `_GENERATE` set are allowed; a set whose ranges hold no defined ID warns) |
 | Model | Parts without elements | Warns |
 | Model | Shell thickness, density | A shell part has no thickness, or a part has no density |
-| Model | Degenerate elements | A shell has zero area or a solid zero or negative volume |
+| Model | Degenerate elements | A shell has zero area or a solid zero or negative volume; cohesive elements (adhesive bonds) may have zero thickness, but a cohesive solid needs a bond area |
 | Model | Free nodes | Info only |
 | Contacts | Contacts, parts in a contact | Warns without any contact, and for deformable parts in no part or part-set contact (info only when other contacts use segment or node sets) |
 | Contacts | Spot welds | Warns when weld elements (`*MAT_100` parts) have no tied or spot weld contact |

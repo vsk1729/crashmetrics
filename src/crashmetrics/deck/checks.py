@@ -44,8 +44,11 @@ from crashmetrics.deck.bulk import (
 from crashmetrics.deck.cards import Record, references
 from crashmetrics.deck.model import (
     UNIT_SYSTEMS,
+    _bond_area,
+    _cohesive,
     _materials,
     _parts,
+    _sections,
     _shell_geometry,
     _solid_geometry,
     model_summary,
@@ -539,9 +542,18 @@ def check_deck(
 def _degenerate(deck: Deck) -> Iterator[DeckCheck]:
     nd = nodes(deck)
     bad: list[str] = []
+    parts, secs = _parts(deck), _sections(deck)
     for kind, e in elements(deck).items():
         idx = nd.index(e.nodes.ravel()).reshape(e.nodes.shape)
         ok = ~np.any((idx < 0) & (e.nodes > 0), axis=1)
+        coh = _cohesive(kind, e.parts, parts, secs)
+        if kind == "solid" and (coh & ok).any():
+            # adhesive layers may have zero thickness, not zero bond area
+            ii = idx[ok & coh]
+            ii = np.where(e.nodes[ok & coh] > 0, ii, ii[:, 3:4])
+            for eid in e.ids[ok & coh][_bond_area(nd.xyz[ii]) <= 0]:
+                bad.append(f"solid {eid}: cohesive element with zero bond area")
+        ok &= ~coh
         if kind == "shell":
             ii = idx[ok, :4].copy()
             ii[:, 3] = np.where(e.nodes[ok, 3] > 0, ii[:, 3], ii[:, 2])
