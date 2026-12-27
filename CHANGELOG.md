@@ -6,6 +6,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Deck check: cohesive elements with zero thickness (adhesive bonds:
+  solid ELFORM 19 to 22, -19 and -21, shell ELFORM 29 and -29) were
+  reported as degenerate. Cohesive solids now fail only without bond area.
+- Deck mass: cohesive materials with a density per area (`ROFLG = 1`)
+  are weighed by bond area instead of volume.
+- Cohesive elements are named as such among the elements whose time step
+  is not estimated.
+
 ## [0.24.2] - 2026-12-28
 
 ### Fixed

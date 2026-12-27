@@ -345,8 +345,13 @@ MATERIAL_NAMES: dict[str, str] = {
     "100": "SPOTWELD",
     "123": "MODIFIED_PIECEWISE_LINEAR_PLASTICITY",
     "124": "PLASTICITY_COMPRESSION_TENSION",
+    "138": "COHESIVE_MIXED_MODE",
     "181": "SIMPLIFIED_RUBBER/FOAM",
+    "184": "COHESIVE_ELASTIC",
+    "185": "COHESIVE_TH",
+    "186": "COHESIVE_GENERAL",
     "187": "SAMP-1",
+    "240": "COHESIVE_MIXED_MODE_ELASTOPLASTIC_RATE",
     "251": "TAILORED_PROPERTIES",
     "S01": "SPRING_ELASTIC",
     "S02": "DAMPER_VISCOUS",
@@ -371,6 +376,9 @@ _ELASTIC = {
     "251",
 }
 """Materials whose first card is MID RO E PR."""
+
+_COHESIVE = {"138", "184", "185", "186", "240"}
+"""Cohesive materials: MID RO ROFLG INTFAIL (ROFLG 1: RO per area)."""
 
 _NAME_TO_NUMBER = {v: k for k, v in MATERIAL_NAMES.items()}
 
@@ -572,6 +580,8 @@ def spec_for(keyword: str) -> tuple[Spec | None, str, str, frozenset[str]]:
         name = "_".join(parts[1:-1] if title_opt else parts[1:])
         num = material_number(name)
         first = "mid:i ro e pr" if num in _ELASTIC else "mid:i ro"
+        if num in _COHESIVE:
+            first = "mid:i ro roflg:i intfail"
         cards = [card(first)]
         if num in ("024", "123"):
             cards.append(card("c p lcss:i:curve lcsr:i:curve vp", optional=True))

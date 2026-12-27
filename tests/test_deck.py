@@ -539,3 +539,59 @@ def test_solver_converted_solids():
     assert dk.model_summary(deck).parts[0].mass == pytest.approx(2.0)
     assert dk.time_steps(deck).skipped == {"second-order element (solid)": 1}
     assert not deck.notes
+
+
+# --------------------------------------------------------------------------
+# Cohesive elements (adhesive bonds) may have zero thickness
+
+
+def _bond(gap: float, elform: int = 19, roflg: int = 0, width: float = 2.0) -> str:
+    low = [(0, 0, 0), (width, 0, 0), (width, 3, 0), (0, 3, 0)]
+    grid = "".join(f"{i:>8}" + "".join(f"{float(v):>16}" for v in p) + "\n"
+                   for i, p in enumerate(low + [(x, y, gap) for x, y, _ in low], 1))
+    return (f"*KEYWORD\n*NODE\n{grid}*ELEMENT_SOLID\n{_i8(7, 1, *range(1, 9))}"
+            f"*PART\nadhesive\n{f10(1, 1, 1)}\n*SECTION_SOLID\n{f10(1, elform)}\n"
+            f"*MAT_COHESIVE_MIXED_MODE\n{f10(1, 0.5, roflg, 1.0, 1e3, 1e3, 1.0, 1.0)}\n"
+            f"{f10(1.0, 50.0, 30.0)}\n*END\n")
+
+
+def _degenerate(text: str) -> dk.DeckCheck:
+    sheet = dk.check_deck(dk.parse_deck(text))
+    return next(c for c in sheet.checks if c.name == "Degenerate elements")
+
+
+@pytest.mark.parametrize("elform", [19, 20, 21, 22, -19, -21])
+def test_zero_thickness_cohesive_solids_are_allowed(elform):
+    assert _degenerate(_bond(0.0, elform)).status == "PASS"
+    assert not dk.check_deck(dk.parse_deck(_bond(0.0, elform))).failures
+
+
+def test_other_flat_solids_and_bonds_without_area_still_fail():
+    assert _degenerate(_bond(0.0, elform=1)).items == ("solid 7: zero volume",)
+    no_area = _degenerate(_bond(0.0, width=0.0))
+    assert no_area.items == ("solid 7: cohesive element with zero bond area",)
+
+
+def test_zero_length_cohesive_shell_is_allowed():
+    def text(elform: int) -> str:
+        return (f"*KEYWORD\n*NODE\n{1:>8}{0.0:>16}{0.0:>16}{0.0:>16}\n"
+                f"{2:>8}{1.0:>16}{0.0:>16}{0.0:>16}\n{3:>8}{1.0:>16}{0.0:>16}{0.0:>16}\n"
+                f"{4:>8}{0.0:>16}{0.0:>16}{0.0:>16}\n"
+                f"*ELEMENT_SHELL\n{_i8(3, 1, 1, 2, 3, 4)}*PART\nseam\n{f10(1, 1, 1)}\n"
+                f"*SECTION_SHELL\n{f10(1, elform)}\n{f10(1.0, 1.0, 1.0, 1.0)}\n"
+                f"*MAT_COHESIVE_ELASTIC\n{f10(1, 0.5, 0, 1.0)}\n*END\n")
+
+    assert _degenerate(text(29)).status == "PASS"
+    assert _degenerate(text(2)).status == "FAIL"
+
+
+@pytest.mark.parametrize("gap, roflg, mass", [
+    (0.2, 0, 0.5 * 6 * 0.2), (0.2, 1, 0.5 * 6), (0.0, 1, 0.5 * 6), (0.0, 0, 0.0)])
+def test_cohesive_mass_per_volume_or_area(gap, roflg, mass):
+    deck = dk.parse_deck(_bond(gap, roflg=roflg))
+    part = dk.model_summary(deck).parts[0]
+    assert part.mass == pytest.approx(mass)
+    if mass:
+        assert part.cg == pytest.approx((1.0, 1.5, gap / 2))
+    assert part.material_type == "138 COHESIVE_MIXED_MODE"
+    assert dk.time_steps(deck).skipped == {"cohesive element (solid)": 1}

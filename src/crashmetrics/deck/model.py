@@ -200,6 +200,26 @@ default, verified against a solver's mass table; the other
 under-integrated ones assumed alike)."""
 
 
+_COHESIVE_SOLIDS = {19, 20, 21, 22, -19, -21}
+_COHESIVE_SHELLS = {29, -29}
+"""Cohesive formulations (adhesive bonds, crack paths). They work on the
+separation of two faces (or edges), so zero thickness is allowed."""
+
+
+def _cohesive(
+    kind: str, pids: NDArray[np.int64], parts: dict[int, Record], secs: dict[int, Record]
+) -> NDArray[np.bool_]:
+    """True for the elements whose part has a cohesive formulation."""
+    forms = {"solid": _COHESIVE_SOLIDS, "shell": _COHESIVE_SHELLS}.get(kind, set())
+    hit = {int(p) for p in np.unique(pids) if _elform(parts, secs, int(p)) in forms}
+    return np.array([int(p) in hit for p in pids], dtype=bool)
+
+
+def _bond_area(p: FloatArray) -> FloatArray:
+    """Mid-surface area of cohesive solids (nodes 1-4 and 5-8 are the faces)."""
+    return _shell_geometry((p[:, :4] + p[:, 4:]) / 2)[0]
+
+
 # --- Units --------------------------------------------------------------------
 
 
@@ -478,6 +498,10 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
         m = _mat(part_recs.get(pid), mats)
         return float(m.get("ro", math.nan)) if m is not None else math.nan
 
+    def roflg(pid: int) -> int:
+        m = _mat(part_recs.get(pid), mats)
+        return int(m.get("roflg", 0)) if m is not None else 0
+
     for kind, e in els.items():
         for pid, n in zip(*np.unique(e.parts, return_counts=True)):
             count.setdefault(int(pid), Counter())[kind] += int(n)
@@ -540,7 +564,13 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
             vol, cen, _ = _solid_geometry(
                 nd.xyz[ii], onept if kind == "solid" else None
             )
-            add(e_parts, np.abs(vol) * rho, cen)
+            size = np.abs(vol)
+            if kind == "solid":  # cohesive with ROFLG 1: density per area
+                coh = _cohesive(kind, e_parts, part_recs, secs)
+                per_area = coh & np.array([roflg(int(p)) == 1 for p in e_parts])
+                size[per_area] = _bond_area(nd.xyz[ii[per_area]])
+                cen[coh] = nd.xyz[ii[coh]].mean(axis=1)
+            add(e_parts, size * rho, cen)
         elif kind == "beam":
             ii = idx[ok, :2]
             p1, p2 = nd.xyz[ii[:, 0]], nd.xyz[ii[:, 1]]
@@ -767,6 +797,8 @@ def time_steps(
         for p in np.unique(e.parts[e.second_order]):
             if not isinstance(props[int(p)], str):
                 props[int(p)] = "second-order element"
+        for p in np.unique(e.parts[_cohesive(kind, e.parts, part_recs, secs)]):
+            props[int(p)] = "cohesive element"
         ok = np.array([not isinstance(props[int(p)], str) for p in e.parts])
         for p, n in Counter(e.parts[~ok].tolist()).items():
             skipped[f"{props[int(p)]} ({kind})"] += n
