@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.24.3] - 2026-12-28
+
 ### Fixed
 
 - Deck check: cohesive elements with zero thickness (adhesive bonds:
@@ -805,7 +807,8 @@ follow [Semantic Versioning](https://semver.org/).
 - `crashmetrics.pedestrian.calculate_hic` for HIC on a refined,
   linearly interpolated time grid.
 
-[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.24.2...main
+[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.24.3...main
+[0.24.3]: https://github.com/vsk1729/crashmetrics/compare/v0.24.2...v0.24.3
 [0.24.2]: https://github.com/vsk1729/crashmetrics/compare/v0.24.1...v0.24.2
 [0.24.1]: https://github.com/vsk1729/crashmetrics/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/vsk1729/crashmetrics/compare/v0.23.0...v0.24.0
