@@ -1,7 +1,7 @@
 # crashmetrics examples
 
 Runnable scripts with synthetic (made-up) data, except examples 09, 18,
-35 and 36, which read real LS-DYNA output and keyword decks from
+35, 36 and 38, which read real LS-DYNA output and keyword decks from
 `tests/data/lsdyna` (run them from a clone of the repository). Each one prints its results; the
 expected output is in `expected/`, and the test suite checks that the
 scripts still produce exactly that output.
@@ -50,6 +50,7 @@ python examples/07_bharat_ncap.py
 | `35_keyword_deck.py` | Real LS-DYNA decks checked before a run: files, includes and version; parts, masses and centre of gravity equal to the solver's d3hsp; time step; a clean deck and one with a missing section; load case and output requirements; thickness, end time, speed and missing outputs edited and written back with only those lines changed; three DOE variants |
 | `36_binout.py` | A real LS-DYNA R14 binout: its outputs, symbol tables checked, spcforc against the ASCII file of the same run; a synthetic frontal crash written as binout: load paths, spot welds and the model quality sheet from the run folder; the same run as ASCII and binout compared |
 | `37_strength_checks.py` | Homologation strength checks of a synthetic front seat and cockpit: UN R14 09 anchorage loads and pull test (with an anchorage that gives way), R17 08 seat-back, head restraint, rear-of-seat headform and luggage, R21 01 headform and projections, R12 04 column movement, body block and headform (cumulative 3 ms), one sheet |
+| `38_d3plot.py` | d3plot files: a real LS-DYNA R14 projectile impact (parts, reading checked, failed elements, plastic strain); a toy footwell: intrusion map of the toe board relative to the rear floor, strain hot spots, failed welds, a thicker toe board compared part by part, four thicknesses as an ML table |
 | `hic_convergence.py` | Grid search against the exact HIC maximum for several pulses (including a real LS-DYNA head drop), and run times |
 
 The full step-by-step explanations are in the documentation:

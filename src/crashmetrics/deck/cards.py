@@ -850,6 +850,26 @@ def spec_for(keyword: str) -> tuple[Spec | None, str, str, frozenset[str]]:
                     )
                 )
             return spec(cards), "DATABASE", "BINARY_" + parts[2], frozenset(parts[3:])
+        if parts[1:] == ["EXTENT", "BINARY"]:
+            # What d3plot holds (crashmetrics.d3plot).
+            return (
+                spec(
+                    [
+                        card(
+                            "neiph:i neips:i maxint:i strflg:i sigflg:i epsflg:i"
+                            " rltflg:i engflg:i"
+                        ),
+                        card(
+                            "cmpflg:i ieverp:i beamip:i dcomp:i shge:i stssz:i"
+                            " n3thdt:i ialemat:i",
+                            optional=True,
+                        ),
+                    ]
+                ),
+                "DATABASE",
+                "EXTENT_BINARY",
+                frozenset(),
+            )
         if parts[1] == "HISTORY" and len(parts) > 2 and parts[2] in _HISTORY:
             ref = _HISTORY[parts[2]]
             o = frozenset(parts[3:])

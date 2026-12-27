@@ -138,9 +138,10 @@ crashmetrics' own analyses read afterwards:
 | `nodes` (HIC, intrusion, clearance) | nodout, history nodes, and an interval of at most 1 / (10 × CFC): 0.1 ms for CFC 1000 |
 | `contacts` | rcforc |
 | `walls` | rwforc |
+| `d3plot` ([intrusion maps, failed elements, strain hot spots](d3plot.md)) | `*DATABASE_BINARY_D3PLOT` with at least 20 states; `*DATABASE_EXTENT_BINARY` without DCOMP 5 or 6; whether strain tensors are written (`STRFLG`) |
 
-An output written only to binout (`BINARY 2`) warns, since the ASCII
-readers need the ASCII file or a converted binout.
+Outputs written only to binout (`BINARY 2`) are fine: every analysis
+[reads binout](binout.md).
 
 ## 5. Editing and design variants
 
@@ -153,7 +154,7 @@ dk.set_thickness(deck, 2001, 1.8, shared="copy")    # own section for this part
 dk.set_material(deck, 2001, 12)
 dk.set_end_time(deck, 120.0)
 dk.set_initial_velocity(deck, speed=15.56)         # same direction
-dk.prepare_outputs(deck, ["quality", "nodes"], dt=0.1, node_dt=0.01)
+dk.prepare_outputs(deck, ["quality", "nodes", "d3plot"], dt=0.1, node_dt=0.01, plot_dt=5)
 deck.write("loop13", only_modified=True)
 ```
 

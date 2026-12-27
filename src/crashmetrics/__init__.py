@@ -27,6 +27,9 @@ crashmetrics.strength
     anchorages, R17 08 seats, R21 01 interior fittings, R12 04 steering.
 crashmetrics.binout
     LS-DYNA binout files: every output as the ASCII readers return it.
+crashmetrics.d3plot
+    LS-DYNA d3plot files: motion, strain and failure of the whole model,
+    intrusion maps, hot spots, run comparison, ML features.
 crashmetrics.lsdyna_ascii
     LS-DYNA ASCII output readers (nodout, rcforc, sleout, secforc, rwforc,
     sbtout, deforc, jntforc, abstat, rbdout, spcforc, swforc).

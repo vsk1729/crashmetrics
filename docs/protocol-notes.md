@@ -400,6 +400,34 @@ to be made it is listed here.
 | Outputs split by type | jntforc as `jntforc/type0`, `jntforc/type1` ... | `output("jntforc")` combines them when their times agree | Read each one |
 | Version line | ASCII files print the version and a shortened build ID | `ls-dyna {version} {build_id} date {date}` from the metadata (full build ID) | |
 
+## LS-DYNA d3plot
+
+What a d3plot holds depends on the run's output options. Where the
+format description leaves a question open, or real files showed
+something else, the choice is listed here (see also
+[the file layout](guides/d3plot.md#the-file-layout)).
+
+| Topic | Source | crashmetrics | Change it |
+| --- | --- | --- | --- |
+| ⚠️ Value of a shell or solid | The solver writes several integration points | The highest of the points stored (for stresses, strains, plastic strain, history variables) | `point=` "min", "mean", "all", a number, "mid", "inner", "outer" |
+| Tensors of an element | Several points | `stress()` and `strain()` give the mean over the points, in the axes the run wrote them in: global, or the material's with CMPFLG | `point=` |
+| ⚠️ Plastic strain word | Some materials write another variable there | Reported as plastic strain for every part | Choose the parts |
+| ⚠️ Failed element | The deletion table holds the part number or 0 | 0 is failed, any other number not (composites hold other numbers) | |
+| Failure time | Only the output times are known | The first state in which the element is gone; `time_before` is the last with it | |
+| Values of a failed element | Zeros in the file | NaN; peaks and hot spots keep the highest value before the failure | |
+| ⚠️ Nodes of failed elements | They fly on freely | Left out of intrusion maps, part displacements and reference frames once all their elements have failed | |
+| ⚠️ Intrusion reference | Measured against reference points on the body | Best rigid fit of the nodes of `reference_parts`, state by state; values along `direction` in the initial axes | `reference_nodes=`; none: displacement in space |
+| Intrusion at a position | — | The nearest node of the measured parts | Give a node ID |
+| Zone of an intrusion grid | — | The largest value of its nodes, seen from the occupants | `rows=`, `columns=` |
+| ⚠️ Hot spot | — | Elements of one type at or above the threshold (half of the highest value by default) that share nodes, also across parts | `threshold=`, `parts=` |
+| Thinning | — | 100 x (1 - thickness / thickness in the first state) | |
+| ⚠️ Part titles | One number per title | In files up to R10 it is the part ID, in files from R12 on the position of the part in the model. Where both would fit, the version decides (R11 as R10); titles that fit neither are left out, with a note | |
+| ⚠️ Beam integration points | The description lists the axial stress third; a real R10 file has it first | Plastic strain only if the axial stress in first place follows the axial force and the values can be plastic strains | |
+| Displacements instead of coordinates | IU 2 (newer versions) | Recognised by the flag, or by values close to zero in the first state; both are given | |
+| States behind the end marker | — | Not part of the run (left by an earlier, longer run) | |
+| Restarts | — | A state at or before the previous time replaces the states from that time on (as for binout) | |
+| Words the control words do not explain | — | The element's values are not given; a state of another length is an error | |
+
 ## LS-DYNA keyword decks
 
 The keyword file format leaves some things to the solver; where the

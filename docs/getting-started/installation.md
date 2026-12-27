@@ -75,9 +75,9 @@ python -m pip install pandas matplotlib openpyxl
 
 ## Run the examples
 
-The repository has thirty-seven runnable examples, with synthetic data except
-the four LS-DYNA examples (9, 18, 35 and 36), which read real output files,
-binout and keyword decks:
+The repository has thirty-eight runnable examples, with synthetic data except
+the five LS-DYNA examples (9, 18, 35, 36 and 38), which read real output
+files, binout, d3plot and keyword decks:
 
 ```bash
 git clone https://github.com/vsk1729/crashmetrics.git

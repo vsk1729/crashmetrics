@@ -36,7 +36,7 @@ body:
         - Dummy injury criteria
         - Euro NCAP / Bharat NCAP / regulation scoring
         - Pedestrian (headform, legform, clearance)
-        - LS-DYNA output (binout, ASCII, d3hsp)
+        - LS-DYNA output (binout, ASCII, d3hsp, d3plot)
         - LS-DYNA keyword decks
         - Load paths, spot welds, model quality
         - Materials (tensile, MAT_024, GISSMO)

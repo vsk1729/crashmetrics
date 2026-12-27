@@ -117,6 +117,10 @@ rows = feature_table(runs, extract, params=params)
   loader in [Loading your data](../getting-started/loading-data.md#ls-dyna-ascii-output),
   and `read_run(folder)` gives contact, section, belt and airbag
   channels for more features ([LS-DYNA ASCII output](lsdyna-ascii.md)).
+- From d3plot, `run_features(folder)` gives plastic strain, failed
+  elements, thinning, energy and displacement of every part, and
+  `write_npz` the fields on the mesh for models that learn on it
+  ([d3plot](d3plot.md#step-6-every-part-two-runs-many-runs)).
 - `params` adds the design parameters to each row, so the table is
   directly a training set.
 - The extractor may return a dict, a result object or a list of them

@@ -91,6 +91,11 @@ every scoring module; that is not repeated in each row below.
 | binout | LS-DYNA R14 plate run: rcforc, glstat and matsum values equal to the ASCII files the same run wrote, spcforc to their 5 printed digits, entity order and titles equal; symbol tables agree with every record | Real data | `test_binout.py` |
 | binout, LS-DYNA's converter | The ASCII files LS-DYNA's l2a converter wrote from four public binouts (run locally): the same numbers to the printed digits for nodout, glstat, matsum, rcforc, sleout, spcforc, swforc, deforc and abstat; the same 32 failed welds of 394 | Independent implementation (checked locally) | — |
 | binout, whole run | The synthetic frontal crash as binout: energy ranking, section forces, spot weld failures, model quality sheet and energy checks equal to those from its ASCII files | Synthetic truth | `test_binout.py` |
+| d3plot: displacements | Ball on a beam grid (LS-DYNA R10): z displacements of three nodes equal to the values LS-PrePost gives (published by the LS-PrePost-MCP project) to all printed digits | Real data, independent implementation | `test_d3plot.py` |
+| d3plot: failure, stress, plastic strain | Projectile through a plate (LS-DYNA R14, double precision): 614 of 5664 elements deleted; no plastic strain above the material's failure strain of 0.8; von Mises stress never above the yield stresses | Real data | `test_d3plot.py` |
+| d3plot: every output option | Files built word by word from the format description, for every option that changes the layout: each number read from its place, unknown layouts refused | Synthetic truth | `test_d3plot_layout.py` |
+| d3plot, whole run | LS-DYNA R12 bolted joint against the binout of the same run: displacements, part energies and the axial beam force within 0.2 % of their peaks (interpolated between the output times); largest displacement and smallest thickness equal to published LS-PrePost values; shell energies add up to the part energies to seven digits | Real data, independent implementation (checked locally) | — |
+| d3plot: intrusion map, hot spots, part tables, ML features | A toy footwell with prescribed deformation, strain and failure: every result equal to its formula, also with vehicle motion and freed nodes | Synthetic truth | `test_d3plot.py` |
 | Other ASCII files (sleout, rwforc, sbtout, deforc, jntforc, abstat, rbdout, swforc) | Short files written in the solver's layout | Synthetic truth | `test_lsdyna_ascii.py` |
 | Energy checks | Balanced and faulty energy histories | Synthetic truth | `test_energy_check.py` |
 | Load paths | Synthetic frontal runs with a known cause; two real secforc runs compared | Synthetic truth, real data | `test_loadpath.py` |
@@ -107,6 +112,9 @@ to R12, SMP and MPP, single precision, up to 1501 states and 81 MB): node
 coordinates equal the initial coordinates plus the displacements, glstat
 totals equal the sum of their parts, matsum part energies add up to the
 glstat internal energy, and every symbol table agrees with its records.
+The d3plot reader was run on seventeen public runs (LS-DYNA R7.1 to R14
+and a development version of 2024); its check of the reading passed on
+all of them ([details](guides/d3plot.md#tested-with)).
 Several readers were also run on real files whose licences do not allow
 copying them into the repository (a full-width frontal crash with 394
 spot welds, a hat section crush, a bolted joint and others). Those
@@ -128,7 +136,7 @@ checks are described in the guides and are not part of the test suite.
 
 ## The examples
 
-All 37 example scripts run in the test suite, and their printed output
+All 38 example scripts run in the test suite, and their printed output
 must match the files shown in the guides character for character
 (`test_examples.py`). So every number in the documentation is the
 number the current code prints.
@@ -149,7 +157,11 @@ Be aware of these gaps when you use the results:
   `crashmetrics.deck` are checked by reading them back, not by a run.
 - **ASCII files without a real sample in the repository** (the row
   "Other ASCII files" above).
-- **Synthetic models.** The frontal crash and bonnet models are
+- **d3plot of a full vehicle.** None was found that is public, and none
+  with rigid shells left out, thick shells or airbag particles. These
+  layouts are only checked on files built from the format description.
+  `D3plot.verify()` checks the reading on your own file.
+- **Synthetic models.** The frontal crash, bonnet and footwell models are
   teaching models. They test the analysis, and they are not vehicle
   simulations.
 - **Protocol versions.** Each module states the protocol version it
@@ -165,6 +177,7 @@ Be aware of these gaps when you use the results:
 | Tube crush deck (LS-DYNA R14 template) | The same LS-DYNA modelling project | MIT | Keyword deck reader, edits |
 | Block on plate decks | An LS-PrePost automation project | MIT | Keyword deck checks |
 | Plate buckling (LS-DYNA R14) | A plate buckling study | MIT | binout, rcforc, spcforc, glstat, matsum; its main keyword deck (LS-PrePost 2024/R2) |
+| Ball on a beam grid (LS-DYNA R10), projectile through a plate (LS-DYNA R14) | Ansys example-data | MIT | d3plot |
 | ISO-MME containers | pyisomme | MIT | ISO-MME reader |
 
 Each folder under `tests/data/` has a README with the exact source,

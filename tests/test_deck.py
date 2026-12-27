@@ -595,3 +595,79 @@ def test_cohesive_mass_per_volume_or_area(gap, roflg, mass):
         assert part.cg == pytest.approx((1.0, 1.5, gap / 2))
     assert part.material_type == "138 COHESIVE_MIXED_MODE"
     assert dk.time_steps(deck).skipped == {"cohesive element (solid)": 1}
+
+
+# --------------------------------------------------------------------------
+# Outputs for d3plot analyses
+
+
+def _outputs(*lines):
+    deck = dk.parse_deck(
+        "\n".join(["*KEYWORD", "*CONTROL_TERMINATION", f10(100.0), *lines, "*END"])
+    )
+    return dk.output_requirements(deck, ["d3plot"], unit_system="mm-ms-kg"), deck
+
+
+def _status(sheet):
+    return {c.name: (c.status, c.value) for c in sheet.checks}
+
+
+def test_d3plot_missing_is_added_with_its_own_interval():
+    sheet, deck = _outputs()
+    assert not sheet.passed
+    assert "add *DATABASE_BINARY_D3PLOT" in _status(sheet)["binary_d3plot"][1]
+    # Not every 0.1 ms like the histories: a 20th of the run.
+    assert dk.prepare_outputs(deck, ["d3plot"], 0.1) == ["BINARY_D3PLOT every 5"]
+    again = _status(dk.output_requirements(deck, ["d3plot"]))
+    assert again["output times"][0] == "PASS"
+    assert again["output times"][1].startswith("21 states")
+    _, deck = _outputs()
+    done = dk.prepare_outputs(deck, ["d3plot"], 0.1, plot_dt=2.5)
+    assert done == ["BINARY_D3PLOT every 2.5"]
+
+
+@pytest.mark.parametrize(
+    ("card", "status", "text"),
+    [
+        (f10(5.0), "PASS", "21 states"),
+        (f10(20.0), "WARN", "6 states"),
+        (f10(0.0, 0, 0, 40), "PASS", "40 states"),
+        (f10(0.0, 7), "PASS", "written"),
+    ],
+)
+def test_d3plot_output_times(card, status, text):
+    sheet, deck = _outputs("*DATABASE_BINARY_D3PLOT", card)
+    found = _status(sheet)["output times"]
+    assert found[0] == status and found[1].startswith(text)
+    assert deck.info.unknown == ()
+
+
+@pytest.mark.parametrize(
+    ("strflg", "dcomp", "written", "passed"),
+    [
+        (0, 0, False, True),
+        (1, 2, True, True),
+        (10, 1, False, True),
+        (11, 5, True, False),
+    ],
+)
+def test_d3plot_contents(strflg, dcomp, written, passed):
+    sheet, deck = _outputs(
+        "*DATABASE_BINARY_D3PLOT", f10(5.0),
+        "*DATABASE_EXTENT_BINARY", f10(0, 0, 3, strflg), f10(0, 0, 0, dcomp),
+    )
+    assert sheet.passed == passed
+    text = _status(sheet)["strain tensors"][1]
+    assert text.startswith(f"STRFLG {strflg}: " + ("written" if written else "not"))
+    if not passed:
+        assert "use 2" in _status(sheet)["dcomp"][1]
+    assert deck.info.unknown == ()
+
+
+def test_binout_only_outputs_are_fine():
+    """Every analysis reads binout."""
+    deck = dk.parse_deck("\n".join(["*KEYWORD", "*CONTROL_TERMINATION", f10(100.0),
+                                    "*DATABASE_SWFORC", f10(0.1, 2), "*END"]))
+    sheet = dk.output_requirements(deck, ["spot_welds"], unit_system="mm-ms-kg")
+    assert sheet.passed
+    assert "to binout only" in sheet.checks[0].value
