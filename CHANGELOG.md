@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.24.1] - 2026-12-27
+
 ### Fixed
 
 - Deck check: `*DEFINE_TABLE` was reported as a duplicate ID in every deck
@@ -779,7 +781,8 @@ follow [Semantic Versioning](https://semver.org/).
 - `crashmetrics.pedestrian.calculate_hic` for HIC on a refined,
   linearly interpolated time grid.
 
-[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.24.0...main
+[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.24.1...main
+[0.24.1]: https://github.com/vsk1729/crashmetrics/compare/v0.24.0...v0.24.1
 [0.24.0]: https://github.com/vsk1729/crashmetrics/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/vsk1729/crashmetrics/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/vsk1729/crashmetrics/compare/v0.21.0...v0.22.0
