@@ -1,9 +1,9 @@
 # LS-DYNA test data
 
 Real LS-DYNA output and keyword decks used to test the readers in
-`crashmetrics.lsdyna`, `crashmetrics.lsdyna_ascii`, `crashmetrics.d3hsp`
-and `crashmetrics.deck`. Only files under the MIT licence are included,
-each with its licence file.
+`crashmetrics.lsdyna`, `crashmetrics.lsdyna_ascii`, `crashmetrics.d3hsp`,
+`crashmetrics.binout`, `crashmetrics.d3plot` and `crashmetrics.deck`.
+Only files under the MIT licence are included, each with its licence file.
 
 ## `kagent/`
 
@@ -87,6 +87,26 @@ commit `892aca96a2b01ea7c2bc97635c2decc225a1f566`, MIT licence (see
   deck with one deliberate fault (part 2 refers to section 3, which
   does not exist), which `crashmetrics.deck.check_deck` reports.
 
+## `ansys_example_data/`
+
+From [ansys/example-data](https://github.com/ansys/example-data), commit
+`f23145746df5a2711d5144bdcecf2bdca01bcdf4`, folder `result_files/`, MIT
+licence (see `ansys_example_data/LICENSE`, Copyright (c) 2020 - 2026
+Synopsys, Inc. and ANSYS, Inc.). Unchanged files, compressed with gzip;
+the tests and example 38 unpack them. States in between are left out to
+save space, so the reader reports them as missing.
+
+- `d3plot_beam/d3plot`, `d3plot02`: a ball on a grid of beams, LS-DYNA
+  R10 single precision, 1940 nodes, 544 beams with three integration
+  points, 1512 solids with strain tensors; the last of 12 states. The z
+  displacements of nodes 145, 213 and 264 that LS-PrePost gives are
+  published in
+  [lwz20210407/LS-PrePost-MCP](https://github.com/lwz20210407/LS-PrePost-MCP)
+  (with the checksums of the same files).
+- `d3plot_projectile/d3plot`, `d3plot01`, `d3plot16`: a projectile
+  through a plate, LS-DYNA R14 double precision, 7668 nodes, 5664 solids,
+  of which 614 fail; the first and the last of 16 states.
+
 ## Checked locally, not included
 
 The ASCII readers were also checked against these public files, which
@@ -136,6 +156,31 @@ parser:
   every symbol table agrees with its records. The ASCII files LS-DYNA's
   `l2a` converter wrote from these binouts (see above) were compared
   with the reader's output: the same numbers to the printed digits.
+- `crashmetrics.d3plot` on fifteen more runs, and on all states of the
+  two runs above. Only data files were taken from these projects:
+  - [9AE52/editOpeniGame](https://github.com/9AE52/editOpeniGame)
+    (Mulan PSL v2): a bolted joint, R12 MPP, 102 states. Displacements,
+    velocities, part energies and beam forces against the binout of the
+    same run; largest displacement and smallest thickness against the
+    LS-PrePost values that LS-PrePost-MCP publishes.
+  - `HAT.d3plot` of [Renumics/mesh2vec](https://github.com/Renumics/mesh2vec)
+    (MIT): a crushed hat section, R9.3.1, 20 points per shell and strain
+    tensors, compared with the strains from the nodes' motion.
+  - [ansys/example-data](https://github.com/ansys/example-data) (MIT): a
+    solid model (R10) and a composite plate under bird strike (R14, SPH).
+  - The test data of the open-source d3plot readers
+    [lasso-python](https://github.com/open-lasso-python/lasso-python) and
+    [qd-cae-python](https://github.com/qd-cae/qd-cae-python) (BSD-3): R7.1
+    to R9.2, among them mass scaling, eight points per solid, a thermal
+    result and beam integration points.
+  - Two heart models of [ansys/pyansys-heart](https://github.com/ansys/pyansys-heart)
+    (MIT), a development version of 2024: residual forces, energy per beam,
+    data of another solver in every state.
+  - Four small 2D runs (R10) of
+    [NaudeConradie/Masters-Project](https://github.com/NaudeConradie/Masters-Project)
+    and the geometry file of an R13 run of
+    [jascott4427/PILLARS-LSDyna](https://github.com/jascott4427/PILLARS-LSDyna)
+    (both without a licence).
 - `crashmetrics.deck` on the full pladebuk deck (20 276 nodes, 15 390
   solids, four files) and on the MIT deck
   [`plane_strain_impact.k`](https://github.com/saudbinayed/binout)

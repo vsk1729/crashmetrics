@@ -57,6 +57,7 @@ crashmetrics-energy = "crashmetrics.lsdyna:main"
 crashmetrics-ascii = "crashmetrics.lsdyna_ascii:main"
 crashmetrics-binout = "crashmetrics.binout:main"
 crashmetrics-deck = "crashmetrics.deck:main"
+crashmetrics-d3plot = "crashmetrics.d3plot:main"
 
 [project.urls]
 Homepage = "https://github.com/vsk1729/crashmetrics"

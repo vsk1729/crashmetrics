@@ -56,6 +56,9 @@ class Output:
     """Model time units (0: not written at an interval)."""
     binary: int
     where: str
+    count: int = 0
+    """Output states over the run instead of an interval (NPLTC of
+    ``*DATABASE_BINARY_D3PLOT``)."""
 
     @property
     def ascii(self) -> bool:
@@ -130,7 +133,8 @@ class LoadCase:
         lines.append(f"{len(self.contacts)} contacts" + (":" if self.contacts else ""))
         lines += [f"  {c}" for c in self.contacts]
         outs = [
-            f"{o.name.lower().replace('binary_', '')} every {self._t(o.dt)}"
+            f"{o.name.lower().replace('binary_', '')} "
+            + (f"{o.count} states" if o.count else f"every {self._t(o.dt)}")
             + (
                 ""
                 if o.name.startswith("BINARY_")
@@ -252,6 +256,7 @@ def load_case(deck: Deck, unit_system: str | None = None) -> LoadCase:
                     float(r.get("dt", 0.0)),
                     int(r.get("binary", 0)) if name in ASCII_OUTPUTS else 2,
                     b.where(),
+                    int(r.get("npltc", 0)),
                 )
     nodes_, nsets = [], []
     for b in deck.find("DATABASE_HISTORY_NODE*"):
@@ -304,6 +309,8 @@ ANALYSES: dict[str, str] = {
     "(crashmetrics.pedestrian.clearance, .intrusion, .pulse)",
     "contacts": "contact forces (rcforc)",
     "walls": "rigid wall forces (rwforc)",
+    "d3plot": "intrusion maps, failed elements and strain hot spots "
+    "(crashmetrics.d3plot)",
 }
 """Analyses `output_requirements` checks for."""
 
@@ -340,18 +347,12 @@ def output_requirements(
                 )
             )
             return None
-        if not o.ascii:
-            add(
-                DeckCheck(
-                    group,
-                    name.lower(),
-                    "WARN",
-                    f"written to binout only (BINARY 2); set BINARY 3 or convert "
-                    f"binout to ASCII before reading ({o.where})",
-                )
+        only = "" if o.ascii else ", to binout only"
+        add(
+            DeckCheck(
+                group, name.lower(), "PASS", f"every {lc._t(o.dt)}{only} ({o.where})"
             )
-            return o
-        add(DeckCheck(group, name.lower(), "PASS", f"every {lc._t(o.dt)} ({o.where})"))
+        )
         return o
 
     if not lc.end_time:
@@ -448,6 +449,8 @@ def output_requirements(
                     "unit system unknown; give unit_system to check the interval",
                 )
             )
+    if "d3plot" in analyses:
+        checks += _d3plot_checks(deck, lc)
     if "contacts" in analyses and lc.contacts:
         need("Contacts", "RCFORC", "contact forces")
     if "walls" in analyses and lc.walls:
@@ -464,3 +467,64 @@ def output_requirements(
                     )
                 )
     return DeckSheet(f"{deck.main.name}: outputs", tuple(checks))
+
+
+def _d3plot_checks(deck: Deck, lc: LoadCase) -> list[DeckCheck]:
+    """Will the d3plot hold what `crashmetrics.d3plot` reads?"""
+    g = "d3plot"
+    card = next(iter(deck.records("DATABASE_BINARY_D3PLOT")), None)
+    dt = float(card.get("dt", 0.0)) if card is not None else 0.0
+    count = int(card.get("npltc", 0)) if card is not None else 0
+    curve = int(card.get("lcdt", 0)) if card is not None else 0
+    if card is None or not (dt > 0 or count or curve):
+        return [
+            DeckCheck(
+                g,
+                "binary_d3plot",
+                "FAIL",
+                "not written; add *DATABASE_BINARY_D3PLOT (20 or more output times "
+                "over the crash)",
+            )
+        ]
+    where = card.block.where()
+    states = count or (round(lc.end_time / dt) + 1 if dt > 0 and lc.end_time else 0)
+    text = f"{states} state{'s' * (states != 1)}" if states else "written"
+    text += f" ({where})"
+    few = 0 < states < 20
+    out = [
+        DeckCheck(
+            g,
+            "output times",
+            "WARN" if few else "PASS",
+            text + (": the peak between two of them is not in the file" if few else ""),
+        )
+    ]
+    extent = next(iter(deck.records("DATABASE_EXTENT_BINARY")), None)
+    strflg = int(extent.get("strflg", 0)) if extent is not None else 0
+    out.append(
+        DeckCheck(
+            g,
+            "strain tensors",
+            "INFO",
+            f"STRFLG {strflg}: "
+            + (
+                "written"
+                if strflg % 10 == 1  # the digits: total, plastic, thermal strain
+                else "not written, only the effective plastic strain; 1 writes them "
+                "(principal strains, strain gauges)"
+            ),
+        )
+    )
+    dcomp = int(extent.get("dcomp", 0)) if extent is not None else 0
+    if dcomp in (5, 6):
+        out.append(
+            DeckCheck(
+                g,
+                "dcomp",
+                "FAIL",
+                f"DCOMP {dcomp} leaves out the nodes of rigid bodies, which "
+                "crashmetrics.d3plot does not read: use 2 (rigid shells left out) "
+                "or 1",
+            )
+        )
+    return out

@@ -94,6 +94,13 @@ t_ms, ax = np.loadtxt("headform_ax.txt", comments=("#", "$"), unpack=True)
     use binout files when the ASCII file is missing. See
     [LS-DYNA binout](../guides/binout.md).
 
+!!! note "d3plot"
+    `crashmetrics.d3plot` (`read_d3plot("run_folder")`) reads the plot
+    states: displacements, strains and failed elements of the whole
+    model at the output times. Use it for intrusion maps and hot spots,
+    not for injury criteria: it has too few times. See
+    [LS-DYNA d3plot](../guides/d3plot.md).
+
 ## Physical test data
 
 Test labs deliver channels as ISO-MME (ISO/TS 13499) or as CSV / Excel

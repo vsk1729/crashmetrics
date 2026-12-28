@@ -40,7 +40,21 @@ nodout = read_nodout("run01/nodout")
 t = nodout.time / 1000.0                            # ms -> s
 pedal = node_track(*(nodout.channel(f"{c}_coordinate", 501) for c in "xyz"))
 ```
- For a physical test, a point is two rows: the
+
+Nodes that are not in `nodout` are in the d3plot, at its output times:
+
+```python
+from crashmetrics.d3plot import read_d3plot
+
+d3 = read_d3plot("run01")
+pedal = d3.node_history(501)                        # t = d3.time / 1000.0
+```
+
+For whole panels (toe board, dash, door) use
+[`intrusion_map`](d3plot.md#step-3-intrusion-map), which measures every
+node in the same way.
+
+For a physical test, a point is two rows: the
 coordinates measured before and after the test.
 
 ## Step 2: choose the reference

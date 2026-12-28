@@ -6,8 +6,8 @@
 
 **Open-source Python for automotive crash safety calculations:** injury
 criteria, Euro NCAP and Bharat NCAP scoring, pedestrian protection
-(with bonnet clearance and bottoming out), homologation checks, test-versus-CAE correlation, LS-DYNA keyword deck checks and binout and ASCII output readers,
-energy and model quality checks, load path and spot weld analysis across runs, all in one package.
+(with bonnet clearance and bottoming out), homologation checks, test-versus-CAE correlation, LS-DYNA keyword deck checks, d3plot, binout and ASCII output readers,
+intrusion maps, energy and model quality checks, load path and spot weld analysis across runs, all in one package.
 
 ```bash
 pip install crashmetrics
@@ -32,11 +32,12 @@ pip install crashmetrics
 | Homologation | UN R94 / AIS-098, UN R95 / AIS-099, UN R135 and post-crash electrical safety, pass/fail per requirement; strength checks R14, R17, R21, R12 by series | [Homologation](guides/homologation.md), [Strength checks](guides/strength-checks.md) |
 | Whiplash | BioRID NIC and Nkm; 2026 rear impact score, 5 points | [Rear impact](guides/whiplash.md) |
 | Bharat NCAP | AIS-197 (2023 edition, ratings to September 2027) adult occupant scoring (ODB frontal, MDB side), pole test, star rating; scores from dummy channels or ISO-MME, named modifiers, scorecard; child occupant protection; safety assist star qualifiers | [Bharat NCAP](guides/bharat-ncap.md), [Child occupant and rating](guides/bharat-ncap-cop.md) |
-| Intrusion | Pedal, steering column, A-pillar and footwell intrusion relative to the vehicle; dynamic and static; survival space | [Intrusion](guides/intrusion.md) |
+| Intrusion | Pedal, steering column, A-pillar and footwell intrusion relative to the vehicle; dynamic and static; survival space; maps of whole panels from d3plot | [Intrusion](guides/intrusion.md), [d3plot](guides/d3plot.md) |
 | Vehicle | OLC, delta-V, rebound, dynamic crush, crash box energy, CFE, SEA | [Pulse and energy](guides/pulse-energy.md) |
 | Materials | Tensile tests from machine exports: cleaning and E, Rp0.2, Rm, Ag, A; Lüders plateau, machine compliance, mean curve of several specimens; necking and extrapolated hardening curve (Swift, Voce, ...), n and K; strain-rate fits and checked `*DEFINE_TABLE`; the complete `*MAT_024` card in any unit system; GISSMO failure from fracture tests (Hosford-Coulomb failure curve, FLC instability, element size regularisation) and `*MAT_ADD_DAMAGE_GISSMO`; checking, converting and comparing existing cards; material library | [Material cards](guides/material-cards.md), [GISSMO](guides/gissmo.md) |
 | Data formats | ISO-MME (ISO/TS 13499) read and write | [Virtual testing](guides/euroncap-virtual-testing.md) |
 | LS-DYNA | binout reader (every output, as the ASCII readers return it), `crashmetrics-binout`; ASCII output readers (nodout, rcforc, sleout, secforc, rwforc, sbtout, abstat and more), `crashmetrics-ascii` to CSV; glstat / matsum energy balance checks, d3hsp run summary, `crashmetrics-energy` command | [binout](guides/binout.md), [ASCII output](guides/lsdyna-ascii.md), [LS-DYNA energy](guides/lsdyna-energy.md) |
+| Whole model (d3plot) | Intrusion maps, failed elements, plastic strain and hot spots per part, two runs side by side, features and mesh fields for ML, ParaView files; `crashmetrics-d3plot` | [d3plot](guides/d3plot.md) |
 | Keyword decks | Includes and parameters read; mass, centre of gravity and time step before the run; missing IDs, duplicates, contacts; load case and output requirements; edits and DOE variants | [Keyword decks](guides/keyword-decks.md) |
 | Load paths | Part energies and section forces: energy ranking, load split, crush sequence, culprit parts between runs; synthetic frontal runs to try it | [Load paths](guides/load-paths.md) |
 | Spot welds | Failed and critical welds from swforc, failure sequence and bursts, new failures against a baseline | [Spot weld failure](guides/spot-welds.md) |

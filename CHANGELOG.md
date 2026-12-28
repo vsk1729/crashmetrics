@@ -6,6 +6,40 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `crashmetrics.d3plot`: LS-DYNA d3plot files (`read_d3plot`), NumPy only,
+  written from the publisher's public format description.
+  - Displacements, coordinates, velocities and accelerations of any node or
+    part; stress, plastic strain, strain, thickness and history variables of
+    solids, shells and thick shells at any stored integration point; beam
+    forces; energies per part.
+  - `failed_elements`: deleted elements per part and when; `peaks` and
+    `max_plastic_strain`: the highest value of every element and part.
+  - `intrusion_map`: intrusion of every node of the toe board, dash or door
+    relative to undeformed parts, as a table, CSV or SVG picture.
+  - `hot_spots`: one entry per place with high strain.
+  - `part_table`, `compare_parts`: every part of a run, and two runs side by
+    side; `run_features` and `write_npz` for machine learning; `write_vtu`
+    for ParaView.
+  - `verify`: checks the reading against quantities the file holds twice.
+  - `write_d3plot` and a toy footwell with known answers
+    (`crashmetrics.d3plot.synthetic`).
+  - Compressed, HDF5 and unknown files are refused with a message.
+- Command `crashmetrics-d3plot`: contents, checks, table per part and hot
+  spots of a run, the intrusion map of a panel (`--map`), the change against
+  another run (`--baseline`); CSV, SVG and ParaView files.
+- `crashmetrics.deck`: the output check covers d3plot (written, number of
+  states, strain tensors, DCOMP); `prepare_outputs(plot_dt=...)` adds it;
+  layout of `*DATABASE_EXTENT_BINARY`.
+- Guide, example 38 and API page for d3plot; two real LS-DYNA runs (R10 and
+  R14, MIT licence) as test data.
+
+### Changed
+
+- Deck output check: outputs written only to binout (`BINARY 2`) pass; every
+  analysis has read binout since 0.23.0.
+
 ## [0.24.3] - 2026-12-28
 
 ### Fixed

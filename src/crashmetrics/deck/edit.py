@@ -267,13 +267,15 @@ def prepare_outputs(
     dt: float,
     *,
     node_dt: float | None = None,
+    plot_dt: float | None = None,
     energy: bool = True,
     unit_system: str | None = None,
 ) -> list[str]:
     """Add the outputs and energy settings `output_requirements` finds
     missing for these analyses (every ``dt``; nodout every ``node_dt``,
-    model time units). Cross sections and history nodes are not made up;
-    they stay as findings. Returns what was changed."""
+    d3plot every ``plot_dt``, by default a 20th of the run; model time
+    units). Cross sections and history nodes are not made up; they stay as
+    findings. Returns what was changed."""
     sheet = output_requirements(deck, analyses, unit_system=unit_system)
     done: list[str] = []
     for c in sheet.checks:
@@ -309,14 +311,12 @@ def prepare_outputs(
             interval = node_dt if (name == "NODOUT" and node_dt) else dt
             set_output(deck, name, interval, binary=1 if name else None)
             done.append(f"{name} every {interval:g}")
-        elif c.status == "WARN" and "binout only" in c.value:
-            set_output(
-                deck,
-                name,
-                next(o.dt for o in load_case(deck).outputs.values() if o.name == name),
-                binary=3,
-            )
-            done.append(f"{name}: BINARY 3")
+        elif c.status == "FAIL" and name == "BINARY_D3PLOT":
+            end = load_case(deck, unit_system).end_time
+            interval = plot_dt or end / 20.0
+            if interval > 0:
+                set_output(deck, name, interval)
+                done.append(f"{name} every {interval:g}")
     return list(dict.fromkeys(done))
 
 
