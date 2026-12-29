@@ -15,7 +15,7 @@ from crashmetrics.d3hsp import parse_d3hsp, read_d3hsp
 from crashmetrics.lsdyna import read_d3hsp as read_d3hsp_from_lsdyna
 
 EXCERPT = Path(__file__).parent / "data/lsdyna/kagent/cold_start/d3hsp_minimal"
-TEXT = EXCERPT.read_text()
+TEXT = EXCERPT.read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="module")

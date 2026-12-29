@@ -233,7 +233,7 @@ def test_mat024_with_gissmo_and_check_deck(tmp_path):
     mat = Mat024(mid=600, density=7850.0, modulus=210_000.0,
                  curve=HardeningCurve(p, 900 * (0.005 + p) ** 0.2, 210_000.0, 0.15))
     path = mat.write(tmp_path / "dp.k", "mm-ms-kg", damage=card())
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     assert "*MAT_ADD_DAMAGE_GISSMO" in text and "$ Failure: *MAT_ADD_DAMAGE_GISSMO" \
         in text
     results = check_gissmo(read_keyword(path))

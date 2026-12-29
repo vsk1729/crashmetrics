@@ -68,7 +68,7 @@ mat = Mat024(mid=600, density=7850.0, modulus=E, curve=full, c=40.4, p=5.0,
                          "failure": "FAIL from Z = 55 %, 2.5 mm shells"})
 path = mat.write(Path("dp600_mat024.k"), "mm-ms-kg", points=30,
                  date=dt.date(2026, 11, 2))
-lines = path.read_text().splitlines()
+lines = path.read_text(encoding="utf-8").splitlines()
 print()
 # (line 2 of the header names the crashmetrics version, left out here)
 print("\n".join([lines[0], *lines[2:22]]))

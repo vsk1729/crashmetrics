@@ -330,7 +330,7 @@ def test_clearance_map_and_csv(grids, tmp_path):
     with pytest.raises(ValueError, match="row, column"):
         clearance_map({0: gaps[(1, 0)]})
     path = grid.to_csv(tmp_path / "grid.csv")
-    rows = path.read_text().splitlines()
+    rows = path.read_text(encoding="utf-8").splitlines()
     assert len(rows) == 131 and rows[0].startswith("point,hic,colour")
     assert any("Intake plenum" in r for r in rows)
 

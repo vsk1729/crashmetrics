@@ -69,6 +69,7 @@ from typing import Any
 
 import numpy as np
 
+from crashmetrics._console import plain_output
 from crashmetrics.energy_check import GlobalEnergies, PartEnergies
 from crashmetrics.lsdyna_ascii import AsciiOutput
 
@@ -1058,6 +1059,7 @@ def write_binout(path: str | Path, folders: Mapping[str, Mapping[str, Any]]) -> 
 def main(argv: Sequence[str] | None = None) -> int:
     """``crashmetrics-binout PATH [--csv DIR] [--output NAME]``: list the
     outputs of a binout (a run folder or files), or write them as CSV."""
+    plain_output()
     parser = argparse.ArgumentParser(
         prog="crashmetrics-binout",
         description="List LS-DYNA binout outputs or write them as CSV files.",

@@ -336,7 +336,7 @@ class BonnetRun:
         allnodes = np.vstack(nodes)
         write_mesh(root / "bonnet.k", np.arange(1, len(allnodes) + 1), allnodes,
                    shells, names, title=f"{_TITLE}: {m.name}")
-        with open(root / "impact_points.csv", "w", newline="") as f:
+        with open(root / "impact_points.csv", "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(["row", "column", "x", "y", "z", "headform", "run"])
             for k in self.keys:

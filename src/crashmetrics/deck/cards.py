@@ -28,6 +28,7 @@ from crashmetrics.deck._fields import (
     param_name,
     replace_field,
     split_line,
+    split_titled,
     to_float,
     to_int,
 )
@@ -144,6 +145,8 @@ class Record:
     params: dict[str, str] = field(default_factory=dict)
     """Field -> parameter name, for values given as ``&name``."""
     title_line: int = -1
+    lines: tuple[int, int] = (0, 0)
+    """Its first line in the block and the one after its last."""
 
     def __getitem__(self, name: str) -> Any:
         return self.values[name]
@@ -211,7 +214,9 @@ def _read_card(
 ) -> dict[str, Any]:
     widths = [max(f.width, 20) if long and f.kind != "s" else f.width for f in c.fields]
     out: dict[str, Any] = {}
-    for f, (text, slot) in zip(c.fields, split_line(line, widths)):
+    titled = c.fields[-1].kind == "s" and c.fields[-1].width >= 70
+    split = split_titled if titled else split_line
+    for f, (text, slot) in zip(c.fields, split(line, widths)):
         if f.name == "_":
             continue
         try:
@@ -237,6 +242,7 @@ def read_records(
     records: list[Record] = []
     while pos < len(lines):
         rec = Record(block, len(records))
+        first = lines[pos][0]
         if sp.title == "always" or (sp.title == "option" and "TITLE" in options):
             rec.title_line, text = lines[pos]
             rec.title = text.strip()
@@ -282,6 +288,7 @@ def read_records(
                     _read_card(tmp, Card(sp.rows), n, text, long, resolve, errors)
                 )
                 pos += 1
+        rec.lines = (first, lines[pos - 1][0] + 1)
         records.append(rec)
         if not sp.repeat:
             break

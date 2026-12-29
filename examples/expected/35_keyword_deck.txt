@@ -31,12 +31,12 @@ impact_broken.k: FAILED (1 failed, 1 warnings, 8 passed, 1 info)
 ❌ FAIL References / Missing sections: 1 IDs referred to but not defined
       3: *PART (impact_broken.k:15)
 ⚠️ WARN Contacts / Contacts: no contact defined
-ℹ️ INFO Time step / Smallest estimated time step: 0.0005999 ms (solid 1, part 1)
-      solid 1 part 1: 0.0005999 ms
-      solid 2 part 1: 0.0005999 ms
-      solid 3 part 1: 0.0005999 ms
-      solid 4 part 1: 0.0005999 ms
-      solid 5 part 1: 0.0005999 ms
+ℹ️ INFO Time step / Smallest estimated time step: 0.000565 ms (solid 1, part 1)
+      solid 1 part 1: 0.000565 ms
+      solid 2 part 1: 0.000565 ms
+      solid 3 part 1: 0.000565 ms
+      solid 4 part 1: 0.000565 ms
+      solid 5 part 1: 0.000565 ms
       ... 5 more
 
 crash: thin-wall tube axial impact on rigid wall, 20kg tail mass, mm-ton-s [mm-s-t]

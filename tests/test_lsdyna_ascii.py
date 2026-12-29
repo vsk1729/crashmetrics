@@ -669,11 +669,12 @@ def test_read_run_errors(tmp_path):
 def test_to_csv(tmp_path):
     a = parse_ascii(ABSTAT)
     path = a.to_csv(tmp_path / "abstat.csv", channels=["pressure"])
-    lines = path.read_text().splitlines()
+    lines = path.read_text(encoding="utf-8").splitlines()
     assert lines[0] == "time,pressure[1],pressure[2]"
     assert lines[2] == "30.0,0.00015,0.00012"
     s = parse_ascii(SLEOUT)
-    header = s.to_csv(tmp_path / "sleout.csv").read_text().splitlines()[0]
+    table = s.to_csv(tmp_path / "sleout.csv")
+    header = table.read_text(encoding="utf-8").splitlines()[0]
     assert header.startswith("time,surfa_energy[1],surfa_energy[3]")
     assert header.endswith("total.total_energy,total.friction_energy")
 
@@ -723,7 +724,7 @@ def test_read_run_skip_errors(tmp_path, monkeypatch):
     def broken(path, kind=None, ids=None):
         if kind == "abstat":
             raise ValueError("damaged file")
-        return parse_ascii(Path(path).read_text(), kind)
+        return parse_ascii(Path(path).read_text(encoding="utf-8"), kind)
 
     monkeypatch.setattr(la, "read_ascii", broken)
     with pytest.raises(ValueError, match="abstat: damaged file"):

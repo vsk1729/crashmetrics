@@ -401,7 +401,8 @@ class MassElement:
     (``*ELEMENT_MASS_PART``), or an inertia element."""
 
     kind: str
-    """``"node"``, ``"part"``, ``"part_set"`` or ``"inertia"``."""
+    """``"node"``, ``"node_set"`` (the mass is spread over its nodes),
+    ``"part"``, ``"part_set"`` or ``"inertia"``."""
     id: int
     target: int
     """Node, part or part set ID."""
@@ -464,8 +465,8 @@ def mass_elements(deck: Deck) -> list[MassElement]:
                     out.append(
                         MassElement(
                             "inertia",
-                            int(_value(f1[0], b, "i")),
-                            int(_value(f1[1], b, "i")),
+                            int(_value(f1[0], b, "i")) + _file_offset(b.file, "mass"),
+                            int(_value(f1[1], b, "i")) + _file_offset(b.file, "node"),
                             _value(f2[6], b, "f"),
                             where=b.where(data[j][0]),
                         )
@@ -550,8 +551,10 @@ def sets(deck: Deck) -> dict[tuple[str, int], SetInfo]:
                     s.members.extend(seg)
         else:
             values: list[int] = []
+            # _COLUMN: one member per card, followed by its attributes.
+            n = 1 if "COLUMN" in opts else 8
             for _, line in data[pos:]:
-                for x in _fields(line, (w,) * 8):
+                for x in _fields(line, (w,) * 8)[:n]:
                     if x:
                         try:
                             values.append(int(_value(x, b, "i")))

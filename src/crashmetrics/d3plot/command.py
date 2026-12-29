@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from crashmetrics._console import plain_output
 from crashmetrics.d3plot.analysis import (
     PartTable,
     compare_parts,
@@ -30,6 +31,7 @@ def main(argv: list[str] | None = None) -> int:
     files. Exit code 0: read; 1: a check of the reading failed; 2: not
     readable, or a wrong option.
     """
+    plain_output()
     args = _arguments(sys.argv[1:] if argv is None else argv)
     try:
         return _run(args)

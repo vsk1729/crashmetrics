@@ -60,8 +60,8 @@ for change in dk.prepare_outputs(crash, ["quality", "contacts", "nodes"],
 dk.add_history_nodes(crash, [1, 49, 97])
 written = crash.write("edited", only_modified=True)
 print("written:", ", ".join(p.name for p in written), "(mesh_tube.k unchanged)")
-before = tube.read_text().splitlines()
-after = written[0].read_text().splitlines()
+before = tube.read_text(encoding="utf-8").splitlines()
+after = written[0].read_text(encoding="utf-8").splitlines()
 for old, new in zip(before[:-1], after):
     if old != new:
         print(f"  - {old}\n  + {new}")
@@ -78,7 +78,7 @@ table = dk.write_variants(
              "speed": lambda d, v: dk.set_initial_velocity(d, speed=v)},
 )
 print()
-print(table.read_text().strip())
+print(table.read_text(encoding="utf-8").strip())
 for run in sorted(Path("doe").glob("run_*")):
     d = dk.read_deck(run / "crash.k")
     s, lc = dk.model_summary(d), dk.load_case(d)

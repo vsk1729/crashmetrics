@@ -77,7 +77,7 @@ def test_spcforc_equals_ascii(plate):
 
 
 def test_glstat_and_matsum_equal_ascii(plate):
-    text = (PLATE / "glstat").read_text()
+    text = (PLATE / "glstat").read_text(encoding="utf-8")
     ascii_values = {
         m.group(1).strip(): float(m.group(2))
         for m in re.finditer(r"^ (\S.*?)\s*\.{2,}\s*([-+0-9.E]+)\s*$", text, re.M)
@@ -127,7 +127,7 @@ def test_command_line(plate, tmp_path, capsys):
                  "spcforc"]) == 0
     out = capsys.readouterr().out
     assert "spcforc: 2 states" in out and "spcforc.csv" in out
-    header = (tmp_path / "spcforc.csv").read_text().splitlines()[0]
+    header = (tmp_path / "spcforc.csv").read_text(encoding="utf-8").splitlines()[0]
     assert header.startswith("time,x_force[19381]")
 
 

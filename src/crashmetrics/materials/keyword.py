@@ -322,7 +322,7 @@ def read_keyword(source: str | Path) -> KeywordDeck:
     """
     if isinstance(source, Path) or "\n" not in str(source):
         path = Path(source)
-        text = path.read_text(errors="replace")
+        text = path.read_text(encoding="utf-8", errors="replace")
         name = str(path)
     else:
         text, name = str(source), "<text>"

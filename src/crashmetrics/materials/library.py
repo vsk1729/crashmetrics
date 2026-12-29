@@ -159,7 +159,7 @@ class MaterialLibrary:
                                   "replace it.")
         record = {"format": FORMAT, "saved": (date or dt.date.today()).isoformat(),
                   "crashmetrics": __version__, "note": note, "material": _to_json(mat)}
-        path.write_text(json.dumps(record, indent=1) + "\n")
+        path.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
         return path
 
     def load(self, name: str) -> Mat024:
@@ -167,14 +167,14 @@ class MaterialLibrary:
         path = self._path(name)
         if not path.exists():
             raise KeyError(f"No material {name!r}; stored: {self.names()}.")
-        record = json.loads(path.read_text())
+        record = json.loads(path.read_text(encoding="utf-8"))
         if record.get("format") != FORMAT:
             raise ValueError(f"{path} is not a crashmetrics material file.")
         return _from_json(record["material"])
 
     def info(self, name: str) -> dict[str, object]:
         """Saved date, crashmetrics version, note and provenance."""
-        record = json.loads(self._path(name).read_text())
+        record = json.loads(self._path(name).read_text(encoding="utf-8"))
         return {"saved": record["saved"], "crashmetrics": record["crashmetrics"],
                 "note": record.get("note", ""),
                 "provenance": record["material"].get("provenance", {})}

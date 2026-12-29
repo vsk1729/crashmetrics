@@ -951,7 +951,7 @@ class EnergyMatrix:
             name = self.names[i].replace(",", " ")
             rows.append(f"{pid},{name}," + ",".join(
                 "" if not np.isfinite(v) else f"{v:.6g}" for v in self.values[i]))
-        target.write_text("\n".join(rows) + "\n")
+        target.write_text("\n".join(rows) + "\n", encoding="utf-8")
         return target
 
 

@@ -138,9 +138,11 @@ def set_thickness(
             max(record_id(r, "secid", "section") for r in deck.records("SECTION_*")) + 1
         )
         new_id -= secid - sec.get("secid")  # file's own numbering
-        lines = list(sec.block.lines)
+        # Only this section: the keyword may hold others.
+        a, b = sec.lines
+        lines = [sec.block.lines[0], *sec.block.lines[a:b]]
         block = sec.block.file.insert("\n".join(lines), before=None)
-        rec = block.records()[sec.index]
+        rec = block.records()[0]
         rec.set("secid", new_id)
         for k in ("t1", "t2", "t3", "t4"):
             rec.set(k, thickness)
@@ -347,7 +349,7 @@ def write_variants(
     out = Path(folder)
     out.mkdir(parents=True, exist_ok=True)
     table = out / "design.csv"
-    with open(table, "w", newline="") as fh:
+    with open(table, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["run", *names])
         for i, row in enumerate(rows, 1):

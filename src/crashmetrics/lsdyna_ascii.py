@@ -55,6 +55,7 @@ from pathlib import Path
 
 import numpy as np
 
+from crashmetrics._console import plain_output
 from crashmetrics.energy_check import normalise_name
 
 __all__ = [
@@ -275,7 +276,7 @@ class AsciiOutput:
         if channels is None:
             columns += [(f"total.{k}", v) for k, v in self.totals.items()]
         path = Path(path)
-        with path.open("w", newline="") as handle:
+        with path.open("w", newline="", encoding="utf-8") as handle:
             writer = csv.writer(handle)
             writer.writerow([c for c, _ in columns])
             for row in zip(*(v for _, v in columns), strict=True):
@@ -844,7 +845,7 @@ def read_ascii(
     content; ``ids`` limits the entities read.
     """
     path = Path(path)
-    text = path.read_text(errors="replace")
+    text = path.read_text(encoding="utf-8", errors="replace")
     if kind is None:
         kind = detect_kind(path, text)
     return parse_ascii(text, kind, ids)
@@ -1019,6 +1020,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     Exit code 0 = all read, 2 = a file or directory could not be read.
     """
+    plain_output()
     parser = argparse.ArgumentParser(
         prog="crashmetrics-ascii",
         description="Read LS-DYNA ASCII output (nodout, rcforc, sleout, ...) "

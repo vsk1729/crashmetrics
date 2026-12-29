@@ -1,0 +1,4 @@
+# Test data and expected outputs are compared byte for byte.
+* text=auto
+tests/data/** -text
+examples/expected/*.txt text eol=lf

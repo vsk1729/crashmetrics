@@ -205,7 +205,7 @@ def read_impact_points(path: str | Path) -> dict[Hashable, ImpactPoint]:
     ``(row, column)``, as integers when they are numbers."""
     target = Path(path)
     out: dict[Hashable, ImpactPoint] = {}
-    with open(target, newline="") as f:
+    with open(target, newline="", encoding="utf-8-sig", errors="replace") as f:
         reader = csv.DictReader(f)
         need = {"row", "column", "x", "y", "z"}
         have = {c.strip().lower() for c in reader.fieldnames or []}
@@ -895,7 +895,7 @@ class GridAssessment:
                 "bottoming_source", "residual_speed_ms", "residual_energy_j",
                 "extra_space_mm", "hic_share_after", "reason"]
         target = Path(path)
-        with open(target, "w", newline="") as f:
+        with open(target, "w", newline="", encoding="utf-8") as f:
             w = csv.writer(f)
             w.writerow(cols)
             for key, p in self.points.items():

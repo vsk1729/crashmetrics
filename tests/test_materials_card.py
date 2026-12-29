@@ -133,7 +133,7 @@ def test_write_include_file(tmp_path):
                  fail=0.42, title="DP600",
                  provenance={"tests": "DP-L01..L03 (0.001 /s)", "law": "Swift-Voce"})
     path = mat.write(tmp_path / "dp600.k", "mm-s-t", date=dt.date(2026, 11, 2))
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     lines = text.splitlines()
     assert lines[0] == "$ DP600 (*MAT_024, MID 7)"
     assert lines[1].startswith("$ Written by crashmetrics ")

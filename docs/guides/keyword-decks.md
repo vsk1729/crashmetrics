@@ -96,9 +96,12 @@ moduli; give `unit_system=` to be sure.
 `time_steps` estimates every element's time step the way the solver
 does for shells and solids (characteristic length over sound speed,
 times TSSFAC) and, with negative `DT2MS`, the mass that mass scaling
-would add. Rigid parts, cohesive elements, second-order solids (10-node tetrahedra, 20- and
-27-node hexahedra) and materials whose elastic constants are not read
-here are counted as not estimated.
+would add. For solids the linear bulk viscosity is included, which
+makes the step 5.8 % smaller with the default coefficient of 0.06;
+other values are read from `*HOURGLASS` and `*CONTROL_BULK_VISCOSITY`.
+Rigid parts, cohesive elements, second-order solids (10-node
+tetrahedra, 20- and 27-node hexahedra) and materials whose elastic
+constants are not read here are counted as not estimated.
 
 The mass of second-order solids is that of their corner nodes, exact
 when the edges are straight.
@@ -203,8 +206,9 @@ Output:
   duplicates and missing references, contacts with `_ID` and `_MPP`
   cards, shared sections and design variants.
 - **Checked locally, not included:** the full thermal deck above
-  (20 276 nodes, 15 390 solids) and a 765 kB 2D impact deck written by
-  LS-PrePost 4.9.9.
+  (20 276 nodes, 15 390 solids), a 765 kB 2D impact deck written by
+  LS-PrePost 4.9.9, and a bolted joint run with LS-DYNA R12: the time
+  steps of its 592 solids and 208 shells are the solver's to 0.002 %.
 
 The card layouts were written from the keyword file format itself; no
 code or documentation of other keyword readers was used. See the
