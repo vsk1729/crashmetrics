@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.25.1] - 2026-12-29
+
 ### Fixed
 
 - `crashmetrics.deck.time_steps`: the time step of solids was 6 % too
@@ -877,7 +879,8 @@ follow [Semantic Versioning](https://semver.org/).
 - `crashmetrics.pedestrian.calculate_hic` for HIC on a refined,
   linearly interpolated time grid.
 
-[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.25.0...main
+[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.25.1...main
+[0.25.1]: https://github.com/vsk1729/crashmetrics/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/vsk1729/crashmetrics/compare/v0.24.3...v0.25.0
 [0.24.3]: https://github.com/vsk1729/crashmetrics/compare/v0.24.2...v0.24.3
 [0.24.2]: https://github.com/vsk1729/crashmetrics/compare/v0.24.1...v0.24.2
