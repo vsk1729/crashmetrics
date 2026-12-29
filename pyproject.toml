@@ -54,6 +54,7 @@ dev = [
     "ruff"
 ]
 docs = [
+    "mkdocs>=1.6",
     "mkdocs-material>=9.5",
     "mkdocstrings[python]>=0.26"
 ]
@@ -64,6 +65,7 @@ crashmetrics-ascii = "crashmetrics.lsdyna_ascii:main"
 crashmetrics-binout = "crashmetrics.binout:main"
 crashmetrics-deck = "crashmetrics.deck:main"
 crashmetrics-d3plot = "crashmetrics.d3plot:main"
+crashmetrics-report = "crashmetrics.report:main"
 crashmetrics-mcp = "crashmetrics.mcp_server:main"
 
 [project.urls]
@@ -87,7 +89,7 @@ version = { attr = "crashmetrics.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-crashmetrics = ["py.typed"]
+crashmetrics = ["py.typed", "report/*.css", "report/*.js"]
 
 [tool.mypy]
 python_version = "3.10"

@@ -32,10 +32,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from crashmetrics.demo import write_demo
 from crashmetrics.mcp_server.access import NotShared, SharedFolders
 from crashmetrics.mcp_server.catalog import TOOLS, ToolInfo
 from crashmetrics.mcp_server.command import main
-from crashmetrics.mcp_server.demo import write_demo
 from crashmetrics.mcp_server.label import LABEL, NOTICE, RESULT_LABEL
 
 if TYPE_CHECKING:

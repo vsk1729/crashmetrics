@@ -32,8 +32,9 @@ forces), ``glstat`` (global energies), ``sleout`` (contact energies) and
 a short ``d3hsp`` in the LS-DYNA ASCII format, so every reader and
 analysis of crashmetrics can be tried without a solver. `write_matsum`,
 `write_secforc`, `write_swforc`, `write_glstat`, `write_sleout`,
-`write_d3hsp` and `write_nodout` (nodal time histories, used by
-`crashmetrics.pedestrian.synthetic`) write any data in those formats.
+`write_d3hsp`, `write_rwforc` (rigid wall forces) and `write_nodout` (nodal
+time histories, used by `crashmetrics.pedestrian.synthetic`) write any data
+in those formats.
 
 Units: mm, ms, kg (force kN, energy J = kN mm). The model is a teaching
 model, not a vehicle simulation; the files say so in their header.
@@ -69,6 +70,7 @@ __all__ = [
     "write_glstat",
     "write_matsum",
     "write_nodout",
+    "write_rwforc",
     "write_secforc",
     "write_sleout",
     "write_swforc",
@@ -968,6 +970,29 @@ def write_secforc(path: str | Path, output: AsciiOutput, *, title: str = "",
                 f"{_e(c[0], 42)}" + "".join(_e(x, 12) for x in c[1:]),
                 "",
             ]
+    target = Path(path)
+    target.write_text("\n".join(out) + "\n", encoding="utf-8")
+    return target
+
+
+def write_rwforc(path: str | Path, time: ArrayLike, force: ArrayLike,
+                 names: dict[int, str], *, title: str = "",
+                 date: dt.date | None = None) -> Path:
+    """Write rigid wall forces in the LS-DYNA rwforc layout: ``force`` of
+    shape (time, wall), positive against the vehicle and along x, one column
+    per wall of ``names`` (wall ID -> title)."""
+    t = np.asarray(time, dtype=float)
+    f = np.asarray(force, dtype=float).reshape(len(t), -1)
+    ids = list(names)
+    if f.shape[1] != len(ids):
+        raise ValueError("Give one column of forces per wall.")
+    out = _header(title, date) + _legend(names, ids)
+    out.append("    time       wall#   normal-force    x-force        y-force        "
+               "z-force")
+    for ti, row in zip(t.tolist(), f.tolist(), strict=True):
+        out += [f"{_e(ti, 12, 5)}{i:8d}{_e(v, 15, 6)}{_e(v, 15, 6)}"
+                f"{_e(0.0, 15, 6)}{_e(0.0, 15, 6)}"
+                for i, v in zip(ids, row, strict=True)]
     target = Path(path)
     target.write_text("\n".join(out) + "\n", encoding="utf-8")
     return target

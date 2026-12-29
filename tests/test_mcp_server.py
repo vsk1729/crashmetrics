@@ -31,7 +31,6 @@ from crashmetrics.mcp_server import (
     SharedFolders,
     create_server,
     main,
-    write_demo,
 )
 from crashmetrics.mcp_server.server import INSTRUCTIONS, MAX_TEXT
 from crashmetrics.pedestrian.hic import calculate_hic
@@ -103,8 +102,8 @@ CALLS = {
 
 
 @pytest.fixture(scope="module")
-def demo(tmp_path_factory):
-    return write_demo(tmp_path_factory.mktemp("work") / "demo")
+def demo(demo_folder):
+    return demo_folder
 
 
 @pytest.fixture(scope="module")
@@ -394,7 +393,7 @@ def test_the_faults_of_the_demo_are_found(answers):
     assert "14 failed" in given["spot_welds"]
     assert "failed welds 0 -> 14 (+14)" in given["compare_runs"]
     assert "Front rail LH (120): 32.65 -> 29.63 kJ" in given["compare_runs"]
-    assert "Toe board (120) | 0.163 -> 0.116" in given["compare_d3plots"]
+    assert "Toe board (220) | 0.166 -> 0.119" in given["compare_d3plots"]
     assert "Mass plate" in given["deck_cards"] and "Tube" not in given["deck_cards"]
     assert "Steel 340" in given["check_material_cards"]
 
@@ -408,7 +407,7 @@ def test_what_is_sent_tells_about_the_log(tools, answers):
 def test_list_files(tools):
     text = tools.list_files()
     assert "Runs: 3" in text and "ISO-MME tests: 1" in text
-    want = f"{RUN1}: d3hsp, d3plot, glstat, matsum, nodout, secforc, sleout, swforc"
+    want = f"{RUN1}: d3hsp, d3plot, glstat, matsum, nodout, rwforc, secforc, sleout"
     assert want in text
     assert "Keyword files: 2" in text and f"{DECK} (3 kB)" in text
     only = tools.list_files("LOOP2")
@@ -511,7 +510,7 @@ def test_channel_values(tools):
 
 
 def test_list_channels(tools):
-    assert "has: nodout, secforc, sleout, swforc." in tools.list_channels(RUN1)
+    assert "has: nodout, rwforc, secforc, sleout, swforc." in tools.list_channels(RUN1)
     assert "| 11HEAD0000H3ACXP |" in tools.list_channels(TEST)
     assert "| 11HEAD0000H3ACXP |" in tools.list_channels(f"{TEST}/FRONTAL1.mme")
 
@@ -526,7 +525,7 @@ def test_compare_channels(answers):
 def test_intrusion_hint_for_the_wrong_direction(tools):
     good = tools.intrusion(RUN1, ["Toe board"], ["Rear floor"], "-x")
     assert "CHECK THE DIRECTION" not in good
-    bad = tools.intrusion(RUN1, [120], ["100"], "x")
+    bad = tools.intrusion(RUN1, [220], ["222"], "x")
     largest = re.search(r"largest dynamic ([\d.]+)", good).group(1)
     assert f"along -x the largest value is {float(largest):.4g}" in bad
     assert "Measured from the ground" in tools.intrusion(RUN1, [120])

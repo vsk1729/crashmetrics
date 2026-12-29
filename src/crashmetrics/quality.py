@@ -341,9 +341,10 @@ def _timestep_checks(d: D3hsp | None, g: GlobalEnergies | None, lim: QualityLimi
         dt = dt[np.isfinite(dt) & (dt > 0)]
         step = float(dt[0])
         drop = 100.0 * (1.0 - float(np.min(dt)) / step)
+        change = f"-{drop:.1f} %" if drop >= 0.05 else "no drop"
         out.append(QualityCheck(
             "Time step", "Time step", f"{_num(step * tk * 1000.0)} µs, lowest "
-            f"{_num(float(np.min(dt)) * tk * 1000.0)} µs (-{drop:.1f} %)",
+            f"{_num(float(np.min(dt)) * tk * 1000.0)} µs ({change})",
             _le(lim.timestep_drop, " % drop"),
             _limit(drop, lim.timestep_drop, advisory=True), number=drop))
     if dt2ms is None:

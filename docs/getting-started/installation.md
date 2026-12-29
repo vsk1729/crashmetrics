@@ -57,6 +57,18 @@ python -m pip install --proxy http://user:password@proxy.company.com:8080 crashm
 python -m pip install --index-url https://your-mirror/simple crashmetrics
 ```
 
+## See it work
+
+One command writes made-up crash runs and their [HTML
+report](../guides/html-report.md), and shows it in your browser:
+
+```bash
+crashmetrics-report --demo crash-demo --open
+```
+
+If your computer does not find the command, write
+`python -m crashmetrics.report` instead of `crashmetrics-report`.
+
 ## With the MCP server for AI assistants
 
 !!! danger "DATA LABEL: DATA GOES TO AI SERVER"

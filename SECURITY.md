@@ -29,6 +29,10 @@ outside its output folder, or use unbounded memory or time are security
 problems. The package never runs code from the files it reads (keyword
 parameter expressions are evaluated without `eval`).
 
+**The HTML report** (`crashmetrics-report`) is a page with titles from your
+files that you may send to others. A title that runs code in the page, or
+anything in the page that opens a connection, is a security problem.
+
 **The MCP server** (`crashmetrics-mcp`) answers an AI app, and the app
 sends the answers to the server of its AI company. That is its purpose and
 is labelled everywhere: DATA GOES TO AI SERVER. These are security

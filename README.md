@@ -16,6 +16,7 @@ Open-source Python for automotive crash safety calculations: injury
 criteria, Euro NCAP and Bharat NCAP scoring, pedestrian protection
 (with bonnet clearance and bottoming out), homologation checks, test-versus-CAE correlation, LS-DYNA keyword deck checks, d3plot, binout and ASCII output readers,
 intrusion maps, energy and model quality checks, load path and spot weld analysis across runs.
+One command turns a run folder into [one HTML report](#a-crash-run-as-one-html-page).
 An optional MCP server lets an AI assistant use all of this on your runs.
 
 **Your data:** crashmetrics works offline and sends nothing. The one
@@ -41,6 +42,23 @@ Python 3.10 or later; the only dependency is NumPy 1.24 or later. For the
 [MCP server](https://vsk1729.github.io/crashmetrics/guides/mcp-server/) (data goes to AI server!)
 install `"crashmetrics[mcp]"` instead.
 
+## A crash run as one HTML page
+
+```bash
+crashmetrics-report --demo crash-demo --open      # made-up runs, to try it
+crashmetrics-report runs/loop12 --baseline runs/loop11
+```
+
+[![Top of the report: two made-up cars at 100 ms with the plastic strain in colour, a time ruler, the findings and the main results of both runs](https://raw.githubusercontent.com/vsk1729/crashmetrics/main/docs/assets/report.png)](https://vsk1729.github.io/crashmetrics/sample-report.html)
+
+**[Open the live sample](https://vsk1729.github.io/crashmetrics/sample-report.html)**, press Play, and move
+over a curve: the time cursor runs through every chart, and the car shows
+that moment. The report has the model check, energies, load paths, spot
+welds, vehicle pulse with G-S and F-S curves, HIC against the limits,
+strain, failed elements and the intrusion map, each if the run has the data,
+and both runs side by side with `--baseline`. It is one file, written on
+your computer; it loads nothing and sends nothing. [The report guide](https://vsk1729.github.io/crashmetrics/guides/html-report/)
+
 ## What it covers
 
 | Area | Highlights | Guide |
@@ -59,11 +77,12 @@ install `"crashmetrics[mcp]"` instead.
 | Materials | Tensile tests from machine exports (CSV, text, xlsx): fracture cut, smoothing, toe correction; E, Rp0.2, Rm, Ag, A; Lüders plateau, machine compliance, mean curve and scatter of several specimens; true stress, necking, Swift / Voce / Hockett-Sherby / Swift-Voce extrapolation, n and K; Cowper-Symonds / Johnson-Cook rate fits and checked strain-rate `*DEFINE_TABLE`; the complete `*MAT_024` card in mm-ms-kg, mm-s-t, mm-s-kg or m-s-kg; GISSMO failure: failure strain against triaxiality from fracture tests and their paths (Hosford-Coulomb, Johnson-Cook, tabulated), instability from the FLC, element size regularisation, `*MAT_ADD_DAMAGE_GISSMO` written, read and checked; read, check, convert and compare existing cards, single-element verification, material library | [Material cards](https://vsk1729.github.io/crashmetrics/guides/material-cards/), [GISSMO](https://vsk1729.github.io/crashmetrics/guides/gissmo/) |
 | Data formats | ISO-MME (ISO/TS 13499) read and write for test and simulation channels | [Virtual testing](https://vsk1729.github.io/crashmetrics/guides/euroncap-virtual-testing/), [Loading data](https://vsk1729.github.io/crashmetrics/getting-started/loading-data/) |
 | LS-DYNA | binout reader (every output, several files, restarts; run folders with binout only work in every analysis), `crashmetrics-binout`; ASCII output readers (nodout, rcforc, sleout, secforc, rwforc, sbtout, deforc, jntforc, abstat, rbdout, spcforc, swforc), `crashmetrics-ascii` to CSV; glstat / matsum energy checks, d3hsp run summary, `crashmetrics-energy` command | [binout](https://vsk1729.github.io/crashmetrics/guides/binout/), [ASCII output](https://vsk1729.github.io/crashmetrics/guides/lsdyna-ascii/), [LS-DYNA energy](https://vsk1729.github.io/crashmetrics/guides/lsdyna-energy/) |
-| Whole model (d3plot) | Intrusion map of the toe board, dash or door relative to the vehicle (table, CSV, SVG); failed elements and plastic strain per part, when and where; strain hot spots; two runs part by part; one feature row per run or the fields on the mesh for ML; files for ParaView; the reading checked on your own file; `crashmetrics-d3plot` | [d3plot](https://vsk1729.github.io/crashmetrics/guides/d3plot/) |
+| Whole model (d3plot) | Intrusion map of the toe board, dash or door relative to the vehicle (table, CSV, SVG); PNG pictures of the deformed car without a post-processor; failed elements and plastic strain per part, when and where; strain hot spots; two runs part by part; one feature row per run or the fields on the mesh for ML; files for ParaView; the reading checked on your own file; `crashmetrics-d3plot` | [d3plot](https://vsk1729.github.io/crashmetrics/guides/d3plot/) |
 | Keyword decks | Read a deck with every include and `*PARAMETER` (fixed, long, comma formats); parts with mass and centre of gravity, time step and mass scaling estimate before the run; missing includes and IDs, duplicates, parts in no contact, welds without a tied contact; load case summary and whether the outputs give what the analyses need; edits written back with only the edited fields changed, DOE variants; `crashmetrics-deck` command | [Keyword decks](https://vsk1729.github.io/crashmetrics/guides/keyword-decks/) |
 | Load paths | Energy absorbed per part and group (matsum), section forces (secforc), load split between upper, middle and lower paths, crush sequence check, baseline against variant with the culprit parts, energy matrix of many runs; a synthetic frontal crash (matsum, secforc, swforc, glstat, sleout, d3hsp) to try it without a solver | [Load paths](https://vsk1729.github.io/crashmetrics/guides/load-paths/) |
 | Spot welds | Failed and critical welds from swforc, utilisation against force limits, failure sequence and unzipping bursts, new and earlier failures against a baseline | [Spot weld failure](https://vsk1729.github.io/crashmetrics/guides/spot-welds/) |
 | Model quality | One pass/fail sheet per run from d3hsp, glstat, matsum and sleout: termination, mass and centre of gravity against targets, added mass, time step and smallest elements, energy balance, negative contact energy; runs side by side | [Model quality](https://vsk1729.github.io/crashmetrics/guides/model-quality/) |
+| HTML report | One command, one offline HTML file per run: findings, main results, events in time, every chart with one time cursor, pictures of the crash, intrusion map, comparison with a baseline; prints to PDF; `crashmetrics-report` | [HTML report](https://vsk1729.github.io/crashmetrics/guides/html-report/) |
 | Test vs CAE | ISO/TS 18571 rating (corridor, phase, magnitude, slope) and grade, corridor and cross-correlation (CC) rating, peak / timing / RMSE / Sprague & Geers / Russell errors | [Test-versus-CAE correlation](https://vsk1729.github.io/crashmetrics/guides/test-cae-correlation/) |
 | Analytics and ML | Batch runs into tables; signal shape features, criteria and design parameters per run as a training set; DOE sampling (Latin hypercube, Halton, Morris) with LS-DYNA parameters; margins to limits as targets; sensitivity ranking (PRCC, Morris); probabilistic star ratings (Monte Carlo) | [Batch and analytics](https://vsk1729.github.io/crashmetrics/guides/batch-analytics/), [ML features](https://vsk1729.github.io/crashmetrics/guides/ml-features/), [DOE and sensitivity](https://vsk1729.github.io/crashmetrics/guides/doe-sensitivity/) |
 | AI assistants (MCP) ⚠️ **data goes to AI server** | An MCP server with 26 tools for Claude Desktop, Claude Code, VS Code, Cursor and others: ask in plain words, crashmetrics calculates; reads only the folders you share and changes nothing; a log of everything sent; demo data; `crashmetrics-mcp` | [Ask an AI](https://vsk1729.github.io/crashmetrics/guides/mcp-server/) |
@@ -174,8 +193,8 @@ help when it does not start: [the MCP guide](https://vsk1729.github.io/crashmetr
 ## Runnable examples
 
 The [`examples/`](https://github.com/vsk1729/crashmetrics/tree/main/examples)
-folder has thirty-nine scripts, one per topic, from `01_signals_hic.py` to
-`39_mcp_server.py`, with synthetic data except the five LS-DYNA
+folder has forty scripts, one per topic, from `01_signals_hic.py` to
+`40_html_report.py`, with synthetic data except the five LS-DYNA
 examples, which read real output files and decks. The test suite checks that
 each one still prints exactly its documented output.
 

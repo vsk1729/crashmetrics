@@ -11,8 +11,8 @@ import sys
 from collections.abc import Sequence
 
 from crashmetrics._console import plain_output
+from crashmetrics.demo import write_demo
 from crashmetrics.mcp_server.access import SharedFolders
-from crashmetrics.mcp_server.demo import write_demo
 from crashmetrics.mcp_server.label import NOTICE
 
 INSTALL = 'python -m pip install "crashmetrics[mcp]"'

@@ -73,6 +73,9 @@ extra_javascript:
   - javascripts/mathjax.js
   - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js
 
+hooks:
+  - tools/docs_hooks.py
+
 plugins:
   - search
   - mkdocstrings:
@@ -126,6 +129,7 @@ nav:
       - "LS-DYNA d3plot: intrusion, strain, failure": guides/d3plot.md
       - Load paths and energy across runs: guides/load-paths.md
       - Spot weld failure: guides/spot-welds.md
+      - "HTML report of a run": guides/html-report.md
       - Model quality check sheet: guides/model-quality.md
       - "Keyword decks: check before you run": guides/keyword-decks.md
       - Batch runs, analytics and ML: guides/batch-analytics.md
@@ -167,6 +171,8 @@ nav:
       - loadpath: reference/loadpath.md
       - spotweld: reference/spotweld.md
       - quality: reference/quality.md
+      - report: reference/report.md
+      - node_results: reference/node_results.md
       - synthetic: reference/synthetic.md
       - isomme: reference/isomme.md
       - features: reference/features.md

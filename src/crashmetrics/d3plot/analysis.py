@@ -32,6 +32,7 @@ __all__ = [
     "comparison_table",
     "hot_spot_table",
     "hot_spots",
+    "intrusion_history",
     "intrusion_map",
     "part_table",
     "run_features",
@@ -226,12 +227,15 @@ class IntrusionMap:
         across = int(np.argmax(np.abs(right)))
         return across, up, float(np.sign(right[across])), -towards
 
-    def grid(self, rows: int = 4, columns: int = 5, static: bool = False) -> str:
-        """Markdown table of the largest intrusion per zone.
+    def zones(
+        self, rows: int = 4, columns: int = 5, static: bool = False
+    ) -> tuple[list[str], list[str], FloatArray]:
+        """The largest intrusion per zone: names of the columns, names of the
+        rows from the top, and the values (NaN where no node lies).
 
         The parts are seen from the occupants (against the direction of
-        intrusion) and divided into equal rows and columns; the headings
-        give the initial coordinates of the zones.
+        intrusion) and divided into equal rows and columns; the names give the
+        initial coordinates of the zones.
         """
         values = self.static if static else self.dynamic
         h, v, sign, _ = self._view()
@@ -244,19 +248,23 @@ class IntrusionMap:
         known = np.isfinite(values)
         np.maximum.at(best, (j[known], i[known]), values[known])
         axis = "xyz"
-        heads = [
+        across = [
             f"{axis[h]} {edges_a[k] * sign:.0f} to {edges_a[k + 1] * sign:.0f}"
             for k in range(columns)
         ]
-        lines = [f"| {axis[v]} | " + " | ".join(heads) + " |"]
+        up = [f"{edges_b[r]:.0f} to {edges_b[r + 1]:.0f}" for r in range(rows)]
+        best[np.isneginf(best)] = np.nan
+        return across, [f"{axis[v]} {t}" for t in up[::-1]], best[::-1]
+
+    def grid(self, rows: int = 4, columns: int = 5, static: bool = False) -> str:
+        """Markdown table of `zones`."""
+        across, up, values = self.zones(rows, columns, static)
+        axis = up[0][0]
+        lines = [f"| {axis} | " + " | ".join(across) + " |"]
         lines.append("| --- |" + " --- |" * columns)
-        for r in range(rows - 1, -1, -1):
-            cells = ["" if not math.isfinite(c) else f"{c:.0f}" for c in best[r]]
-            lines.append(
-                f"| {edges_b[r]:.0f} to {edges_b[r + 1]:.0f} | "
-                + " | ".join(cells)
-                + " |"
-            )
+        for name, row in zip(up, values.tolist(), strict=True):
+            cells = ["" if not math.isfinite(c) else f"{c:.0f}" for c in row]
+            lines.append(f"| {name[2:]} | " + " | ".join(cells) + " |")
         return "\n".join(lines)
 
     def _per_shell(self, static: bool) -> FloatArray:
@@ -535,6 +543,72 @@ def intrusion_map(
     )
 
 
+def intrusion_history(
+    run: D3plot | str | Path,
+    nodes: int | Sequence[int],
+    *,
+    reference_parts: Parts = None,
+    reference_nodes: Sequence[int] | None = None,
+    direction: Direction | None = None,
+    states: States = None,
+) -> tuple[FloatArray, FloatArray]:
+    """Return the intrusion of chosen nodes over the output times, for
+    example of the node with the largest intrusion of a map.
+
+    ``reference_parts``, ``reference_nodes``, ``direction`` and ``states`` as
+    for `intrusion_map`.
+
+    Returns
+    -------
+    The output times, and the intrusion with one column per node.
+    """
+    ids = [int(nodes)] if isinstance(nodes, (int, np.integer)) else list(nodes)
+    d3 = as_d3plot(run)
+    wanted = d3._state_list(states)
+    moved = _moved(d3, ids, reference_parts, reference_nodes, wanted)
+    if direction is None:
+        value = np.linalg.norm(moved, axis=2)
+    else:
+        value = moved @ _unit(direction)
+    return d3.time[wanted], value
+
+
+def _moved(
+    d3: D3plot,
+    ids: Sequence[int],
+    reference_parts: Parts,
+    reference_nodes: Sequence[int] | None,
+    states: list[int],
+) -> FloatArray:
+    """Movement of nodes relative to the reference, shape (states, nodes, 3)."""
+    rows = d3.node_rows(ids)
+    x0 = d3.nodes[rows]
+    frame = _frame(d3, reference_parts, reference_nodes, states)
+    out = np.empty((len(states), len(rows), 3))
+    for i, s in enumerate(states):
+        x = d3._nodal_values("coordinates", s, rows)
+        out[i] = (x if frame is None else frame.local(x, i)) - x0
+    return out
+
+
+def main_direction(
+    run: D3plot | str | Path,
+    parts: Parts,
+    *,
+    reference_parts: Parts = None,
+    states: States = None,
+) -> str:
+    """The axis (``"-x"``, ``"y"`` ...) along which the node with the largest
+    resultant intrusion moves most."""
+    d3 = as_d3plot(run)
+    wanted = d3._state_list(states)
+    peak = intrusion_map(d3, parts, reference_parts=reference_parts, states=wanted).peak
+    at = [int(np.argmin(np.abs(d3.time - peak.time)))]
+    v = _moved(d3, [peak.node_id], reference_parts, None, at)[0, 0]
+    k = int(np.argmax(np.abs(v)))
+    return ("-" if v[k] < 0 else "") + "xyz"[k]
+
+
 def _run_name(d3: D3plot) -> str:
     return d3.path.resolve().parent.name or d3.path.name
 
@@ -787,13 +861,16 @@ def part_table(
     reference_parts: Parts = None,
     reference_nodes: Sequence[int] | None = None,
     states: States = None,
+    peaks: ElementPeaks | None = None,
 ) -> PartTable:
     """Return plastic strain, failure, thinning, energy and displacement of
     every part.
 
     ``threshold`` is the plastic strain from which an element counts as
     strained; ``reference_parts`` or ``reference_nodes`` take the motion of
-    the vehicle out of the displacements, as for `intrusion_map`.
+    the vehicle out of the displacements, as for `intrusion_map`. ``peaks``:
+    the result of ``d3.peaks("plastic_strain", parts, states=states)``, if it
+    is known already.
     """
     d3 = as_d3plot(run)
     wanted = d3._state_list(states)
@@ -801,7 +878,8 @@ def part_table(
     nan = math.nan
     strain: dict[int, tuple[float, int, float, float, float]] = {}
     if any("plastic_strain" in d3.quantities(k) for k in d3.kinds):
-        peaks = d3.peaks("plastic_strain", chosen, states=wanted)
+        if peaks is None:
+            peaks = d3.peaks("plastic_strain", chosen, states=wanted)
         known = np.isfinite(peaks.value)
         order = np.argsort(peaks.part_ids[known], kind="stable")
         sorted_ids, sorted_values = (

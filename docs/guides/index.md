@@ -45,6 +45,7 @@ its real output (the test suite checks that output on every change).
 | [Material cards](material-cards.md) | Write the `*MAT_024` card with its curve or rate table in any LS-DYNA unit system, with a simple failure strain and a provenance header | `27_mat024_card.py` |
 | [Material cards](material-cards.md) | Read and check existing `*MAT_024` cards, convert their units, compare two cards, verify one with a single-element test, keep a material library | `28_check_existing_cards.py` |
 | [Failure with GISSMO](gissmo.md) | Fit the failure strain against triaxiality from shear, notched and biaxial tests (with their loading paths), add instability from the FLC and element size regularisation, and write `*MAT_ADD_DAMAGE_GISSMO` with the `*MAT_024` | `29_gissmo_failure.py` |
+| [HTML report of a run](html-report.md) | Turn a run folder into one offline HTML page: findings, charts with one time cursor, pictures of the crash, HIC against the limits, intrusion map, comparison with a baseline | `40_html_report.py` |
 | [Ask an AI about your runs (MCP server)](mcp-server.md) ⚠️ **data goes to AI server** | Let Claude Desktop, Claude Code, VS Code or Cursor use crashmetrics on the folders you share; try it with made-up data, see what is sent | `39_mcp_server.py` |
 
 ## The general workflow

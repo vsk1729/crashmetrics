@@ -28,11 +28,13 @@ dataclass, so `dataclasses.asdict(result)` turns it into a plain dict.
 | [`isomme`](isomme.md) | ISO-MME (ISO/TS 13499) test data: read and write |
 | [`lsdyna_ascii`](lsdyna_ascii.md) | nodout, rcforc, sleout, secforc, rwforc, sbtout, deforc, jntforc, abstat, rbdout, spcforc, swforc readers |
 | [`binout`](binout.md) | LS-DYNA binout files: every output as the ASCII readers return it (and glstat and matsum as energies), variables, metadata, restarts, several files, symbol table check, CSV; `crashmetrics-binout` command |
-| [`d3plot`](d3plot.md) | LS-DYNA d3plot files: motion of every node, stress, strain, thickness and history variables of every element, failed elements, energies per part; intrusion maps (CSV, SVG), strain hot spots, part tables and comparisons, ML features, NumPy and ParaView files; a check of the reading on your own file; a writer and a toy footwell; `crashmetrics-d3plot` command |
+| [`d3plot`](d3plot.md) | LS-DYNA d3plot files: motion of every node, stress, strain, thickness and history variables of every element, failed elements, energies per part; intrusion maps (CSV, SVG), intrusion over time, pictures of the deformed model (PNG), strain hot spots, part tables and comparisons, ML features, NumPy and ParaView files; a check of the reading on your own file; a writer, a toy footwell and a made-up car; `crashmetrics-d3plot` command |
 | [`loadpath`](loadpath.md) | Load paths from matsum and secforc: energy ranking and groups, section forces, load split, crush sequence, run comparison with culprit parts, energy matrix, Markdown report |
 | [`spotweld`](spotweld.md) | Spot weld failure from swforc: peak forces and utilisation of every weld, failed and critical welds, failure sequence and bursts, baseline against variant |
 | [`quality`](quality.md) | Model quality check sheet of a run: termination, mass and centre of gravity, added mass, time step, energy balance, contact energies; several runs side by side |
-| [`synthetic`](synthetic.md) | A toy full-width frontal crash with upper, middle and lower load paths and spot welds that writes LS-DYNA-style matsum, secforc, swforc, glstat, sleout and d3hsp; variants with known causes; a nodout writer |
+| [`report`](report.md) | A run folder as one offline HTML page, alone or against a baseline; the findings, events and main results as data; made-up runs to try it (`crashmetrics.demo`); `crashmetrics-report` command |
+| [`node_results`](node_results.md) | Head injury values and the vehicle pulse from one node of nodout, with the curves behind them |
+| [`synthetic`](synthetic.md) | A toy full-width frontal crash with upper, middle and lower load paths and spot welds that writes LS-DYNA-style matsum, secforc, swforc, glstat, sleout and d3hsp; variants with known causes; nodout and rwforc writers |
 | [`side_scoring`](side_scoring.md) | Euro NCAP 2026 side impact: AE-MDB, pole and far side scoring |
 | [`whiplash`](whiplash.md) | BioRID NIC and Nkm, 2026 rear impact score |
 | [`bncap_cop` and `bncap_rating`](bncap_cop.md) | Bharat NCAP child occupant protection and complete rating with safety assist |
