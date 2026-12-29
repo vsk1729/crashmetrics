@@ -8,6 +8,7 @@
 criteria, Euro NCAP and Bharat NCAP scoring, pedestrian protection
 (with bonnet clearance and bottoming out), homologation checks, test-versus-CAE correlation, LS-DYNA keyword deck checks, d3plot, binout and ASCII output readers,
 intrusion maps, energy and model quality checks, load path and spot weld analysis across runs, all in one package.
+One command turns a run folder into [one HTML report](guides/html-report.md): [open the live sample](sample-report.html).
 An optional MCP server lets an AI assistant use it on your runs.
 
 ```bash
@@ -25,6 +26,17 @@ pip install crashmetrics
     optional [MCP server for AI assistants](guides/mcp-server.md).
     **DATA LABEL: DATA GOES TO AI SERVER.** Its answers go to your AI app and
     from there to the server of the AI company.
+
+## A crash run as one HTML page
+
+```bash
+crashmetrics-report runs/loop12 --baseline runs/loop11
+```
+
+[![Top of the report: two made-up cars at 100 ms with the plastic strain in colour, a time ruler, the findings and the main results of both runs](assets/report.png)](sample-report.html)
+
+[Open the live sample](sample-report.html), press Play and move over a
+curve. How to make yours: [the report guide](guides/html-report.md).
 
 ## What it covers
 
@@ -44,11 +56,12 @@ pip install crashmetrics
 | Materials | Tensile tests from machine exports: cleaning and E, Rp0.2, Rm, Ag, A; Lüders plateau, machine compliance, mean curve of several specimens; necking and extrapolated hardening curve (Swift, Voce, ...), n and K; strain-rate fits and checked `*DEFINE_TABLE`; the complete `*MAT_024` card in any unit system; GISSMO failure from fracture tests (Hosford-Coulomb failure curve, FLC instability, element size regularisation) and `*MAT_ADD_DAMAGE_GISSMO`; checking, converting and comparing existing cards; material library | [Material cards](guides/material-cards.md), [GISSMO](guides/gissmo.md) |
 | Data formats | ISO-MME (ISO/TS 13499) read and write | [Virtual testing](guides/euroncap-virtual-testing.md) |
 | LS-DYNA | binout reader (every output, as the ASCII readers return it), `crashmetrics-binout`; ASCII output readers (nodout, rcforc, sleout, secforc, rwforc, sbtout, abstat and more), `crashmetrics-ascii` to CSV; glstat / matsum energy balance checks, d3hsp run summary, `crashmetrics-energy` command | [binout](guides/binout.md), [ASCII output](guides/lsdyna-ascii.md), [LS-DYNA energy](guides/lsdyna-energy.md) |
-| Whole model (d3plot) | Intrusion maps, failed elements, plastic strain and hot spots per part, two runs side by side, features and mesh fields for ML, ParaView files; `crashmetrics-d3plot` | [d3plot](guides/d3plot.md) |
+| Whole model (d3plot) | Intrusion maps, pictures of the deformed car, failed elements, plastic strain and hot spots per part, two runs side by side, features and mesh fields for ML, ParaView files; `crashmetrics-d3plot` | [d3plot](guides/d3plot.md) |
 | Keyword decks | Includes and parameters read; mass, centre of gravity and time step before the run; missing IDs, duplicates, contacts; load case and output requirements; edits and DOE variants | [Keyword decks](guides/keyword-decks.md) |
 | Load paths | Part energies and section forces: energy ranking, load split, crush sequence, culprit parts between runs; synthetic frontal runs to try it | [Load paths](guides/load-paths.md) |
 | Spot welds | Failed and critical welds from swforc, failure sequence and bursts, new failures against a baseline | [Spot weld failure](guides/spot-welds.md) |
 | Model quality | One pass/fail sheet per run: termination, mass, added mass, time step, energy balance, contact energies | [Model quality](guides/model-quality.md) |
+| HTML report | One command, one offline HTML file per run with every chart, pictures of the crash, HIC against the limits, intrusion map and the comparison with a baseline; `crashmetrics-report` | [HTML report](guides/html-report.md) |
 | Test vs CAE | ISO/TS 18571 rating and grade, corridor and cross-correlation (CC) rating, peak, timing and RMSE errors | [Test-versus-CAE correlation](guides/test-cae-correlation.md) |
 | Analytics and ML | Batch runs into tables; signal shape features, criteria and design parameters per run as a training set; DOE sampling, margins as targets, sensitivity ranking, probabilistic star ratings | [Batch and analytics](guides/batch-analytics.md), [ML features](guides/ml-features.md), [DOE and sensitivity](guides/doe-sensitivity.md) |
 | AI assistants (MCP) ⚠️ **data goes to AI server** | Ask Claude Desktop, Claude Code, VS Code, Cursor and others about your runs in plain words: 26 tools that read only the folders you share; a log of everything sent; `crashmetrics-mcp` | [Ask an AI](guides/mcp-server.md) |

@@ -93,6 +93,7 @@ jobs:
           python -c "import crashmetrics, sys; print(crashmetrics.__version__, crashmetrics.__file__); assert 'site-packages' in crashmetrics.__file__"
           crashmetrics-ascii --help
           crashmetrics-mcp --help
+          crashmetrics-report --help
 
       - name: Run the test suite against the wheel
         run: python -m pytest -q

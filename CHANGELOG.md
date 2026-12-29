@@ -8,6 +8,34 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `crashmetrics.report` and the command `crashmetrics-report`: a run folder
+  as one HTML page. Findings, main results, the events of the crash in
+  order, model check, energies, load paths, spot welds, vehicle pulse, head
+  injury against the limits, pictures of the deformed model over time, the
+  places with the most strain, failed elements and an intrusion map, each if
+  the run has the data.
+  - `--baseline` shows another run beside it in every chart and table, and
+    says what changed.
+  - Deceleration over crush (G-S curve) and wall force over crush (F-S
+    curve), with the energy under it beside the kinetic energy at the start.
+  - One time cursor runs through all charts and pictures; CSV of every
+    chart; light and dark; prints to PDF.
+  - The page is one file that works offline. It loads nothing and sends
+    nothing.
+  - `--demo` writes made-up runs and their report to try it with.
+- `crashmetrics.d3plot.write_picture` and `crashmetrics-d3plot --picture`:
+  the deformed model as a PNG file, plastic strain in colour, from any side,
+  without a post-processor or graphics card.
+- `crashmetrics.d3plot.intrusion_history`: intrusion of chosen nodes over
+  time. `IntrusionMap.zones`: the largest intrusion per zone as numbers.
+- `crashmetrics.node_results`: `head_from_nodout` (HIC15, HIC36, 3 ms value)
+  and `pulse_from_nodout` (OLC, delta-V, crush, rebound) in one call.
+- `crashmetrics.demo.write_demo`: made-up crash runs, a deck and a dummy
+  test, now with a whole car in the d3plot (`crashmetrics.d3plot.car`);
+  `crashmetrics.synthetic.write_rwforc`.
+- `part_table(peaks=...)` takes strain peaks that are known already, so the
+  states of a large run are read once.
+- Guide, live sample, example 40 and API pages for the report.
 - `crashmetrics.mcp_server` and the command `crashmetrics-mcp`: an MCP
   server, with which AI assistants (Claude Desktop, Claude Code, VS Code,
   Cursor and others) use crashmetrics on your decks, runs and tests.
@@ -28,6 +56,10 @@ follow [Semantic Versioning](https://semver.org/).
 - `crashmetrics.deck.read_deck(within=...)`: read include files only from
   these folders, for decks from someone else.
 - Guide, example 39 and API page for the MCP server.
+
+### Changed
+
+- The model check writes "no drop" for a constant time step, not "-0.0 %".
 
 ## [0.25.1] - 2026-12-29
 

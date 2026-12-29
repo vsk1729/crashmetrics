@@ -101,9 +101,11 @@ class PulseResult:
     acceleration: FloatArray
     """Along the direction of travel, filtered; negative: deceleration, g."""
     velocity_time: FloatArray
-    """ms."""
+    """ms, for ``velocity`` and ``crush``."""
     velocity: FloatArray
     """Of the node along the direction of travel, as the solver wrote it, km/h."""
+    crush: FloatArray
+    """Displacement of the node along the direction of travel, mm."""
 
 
 def _check(nodout: AsciiOutput, node: int, unit_system: str) -> None:
@@ -202,7 +204,8 @@ def pulse_from_nodout(
     except ValueError:  # the occupant does not reach the restraint in the record
         load = math.nan
     moved = sign * np.asarray(nodout.channel(f"{axis}_displacement", node))
-    far = int(np.argmax(moved))
+    crush = moved * LENGTH_TO_MM[unit_system]
+    far = int(np.argmax(crush))
     speed = sign * np.asarray(nodout.channel(f"{axis}_velocity", node), dtype=float)
     return PulseResult(
         node=node,
@@ -213,7 +216,7 @@ def pulse_from_nodout(
         olc=load,
         delta_v=s.delta_v * 3.6,
         rebound=s.rebound_velocity * 3.6,
-        max_crush=float(moved[far]) * LENGTH_TO_MM[unit_system],
+        max_crush=float(crush[far]),
         max_crush_time=float(t[far]) * 1000.0,
         peak=s.peak_deceleration / 9.80665,
         mean=math.nan
@@ -223,4 +226,5 @@ def pulse_from_nodout(
         acceleration=a,
         velocity_time=t * 1000.0,
         velocity=speed * to_m_s * 3.6,
+        crush=crush,
     )

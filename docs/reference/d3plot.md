@@ -18,6 +18,8 @@
         - intrusion_map
         - IntrusionMap
         - IntrusionPoint
+        - intrusion_history
+        - write_picture
         - hot_spots
         - hot_spot_table
         - HotSpot
@@ -34,6 +36,20 @@
         - D3State
         - main
 
+## crashmetrics.d3plot.picture
+
+::: crashmetrics.d3plot.picture
+    options:
+      members:
+        - VIEWS
+        - STRAIN_BANDS
+        - Scene
+        - Camera
+
 ## crashmetrics.d3plot.synthetic
 
 ::: crashmetrics.d3plot.synthetic
+
+## crashmetrics.d3plot.car
+
+::: crashmetrics.d3plot.car

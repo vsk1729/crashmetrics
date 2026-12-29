@@ -13,9 +13,15 @@ import numpy as np
 from numpy.typing import NDArray
 
 from crashmetrics.bncap_channels import HYBRID3_ISOMME
-from crashmetrics.d3plot.synthetic import write_footwell_run
+from crashmetrics.d3plot.car import write_car_run
 from crashmetrics.isomme import write_isomme
-from crashmetrics.synthetic import FrontalRun, frontal_model, simulate, write_nodout
+from crashmetrics.synthetic import (
+    FrontalRun,
+    frontal_model,
+    simulate,
+    write_nodout,
+    write_rwforc,
+)
 
 __all__ = ["FAULTS", "write_demo"]
 
@@ -32,28 +38,38 @@ FAULTS = {
 FloatArray = NDArray[np.float64]
 
 HEAD, B_PILLAR = 1001, 2001
+_TITLE = "Synthetic frontal crash (made-up data)"
 
 
 def write_demo(folder: str | Path) -> Path:
     """Write the demo data into a new or empty folder; returns the folder.
 
     ``runs/loop1`` to ``loop3``: a synthetic frontal crash (d3hsp, glstat,
-    matsum, secforc, swforc, sleout, nodout) with the d3plot of a toy
-    footwell. ``decks/tube.k``: a crush tube. ``tests/FRONTAL1``: Hybrid III
+    matsum, secforc, swforc, sleout, rwforc, nodout) with the d3plot of a
+    made-up car. ``decks/tube.k``: a crush tube. ``tests/FRONTAL1``: Hybrid III
     driver and passenger and a B-pillar pulse as ISO-MME.
     """
     root = Path(folder).expanduser().resolve()
     if root.exists() and (not root.is_dir() or any(root.iterdir())):
         raise ValueError(f"{folder} is not empty; name a new folder.")
-    for name, variant, footwell in (
-        ("loop1", "baseline", "baseline"),
-        ("loop2", "weak_welds_front_rail_lh", "thicker_toe_board"),
-        ("loop3", "poor_model_quality", "baseline"),
+    for name, variant, toe_board in (
+        ("loop1", "baseline", 1.2),
+        ("loop2", "weak_welds_front_rail_lh", 1.5),
+        ("loop3", "poor_model_quality", 1.2),
     ):
         run = simulate(frontal_model(variant))
-        run.write(root / "runs" / name)
-        write_footwell_run(root / "runs" / name, footwell)
-        _write_nodes(root / "runs" / name / "nodout", run)
+        folder_of_run = root / "runs" / name
+        run.write(folder_of_run)
+        write_car_run(folder_of_run, run, toe_board_thickness=toe_board)
+        _write_nodes(folder_of_run / "nodout", run)
+        t = np.arange(0.0, run.time[-1] + 1e-9, 0.1)
+        write_rwforc(
+            folder_of_run / "rwforc",
+            t,
+            np.interp(t, run.time, run.wall_force),
+            {1: "Barrier"},
+            title=_TITLE,
+        )
         if name == "loop1":
             _write_test(root / "tests", run)
     _write_deck(root / "decks")
@@ -81,8 +97,7 @@ def _write_nodes(path: Path, run: FrontalRun) -> None:
     v[:, 1, 0] = np.interp(t, run.time, run.velocity)
     x[:, 1, 0] = np.interp(t, run.time, run.displacement)
     names = {HEAD: "Driver head CG", B_PILLAR: "B-pillar base LH"}
-    title = "Synthetic frontal crash (made-up data)"
-    write_nodout(path, t, list(names), x, v, a, names=names, title=title)
+    write_nodout(path, t, list(names), x, v, a, names=names, title=_TITLE)
 
 
 def _integral(t: FloatArray, y: FloatArray) -> FloatArray:

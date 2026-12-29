@@ -1,5 +1,5 @@
-"""Make the README overview figure, the GitHub social preview image and the
-picture of what the MCP server sends.
+"""Make the README overview figure, the GitHub social preview image, the
+picture of what the MCP server sends and the pictures of the HTML report.
 
 Every number in the pictures comes from crashmetrics, run on the
 synthetic data of the examples (01, 22, 27 and 29). Needs matplotlib,
@@ -10,6 +10,10 @@ which is not a crashmetrics dependency:
 
 Writes docs/assets/overview.png, docs/assets/social-preview.png and
 docs/assets/mcp-data-label.png (only this one with the argument "mcp").
+
+With the argument "report" it writes docs/assets/report.png, report-clock.png
+and report-crush.png instead: the sample report of the website in Google Chrome
+(python -m pip install playwright).
 """
 
 from __future__ import annotations
@@ -248,8 +252,52 @@ def mcp_data_label() -> None:
     plt.close(fig)
 
 
+def html_report() -> None:
+    """The top of the sample report, a curve with the time cursor, and the
+    curves over the crush."""
+    from playwright.sync_api import sync_playwright
+
+    sys.path.insert(0, str(ROOT / "tools"))
+    from docs_hooks import sample_report
+
+    with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
+        page_file = Path(tmp) / "report.html"
+        page_file.write_text(sample_report(), encoding="utf-8")
+        browser = p.chromium.launch(channel="chrome", args=["--no-sandbox"])
+        page = browser.new_page(viewport={"width": 1400, "height": 1130})
+        page.goto(page_file.as_uri())
+        page.screenshot(path=OUT / "report.png")
+        page.set_viewport_size({"width": 1400, "height": 860})
+        plot = page.locator("#loadpaths .plot").first
+        plot.evaluate("e => scrollTo(0, e.getBoundingClientRect().top + scrollY - 70)")
+        page.wait_for_timeout(1200)  # the page scrolls smoothly
+        box = plot.bounding_box()
+        page.mouse.move(box["x"] + 0.412 * box["width"], box["y"] + 60)
+        page.wait_for_timeout(300)
+        page.screenshot(path=OUT / "report-clock.png")
+        page.set_viewport_size({"width": 1400, "height": 700})
+        plot = page.locator("#pulse .tracks").first
+        plot.evaluate("e => scrollTo(0, e.getBoundingClientRect().top + scrollY - 370)")
+        page.wait_for_timeout(1200)
+        # A time from the keyboard: the dots show, and no tooltip hides a curve.
+        plot.focus()
+        for _ in range(17):
+            page.keyboard.press("ArrowLeft")
+        plot.evaluate("e => e.blur()")
+        page.wait_for_timeout(300)
+        page.screenshot(path=OUT / "report-crush.png")
+        browser.close()
+    from PIL import Image
+
+    for name in ("report.png", "report-clock.png", "report-crush.png"):
+        Image.open(OUT / name).convert("RGB").save(OUT / name, optimize=True)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["report"]:
+        html_report()
+        return
     mcp_data_label()
     if sys.argv[1:] == ["mcp"]:
         return

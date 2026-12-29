@@ -14,7 +14,8 @@ not plan for:
 | Which elements failed, in which part, and when? | `D3plot.failed_elements` |
 | What did every part do? What changed between two designs? | `part_table`, `compare_parts` |
 | What can a machine learning model learn from? | `run_features` (one row per run), `write_npz` (fields on the mesh) |
-| How do I look at it without LS-PrePost? | `write_vtu` for ParaView, `IntrusionMap.to_svg` for a report |
+| How do I look at it without LS-PrePost? | `write_picture` (PNG), `write_vtu` for ParaView, `IntrusionMap.to_svg` for a report |
+| Can I have all of it in one page? | [`crashmetrics-report`](html-report.md) |
 
 For HIC, pulses and forces stay with [nodout](lsdyna-ascii.md) and
 [binout](binout.md): d3plot has far too few output times for them.
@@ -107,6 +108,15 @@ m.to_svg("toe_board.svg", bands=(50, 100, 150))
 - **Failed elements:** nodes whose elements have all failed fly off
   freely. They are left out from then on, so they do not fake an
   intrusion.
+
+How the largest intrusion grew, for a chart:
+
+```python
+from crashmetrics.d3plot import intrusion_history
+
+time, moved = intrusion_history(d3, m.peak.node_id, reference_parts="Rear floor*",
+                                direction="-x")
+```
 
 ## Step 4: failed elements
 
@@ -209,6 +219,30 @@ write_npz(d3, "loop12.npz", ("plastic_strain", "thickness"), parts=["Toe board*"
 mesh: initial coordinates, displacements at every state, connectivity,
 part IDs, element values and which elements are alive.
 
+## Pictures of the deformed model
+
+```python
+from crashmetrics.d3plot import write_picture
+
+write_picture(d3, "loop12.png")                                  # last state
+write_picture(d3, "side.png", view="side", state=d3.nearest_state(40))
+write_picture(d3, "rails.png", parts=["*rail*", "Crash box*"], view="top")
+```
+
+No post-processor and no graphics card is needed, so this also runs on a
+server, in a loop over every run. Surfaces are grey, plastic strain from
+5 % is coloured in bands (`bands=`), and the outlines of the parts are
+drawn as lines; the background is transparent.
+
+- `view`: `"iso"`, `"side"` and `"top"` show the vehicle driving to the
+  right, `"front"` towards you (the direction comes from the velocities in
+  the first state); `"y"`, `"-y"` ... look from that side of the model.
+- `hide=["*barrier*"]` leaves parts out, `quantity=` colours another
+  element value, `quantity=None` none.
+- Beams are not drawn, and deleted elements are gone.
+
+One picture of a model with 2.4 million shells takes about 4 s.
+
 ## ParaView
 
 ```python
@@ -229,6 +263,7 @@ crashmetrics-d3plot runs/loop12 --reference "Rear floor*" --csv tables
 crashmetrics-d3plot runs/loop12 --reference "Rear floor*" \
     --map "Toe board*" --direction -x --svg toe_board.svg # intrusion map
 crashmetrics-d3plot runs/loop12 --baseline runs/base      # what changed
+crashmetrics-d3plot runs/loop12 --picture loop12.png --view side
 ```
 
 It prints the summary, the checks of the reading, the table per part and
@@ -237,8 +272,8 @@ the comparison. `--parts` and `--exclude` choose the parts of the tables
 (`--exclude "*foam*" "*barrier*"`), `--threshold` sets the plastic
 strain that counts as high, and `--every 5` reads only every fifth state
 of a very large run. `--csv` writes `parts.csv`, `plastic_strain.csv`,
-`failed_elements.csv` and `intrusion.csv`, `--vtu` the last state for
-ParaView. The exit code is 0, or 1 if a check of the reading failed, or
+`failed_elements.csv` and `intrusion.csv`, `--picture` a picture of the
+last state (`--view` turns it), `--vtu` the last state for ParaView. The exit code is 0, or 1 if a check of the reading failed, or
 2 if the file could not be read or an option was wrong.
 
 ## What the run must write

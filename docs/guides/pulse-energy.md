@@ -4,6 +4,10 @@ Modules: `crashmetrics.pulse` (`olc`, `pulse_summary`) and
 `crashmetrics.energy` (`integrate_acceleration`, `absorbed_energy`,
 `crush_metrics`, `kinetic_energy`).
 
+From an LS-DYNA run, `crashmetrics-report RUN --pulse NODE` draws the pulse
+with its G-S curve (deceleration over crush) and F-S curve (wall force over
+crush): [HTML report](html-report.md).
+
 ## Occupant Load Criterion (OLC)
 
 The OLC describes how hard the vehicle pulse is on a restrained

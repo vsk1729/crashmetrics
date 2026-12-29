@@ -96,6 +96,10 @@ every scoring module; that is not repeated in each row below.
 | d3plot: every output option | Files built word by word from the format description, for every option that changes the layout: each number read from its place, unknown layouts refused | Synthetic truth | `test_d3plot_layout.py` |
 | d3plot, whole run | LS-DYNA R12 bolted joint against the binout of the same run: displacements, part energies and the axial beam force within 0.2 % of their peaks (interpolated between the output times); largest displacement and smallest thickness equal to published LS-PrePost values; shell energies add up to the part energies to seven digits | Real data, independent implementation (checked locally) | — |
 | d3plot: intrusion map, hot spots, part tables, ML features | A toy footwell with prescribed deformation, strain and failure: every result equal to its formula, also with vehicle motion and freed nodes | Synthetic truth | `test_d3plot.py` |
+| d3plot: pictures | Which element is in front: panels at every angle without holes, crossing panels, faces seen from the edge; values between the nodes exact for a plane; the outside of bricks, wedges and tetrahedra; the PNG decoded by the standard and compared | Closed form | `test_picture.py` |
+| Made-up car (demo) | The intrusion map returns the prescribed intrusion (0.001 mm); part energies in the d3plot equal the matsum of the same run; the same welds fail as in swforc | Synthetic truth | `test_picture.py` |
+| Head and pulse from nodout | A square-wave head pulse and a half-sine crash with exact speed, crush and delta-V; four unit systems; equal to the functions called step by step | Closed form | `test_node_results.py` |
+| HTML report | Every main result equal to a direct call of its function, for the run and the baseline; the curves in the page turned back into numbers; the area under the wall force over the crush equal to the kinetic energy at the start (0.1 %), also with a ground wall; text and binout runs, and two unit systems, give the same report; every output alone; damaged files; hostile titles shown as text; no outside link, and a rule that blocks connections. Locally: 27 public LS-DYNA runs, and the page in Chrome (light, dark, phone, print) | Synthetic truth, real data (checked locally) | `test_report.py` |
 | Other ASCII files (sleout, rwforc, sbtout, deforc, jntforc, abstat, rbdout, swforc) | Short files written in the solver's layout | Synthetic truth | `test_lsdyna_ascii.py` |
 | Energy checks | Balanced and faulty energy histories | Synthetic truth | `test_energy_check.py` |
 | Load paths | Synthetic frontal runs with a known cause; two real secforc runs compared | Synthetic truth, real data | `test_loadpath.py` |
@@ -162,7 +166,7 @@ Be aware of these gaps when you use the results:
   with rigid shells left out, thick shells or airbag particles. These
   layouts are only checked on files built from the format description.
   `D3plot.verify()` checks the reading on your own file.
-- **Synthetic models.** The frontal crash, bonnet and footwell models are
+- **Synthetic models.** The frontal crash, bonnet, footwell and car models are
   teaching models. They test the analysis, and they are not vehicle
   simulations.
 - **Protocol versions.** Each module states the protocol version it

@@ -36,8 +36,9 @@ LONGEST = 5.0
 is 1000 times too long, and rating it would take hours."""
 
 
-def unit_warning(end_time: float, unit_system: str) -> str:
-    """What is odd about an end time (model units) for a unit system, or ``""``."""
+def unit_warning(end_time: float, unit_system: str, option: str = "unit_system") -> str:
+    """What is odd about an end time (model units) for a unit system, or ``""``.
+    ``option``: what the user has to change."""
     in_ms = unit_system == "mm-ms-kg"
     if in_ms and 0 < end_time < 1:
         looks, better = "seconds", "mm-s-t or m-s-kg"
@@ -47,7 +48,7 @@ def unit_warning(end_time: float, unit_system: str) -> str:
         return ""
     return (
         f"the data end at {end_time:.4g}, which looks like {looks}, but {unit_system} "
-        f"was used. The values may be wrong; repeat with unit_system {better}."
+        f"was used. The values may be wrong; repeat with {option} {better}."
     )
 
 
@@ -169,7 +170,13 @@ class RunFiles:
             lambda b: b.output(kind),
             f"{kind} {wanted}",
         )
-        return out if out is not None and len(out) else None
+        if out is None or len(out):
+            return out
+        note = f"{self.used.get(kind, kind)} holds no output that could be read"
+        if note not in self.notes:
+            self.notes.append(note)
+        self.used.pop(kind, None)
+        return None
 
     def node_names(self) -> dict[int, str]:
         """The nodes in nodout with their titles, without reading all of a

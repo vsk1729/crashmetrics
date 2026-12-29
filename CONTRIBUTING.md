@@ -87,6 +87,7 @@ whole suite against it.
 | `examples/` | Numbered runnable scripts `NN_topic.py` | Feature authors |
 | `examples/expected/` | The exact output of each numbered example, checked by the tests | Regenerated, never hand-edited |
 | `docs/` | MkDocs site: guides, protocol notes, API reference pages | Feature and docs authors |
+| `tools/` | The live sample report of the site (`docs_hooks.py`), the pictures of the README, the coverage badge | Maintainer |
 | `includes/` | Text shared by several docs pages (the data label of the MCP server) | Docs authors |
 | `.github/workflows/` | CI: tests, docs, release | Maintainer |
 | `CHANGELOG.md`, `CITATION.cff`, `pyproject.toml` | Change log, citation, packaging | Changelog: everyone; the others: maintainer at release |
@@ -185,6 +186,26 @@ tool
   call in `CALLS` of `tests/test_mcp_server.py`, and tests of its numbers.
 
 The tests fail if one of these is missing.
+
+### Changing the HTML report
+
+`crashmetrics.report` writes a page that people open on company computers
+and send to each other. Whatever you add:
+
+- **calculates nothing new**: it shows what a function of another module
+  returns, so that both can be tested against each other;
+- passes every text that comes from a file (titles, names, notes) through
+  `esc`, or puts it in a table cell that is not a `Cell`;
+- loads nothing: no fonts, scripts, styles or pictures from elsewhere. The
+  page forbids it to itself, and `test_report.py` checks it;
+- appears only if the run has the data, and otherwise adds a line to
+  *Not in this report* that says what it needs;
+- has a table or a text with the same numbers beside a chart, and works
+  without the script (a mail preview, a printout).
+
+Look at the result: `crashmetrics-report --demo new-folder --open`, in light
+and dark mode, on a narrow window and in the print preview. `python
+tools/make_readme_images.py report` renews the pictures of the docs.
 
 ## 7. Adding an example
 

@@ -1,0 +1,39 @@
+What the report found
+  WARN 14 of 84 spot welds failed, the first after 14.5 ms (weld 120001, Front rail LH). Front rail LH unzips: 8 welds between 39.0 and 39.5 ms.
+  INFO Largest intrusion, Toe board: 99.9 mm, not 140 mm.
+  INFO The parts absorb 176 kJ in both runs. Front rail LH (-3.03 kJ), Rear rail LH (+0.948 kJ) and Rear rail RH (+0.948 kJ) make up 83 % of all changes.
+  INFO The force curve of Rear rail LH changed most (ISO 18571 rating 0.93): at most 265 kN, not 264 kN.
+  INFO 14 spot welds fail, 0 in loop1. New failures: 14 in Front rail LH.
+  INFO Highest plastic strain changed in Front rail LH (0.452 to 0.558), Rear rail LH (0.006 to 0.109) and Rear rail RH (0.006 to 0.109).
+  INFO Front rail RH, Subframe and Front rail LH take 54 % of the 176 kJ that the parts absorb.
+  INFO B-pillar base LH moves with 56.0 km/h along x at the start and stops after 48.1 ms and 436 mm. The occupant load criterion (OLC) is 38.3 g.
+  INFO Driver head CG: HIC15 is 412 and the 3 ms acceleration 64.8 g, below the limits of UN R94 (04 and 05 series) and Bharat NCAP 2023, frontal.
+  INFO The highest plastic strain is 0.558 in Front rail LH (120). 14 elements in 1 part failed, the first in Flange welds.
+  INFO Toe board intrudes up to 99.9 mm along -x after 62.5 ms, at node 2200156. 85.2 mm remain at the end.
+
+Main results                      loop2    loop1
+  Mass of the model                1500     1500  kg
+  Lowest energy ratio                 1        1
+  Energy absorbed by the parts    176.3    176.5  kJ
+  Highest wall force              775.7    776.4  kN
+  Failed spot welds                  14        0  of 84
+  Impact speed                       56       56  km/h
+  OLC                             38.31    38.62  g
+  Dynamic crush                   436.3      432  mm
+  HIC15                           412.1    412.1
+  Head 3 ms acceleration           64.8     64.8  g
+  Highest plastic strain         0.5576   0.5357
+  Failed elements                    14        0
+  Largest intrusion, Toe board    99.88    139.6  mm
+
+What happened when
+    7.9 ms  Crash box LH has taken half of its energy (14.9 kJ in the end)
+   14.5 ms  First spot weld fails: 120001, Front rail LH
+   16.7 ms  Flange welds: first elements have failed (14 in the end)
+   17.5 ms  Upper rail LH has taken half of its energy (16.5 kJ in the end)
+   17.5 ms  Upper rail RH has taken half of its energy (16.5 kJ in the end)
+   22.9 ms  Front rail LH has taken half of its energy (29.6 kJ in the end)
+   23.7 ms  Front rail RH has taken half of its energy (32.7 kJ in the end)
+   26.0 ms  Subframe has taken half of its energy (32.1 kJ in the end)
+
+Written: loop2.html. It is one file, with its curves and pictures inside.

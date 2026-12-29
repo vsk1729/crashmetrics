@@ -38,7 +38,7 @@ Mass:
   PASS Added mass, growth                 +0.20 % points  [≤ 1 % points]
   SKIP Added mass per part                -  (no added mass in matsum)
 Time step:
-  PASS Time step                          1.00 µs, lowest 1.00 µs (-0.0 %)  [≤ 10 % drop]
+  PASS Time step                          1.00 µs, lowest 1.00 µs (no drop)  [≤ 10 % drop]
   INFO Mass scaling                       dt2ms -0.0011111: time step 1.000 µs  (negative dt2ms: mass added only where needed)
   PASS Smallest elements                  0.900 µs: shell 110000 of part 110; mass factor 1.23  [≤ 4 x mass]  (in the table: part 110 x6, part 120 x4)
 Energy:

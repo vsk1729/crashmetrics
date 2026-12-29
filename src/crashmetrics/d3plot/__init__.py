@@ -24,13 +24,16 @@ intrusion_map(d3, "Toe board*", reference_parts="Rear floor*", direction="-x")
 2. **Failure and peaks** (`D3plot.failed_elements`, `D3plot.peaks`,
    `D3plot.max_plastic_strain`): which elements, in which part, when.
 3. **Maps** (`intrusion_map`): intrusion of every node of the toe board,
-   dash or door relative to the vehicle, as a table, CSV or SVG picture.
+   dash or door relative to the vehicle, as a table, CSV or SVG picture;
+   `intrusion_history` for chosen nodes over time.
 4. **Hot spots** (`hot_spots`): one entry per place instead of a list of
    neighbouring elements.
 5. **Runs side by side** (`part_table`, `compare_parts`) and **machine
    learning** (`run_features` for one row per run, `write_npz` for the
    fields on the mesh). `write_vtu` for ParaView.
-6. **Checks** (`D3plot.verify`): the reading checked against quantities the
+6. **Pictures** (`write_picture`): the deformed model as a PNG file, plastic
+   strain in colour, from any side; no graphics card and no post-processor.
+7. **Checks** (`D3plot.verify`): the reading checked against quantities the
    file holds twice, on your own file.
 
 The reader was written from the public format description of LS-DYNA's
@@ -53,12 +56,14 @@ from crashmetrics.d3plot.analysis import (
     comparison_table,
     hot_spot_table,
     hot_spots,
+    intrusion_history,
     intrusion_map,
     part_table,
     run_features,
 )
 from crashmetrics.d3plot.command import main
 from crashmetrics.d3plot.export import write_npz, write_vtu
+from crashmetrics.d3plot.picture import write_picture
 from crashmetrics.d3plot.reader import (
     BEAM_FORCES,
     D3plot,
@@ -99,6 +104,7 @@ __all__ = [
     "find_d3plot",
     "hot_spot_table",
     "hot_spots",
+    "intrusion_history",
     "intrusion_map",
     "main",
     "part_table",
@@ -106,5 +112,6 @@ __all__ = [
     "run_features",
     "write_d3plot",
     "write_npz",
+    "write_picture",
     "write_vtu",
 ]

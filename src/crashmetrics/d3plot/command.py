@@ -18,7 +18,9 @@ from crashmetrics.d3plot.analysis import (
     part_table,
 )
 from crashmetrics.d3plot.export import write_vtu
+from crashmetrics.d3plot.picture import VIEWS, write_picture
 from crashmetrics.d3plot.reader import D3plot, read_d3plot
+from crashmetrics.d3plot.results import ElementPeaks
 from crashmetrics.intrusion import _unit
 
 
@@ -27,9 +29,9 @@ def main(argv: list[str] | None = None) -> int:
     checked, a table per part and the strain hot spots.
 
     ``--map`` adds the intrusion map of a panel, ``--baseline`` the
-    comparison with another run; ``--csv``, ``--svg`` and ``--vtu`` write
-    files. Exit code 0: read; 1: a check of the reading failed; 2: not
-    readable, or a wrong option.
+    comparison with another run; ``--csv``, ``--svg``, ``--picture`` and
+    ``--vtu`` write files. Exit code 0: read; 1: a check of the reading failed;
+    2: not readable, or a wrong option.
     """
     plain_output()
     args = _arguments(sys.argv[1:] if argv is None else argv)
@@ -89,11 +91,23 @@ def _arguments(argv: list[str]) -> argparse.Namespace:
     add("--baseline", metavar="PATH", help="another run to compare with, per part")
     add("--csv", metavar="DIR", help="write the tables into this folder")
     add("--svg", metavar="FILE", help="write the intrusion map as a picture")
+    add(
+        "--picture",
+        metavar="FILE",
+        help="write a picture (PNG) of the deformed model in the last state",
+    )
+    add(
+        "--view",
+        choices=VIEWS,
+        default="iso",
+        metavar="VIEW",
+        help=f"view of the picture: {', '.join(VIEWS)} (default iso)",
+    )
     add("--vtu", metavar="FILE", help="write the last state for ParaView")
     # argparse takes the "-x" of "--direction -x" for an option.
     joined: list[str] = []
     for word in argv:
-        if joined and joined[-1] == "--direction":
+        if joined and joined[-1] in ("--direction", "--view"):
             joined[-1] += f"={word}"
         else:
             joined.append(word)
@@ -171,21 +185,22 @@ def _tables(d3: D3plot, before: D3plot | None, args: argparse.Namespace) -> list
     def states(run: D3plot) -> list[int]:
         return [*range(0, run.n_states, args.every), run.n_states - 1]
 
-    def table_of(run: D3plot) -> PartTable:
+    def table_of(run: D3plot, peaks: ElementPeaks | None = None) -> PartTable:
         return part_table(
             run,
             _chosen(run, args),
             threshold=args.threshold,
             reference_parts=args.reference,
             states=states(run),
+            peaks=peaks,
         )
 
     parts = _chosen(d3, args)
-    table = table_of(d3)
-    print(f"\n{table.table(args.top)}")
     strained = any("plastic_strain" in d3.quantities(k) for k in d3.kinds)
-    if strained:
-        peaks = d3.peaks("plastic_strain", parts, states=states(d3))
+    peaks = d3.peaks("plastic_strain", parts, states=states(d3)) if strained else None
+    table = table_of(d3, peaks)
+    print(f"\n{table.table(args.top)}")
+    if peaks is not None:
         spots = hot_spots(
             d3, threshold=args.threshold, parts=parts, top=args.top, peaks=peaks
         )
@@ -205,11 +220,13 @@ def _tables(d3: D3plot, before: D3plot | None, args: argparse.Namespace) -> list
         print(f"\nChange from {args.baseline}:\n{comparison_table(changes, args.top)}")
     if folder:
         written.append(table.to_csv(folder / "parts.csv"))
-        if strained:
+        if peaks is not None:
             written.append(peaks.to_csv(folder / "plastic_strain.csv"))
         if d3.has_failure:
             gone = d3.failed_elements(parts)
             written.append(gone.to_csv(folder / "failed_elements.csv"))
+    if args.picture:
+        written.append(write_picture(d3, args.picture, view=args.view, parts=parts))
     if args.vtu:
         quantity = ("plastic_strain",) if strained else ()
         written += write_vtu(d3, args.vtu, quantities=quantity, parts=parts)

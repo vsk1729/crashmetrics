@@ -450,6 +450,26 @@ reader had to choose, it says so here.
 | Unknown keywords | — | Kept and written back unchanged; listed in `DeckInfo.unknown` and the check sheet | |
 | Units | `*CONTROL_UNITS`, else none in the file | `*CONTROL_UNITS`, else a vote of the materials' density and modulus | `unit_system=` |
 
+## HTML report, pictures and node results
+
+The [report](guides/html-report.md) shows what the functions above return;
+these choices are its own.
+
+| Topic | crashmetrics | Change it |
+| --- | --- | --- |
+| ⚠️ Head from nodout | Each axis resampled to at least 10 kHz if the output is not that dense or not even, CFC 1000 per axis, then the resultant; HIC with the exact window search; cumulative 3 ms. Intervals above 0.1 ms give a warning | |
+| ⚠️ Pulse from nodout | Along the axis of the node's highest initial velocity, CFC 60; the dynamic crush is the largest displacement in the file, not an integral | `cfc=` of `pulse_from_nodout` |
+| ⚠️ Head limits | `frontal`: UN R94 04 and 05 series (HPC as HIC36, 3 ms) and Bharat NCAP 2023; `side`: UN R95 and Bharat NCAP 2023; `pole`: UN R135 01 series; `pedestrian`: AIS-100 Rev.1. Between the two limits of a rating, or of the two pedestrian zones, is a warning | `--head-limits` |
+| Direction of an intrusion | The axis along which the node with the largest resultant intrusion moves most | `--direction` |
+| Several rigid walls | Over time, the absolute normal forces are added up, also those of a wall that is the ground | |
+| ⚠️ Force over crush (F-S curve) | The wall forces along the direction of travel, added up, the main load positive; the crush is the displacement of the pulse node, not that of the centre of gravity | `--pulse` |
+| Results named as changed | Head injury, intrusion, wall force, OLC and crush that differ from the baseline by 5 % or more | The table *Main results* has every change |
+| Weld groups | By the leading digits of the weld ID (thousands, else ten thousands and so on), if that gives 2 to 24 groups of 3 welds or more on average; else all welds are one group | |
+| A warning in the findings | Any failed spot weld, a value between two limits, an advisory limit of the model check, a coarse nodout, an intrusion without a reference | |
+| Direction of travel in pictures | The horizontal axis of the mean velocity in the first state; x if there is none | `view=` |
+| Colours of the plastic strain | From 5, 10, 20 and 40 % | `bands=` of `write_picture` |
+| Decimals of times | 0.1 ms for a crash of 100 ms, more for shorter runs | |
+
 ## MCP server for AI assistants
 
 DATA LABEL: DATA GOES TO AI SERVER ([what is sent](guides/mcp-server.md#7-your-data-what-is-sent-and-how-to-see-it)).
