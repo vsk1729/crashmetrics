@@ -86,12 +86,13 @@ jobs:
       - name: Install the built wheel
         run: |
           rm -rf src     # the tests must use the installed wheel, not the source
-          python -m pip install dist/*.whl "pytest>=8"
+          python -m pip install "$(ls dist/*.whl)[mcp]" "pytest>=8"
 
       - name: Check the installed package
         run: |
           python -c "import crashmetrics, sys; print(crashmetrics.__version__, crashmetrics.__file__); assert 'site-packages' in crashmetrics.__file__"
           crashmetrics-ascii --help
+          crashmetrics-mcp --help
 
       - name: Run the test suite against the wheel
         run: python -m pytest -q

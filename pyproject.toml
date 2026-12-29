@@ -22,6 +22,7 @@ keywords = [
     "Bharat NCAP",
     "CAE",
     "HIC",
+    "MCP",
     "automotive-safety"
 ]
 classifiers = [
@@ -39,7 +40,12 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+# The MCP server (crashmetrics-mcp); crashmetrics itself needs only NumPy.
+mcp = [
+    "mcp>=2,<3"
+]
 dev = [
+    "crashmetrics[mcp]",
     "pytest>=8",
     "pytest-cov",
     "build",
@@ -58,6 +64,7 @@ crashmetrics-ascii = "crashmetrics.lsdyna_ascii:main"
 crashmetrics-binout = "crashmetrics.binout:main"
 crashmetrics-deck = "crashmetrics.deck:main"
 crashmetrics-d3plot = "crashmetrics.d3plot:main"
+crashmetrics-mcp = "crashmetrics.mcp_server:main"
 
 [project.urls]
 Homepage = "https://github.com/vsk1729/crashmetrics"

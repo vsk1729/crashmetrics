@@ -43,7 +43,10 @@ crashmetrics-deck model/main.k --units mm-ms-kg --csv parts.csv
 and `*INCLUDE_TRANSFORM` (ID offsets, length scale and
 `*DEFINE_TRANSFORMATION` moves, scales and rotations), in the order
 LS-DYNA reads them. A missing or circular include is reported, not an
-error, so a deck without its mesh can still be checked.
+error, so a deck without its mesh can still be checked. An `*INCLUDE` can
+name any file of your computer: for a deck from someone else,
+`read_deck(path, within=["model"])` reads include files only from these
+folders and lists the others as not found.
 
 - **Formats:** fixed (10-character fields), long (`*KEYWORD LONG=Y` or
   `+` after a keyword, 20 characters), `%` (10-character IDs for large

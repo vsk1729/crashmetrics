@@ -450,6 +450,19 @@ reader had to choose, it says so here.
 | Unknown keywords | — | Kept and written back unchanged; listed in `DeckInfo.unknown` and the check sheet | |
 | Units | `*CONTROL_UNITS`, else none in the file | `*CONTROL_UNITS`, else a vote of the materials' density and modulus | `unit_system=` |
 
+## MCP server for AI assistants
+
+DATA LABEL: DATA GOES TO AI SERVER ([what is sent](guides/mcp-server.md#7-your-data-what-is-sent-and-how-to-see-it)).
+The tools call the functions above; these choices are their own.
+
+| Topic | Choice |
+| --- | --- |
+| ⚠️ Bharat NCAP from peak values | Neck shear, neck tension and femur force are scored from curves of force against duration. `bharat_ncap_2023_score` gets only their peaks and scores them as reached for an instant, the best case for these criteria; the answer says so. `bharat_ncap_2023_frontal_test` uses the full curves of a test |
+| UN R94 from values | Neck and femur forces need their curves and are reported as not assessed |
+| Head injury | Each axis resampled to at least 10 kHz and filtered with CFC 1000, then the resultant; ISO-MME channels with a filter class in their code are taken as filtered. Output intervals above 0.1 ms give a warning |
+| Crash pulse | Along the axis of the node's highest initial velocity, CFC 60 unless asked otherwise |
+| Unit system of a run | mm-ms-kg unless given; an end time below 1 in a millisecond system, or above 5 in a second system, gives a warning |
+
 ## Found something else?
 
 If a protocol you use reads differently, or a newer version changes a

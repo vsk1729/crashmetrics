@@ -16,6 +16,12 @@ Open-source Python for automotive crash safety calculations: injury
 criteria, Euro NCAP and Bharat NCAP scoring, pedestrian protection
 (with bonnet clearance and bottoming out), homologation checks, test-versus-CAE correlation, LS-DYNA keyword deck checks, d3plot, binout and ASCII output readers,
 intrusion maps, energy and model quality checks, load path and spot weld analysis across runs.
+An optional MCP server lets an AI assistant use all of this on your runs.
+
+**Your data:** crashmetrics works offline and sends nothing. The one
+exception is the optional [MCP server for AI assistants](https://vsk1729.github.io/crashmetrics/guides/mcp-server/):
+its answers go to the server of your AI company. It is marked everywhere with
+![Data label: data goes to AI server](https://img.shields.io/badge/DATA%20LABEL-DATA%20GOES%20TO%20AI%20SERVER-c62828)
 
 **Documentation: <https://vsk1729.github.io/crashmetrics/>**, with
 step-by-step guides, runnable examples, the full API reference and the
@@ -31,7 +37,9 @@ protocol; the package does not certify regulatory compliance.
 python -m pip install crashmetrics
 ```
 
-Python 3.10 or later; the only dependency is NumPy 1.24 or later.
+Python 3.10 or later; the only dependency is NumPy 1.24 or later. For the
+[MCP server](https://vsk1729.github.io/crashmetrics/guides/mcp-server/) (data goes to AI server!)
+install `"crashmetrics[mcp]"` instead.
 
 ## What it covers
 
@@ -58,6 +66,7 @@ Python 3.10 or later; the only dependency is NumPy 1.24 or later.
 | Model quality | One pass/fail sheet per run from d3hsp, glstat, matsum and sleout: termination, mass and centre of gravity against targets, added mass, time step and smallest elements, energy balance, negative contact energy; runs side by side | [Model quality](https://vsk1729.github.io/crashmetrics/guides/model-quality/) |
 | Test vs CAE | ISO/TS 18571 rating (corridor, phase, magnitude, slope) and grade, corridor and cross-correlation (CC) rating, peak / timing / RMSE / Sprague & Geers / Russell errors | [Test-versus-CAE correlation](https://vsk1729.github.io/crashmetrics/guides/test-cae-correlation/) |
 | Analytics and ML | Batch runs into tables; signal shape features, criteria and design parameters per run as a training set; DOE sampling (Latin hypercube, Halton, Morris) with LS-DYNA parameters; margins to limits as targets; sensitivity ranking (PRCC, Morris); probabilistic star ratings (Monte Carlo) | [Batch and analytics](https://vsk1729.github.io/crashmetrics/guides/batch-analytics/), [ML features](https://vsk1729.github.io/crashmetrics/guides/ml-features/), [DOE and sensitivity](https://vsk1729.github.io/crashmetrics/guides/doe-sensitivity/) |
+| AI assistants (MCP) ⚠️ **data goes to AI server** | An MCP server with 26 tools for Claude Desktop, Claude Code, VS Code, Cursor and others: ask in plain words, crashmetrics calculates; reads only the folders you share and changes nothing; a log of everything sent; demo data; `crashmetrics-mcp` | [Ask an AI](https://vsk1729.github.io/crashmetrics/guides/mcp-server/) |
 
 ## Quick examples
 
@@ -85,11 +94,88 @@ print(check.passed, check.worst, check.utilisation)
 Bharat NCAP star rating, Euro NCAP MPDB score, legform grids and more
 are in the [guides](https://vsk1729.github.io/crashmetrics/guides/).
 
+## Ask an AI about your runs (MCP server)
+
+![Data label: data goes to AI server](https://img.shields.io/badge/DATA%20LABEL-DATA%20GOES%20TO%20AI%20SERVER-c62828)
+
+> ⚠️ **DATA LABEL: DATA GOES TO AI SERVER.** crashmetrics calculates on your
+> computer, but **every answer of these tools goes to your AI app, and the app
+> sends it to the server of its AI company** (unless the app runs its AI model
+> on your own computer).
+>
+> - **Sent:** the answers: file, part and contact names, IDs, masses,
+>   energies, forces, strains, curve values, scores, and the card lines you ask
+>   for.
+> - **Not sent:** the files themselves, and anything outside the folders you
+>   share.
+> - **Do not share folders with confidential data** unless your company has
+>   approved that AI service.
+
+[![Your computer holds the shared folder, crashmetrics and the AI app. The answers cross to the AI server: names, IDs, numbers and curves](https://raw.githubusercontent.com/vsk1729/crashmetrics/main/docs/assets/mcp-data-label.png)](https://vsk1729.github.io/crashmetrics/guides/mcp-server/)
+
+You ask in plain words, the assistant picks a tool, crashmetrics calculates,
+and the assistant explains the numbers.
+
+**1. Install** (Python 3.10 or later):
+
+```bash
+python -m pip install "crashmetrics[mcp]"
+```
+
+**2. Make data to try it with**: three runs, a deck with mistakes and a dummy
+test, all made up, nothing confidential:
+
+```bash
+crashmetrics-mcp --demo crash-demo
+```
+
+(If your computer does not find `crashmetrics-mcp`, write
+`python -m crashmetrics.mcp_server` instead, here and in step 3.)
+
+**3. Print the settings** for your AI app, with the right paths for your
+computer:
+
+```bash
+crashmetrics-mcp --share-with-ai crash-demo --print-config
+```
+
+`--share-with-ai` names the folder whose results may go to the AI. The server
+reads nothing else, and never writes, changes or deletes a file (except the log,
+if you ask for one).
+
+**4. Connect your AI app:**
+
+| App | What to do |
+| --- | --- |
+| Claude Desktop | Settings → Developer → Edit Config: paste the first block, save, quit the app fully and start it again |
+| Claude Code | Run the printed line `claude mcp add crashmetrics -- ...` once |
+| VS Code | Paste the second block into `.vscode/mcp.json` |
+| Cursor | Paste the first block into `.cursor/mcp.json` |
+
+**5. Ask**, for example:
+
+- *Which runs and decks do I have in crashmetrics?*
+- *Can I submit decks/tube.k tonight? Show me the cards to correct.*
+- *Can I trust loop 3?*
+- *Compare loop 2 with loop 1. Which parts and welds cause the change?*
+- *HIC15 and 3 ms clip of the driver's head in loop 1?*
+- *How far does the toe board move in, relative to the rear floor?*
+- *How well does the B-pillar pulse of loop 1 match the test?*
+- *How many Bharat NCAP points do I win if chest compression drops from 32 to 28 mm?*
+- *What data did you send?*
+
+**See what was sent, or stop it:** add `--log sent.txt` in step 3 to keep a copy
+of every answer, word for word. To stop, remove `crashmetrics` from the
+settings of the app and restart it.
+
+All 26 tools with what each one sends, your own data, unit systems, safety and
+help when it does not start: [the MCP guide](https://vsk1729.github.io/crashmetrics/guides/mcp-server/).
+
 ## Runnable examples
 
 The [`examples/`](https://github.com/vsk1729/crashmetrics/tree/main/examples)
-folder has thirty-eight scripts, one per topic, from `01_signals_hic.py` to
-`38_d3plot.py`, with synthetic data except the five LS-DYNA
+folder has thirty-nine scripts, one per topic, from `01_signals_hic.py` to
+`39_mcp_server.py`, with synthetic data except the five LS-DYNA
 examples, which read real output files and decks. The test suite checks that
 each one still prints exactly its documented output.
 
@@ -141,7 +227,7 @@ by Ansys, Euro NCAP, Bharat NCAP, ARAI, UNECE, ISO, PDB or any other organisatio
 whose software, file formats, protocols or regulations it refers to.
 LS-DYNA, LS-PrePost, Ansys, Euro NCAP, ANSA, HyperMesh and PRIMER are
 trademarks or registered trademarks of their respective owners, used here
-only to describe compatibility. The LS-DYNA readers were written from the
+only to describe compatibility; so are Claude, Visual Studio Code and Cursor. The LS-DYNA readers were written from the
 text layout of output files, the binout reader from the binary layout of
 binout files (worked out from public files), the d3plot reader from the
 publisher's public description of the format, and the keyword deck reader

@@ -1,4 +1,5 @@
-"""Make the README overview figure and the GitHub social preview image.
+"""Make the README overview figure, the GitHub social preview image and the
+picture of what the MCP server sends.
 
 Every number in the pictures comes from crashmetrics, run on the
 synthetic data of the examples (01, 22, 27 and 29). Needs matplotlib,
@@ -7,7 +8,8 @@ which is not a crashmetrics dependency:
     python -m pip install matplotlib
     python tools/make_readme_images.py
 
-Writes docs/assets/overview.png and docs/assets/social-preview.png.
+Writes docs/assets/overview.png, docs/assets/social-preview.png and
+docs/assets/mcp-data-label.png (only this one with the argument "mcp").
 """
 
 from __future__ import annotations
@@ -16,6 +18,7 @@ import contextlib
 import io
 import os
 import runpy
+import sys
 import tempfile
 from pathlib import Path
 
@@ -33,6 +36,7 @@ OUT = ROOT / "docs" / "assets"
 BLUE, ORANGE, AQUA = "#2a78d6", "#eb6834", "#1baf7a"
 INK, INK2, MUTED = "#0b0b0b", "#52514e", "#8a8984"
 SURFACE, GRID = "#fcfcfb", "#e4e3df"
+RED = "#c62828"
 
 
 def run_example(name: str) -> dict:
@@ -189,8 +193,66 @@ def social(gissmo) -> None:
     plt.close(fig)
 
 
+def mcp_data_label() -> None:
+    """Which data stay on the computer and which go to the AI company."""
+    fig = plt.figure(figsize=(12.8, 5.0), dpi=150)
+    fig.patch.set_facecolor(SURFACE)
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set_xlim(0, 128)
+    ax.set_ylim(0, 50)
+    ax.axis("off")
+
+    def box(x, y, w, h, title, lines, edge, face="white", weight=1.6):
+        ax.add_patch(matplotlib.patches.FancyBboxPatch(
+            (x, y), w, h, boxstyle="round,pad=0,rounding_size=1.2",
+            linewidth=weight, edgecolor=edge, facecolor=face))
+        ax.text(x + w / 2, y + h - 3.4, title, ha="center", va="center",
+                fontsize=12.5, fontweight="bold", color=INK)
+        ax.text(x + w / 2, (y + h - 6) / 2 + y / 2, "\n".join(lines), ha="center",
+                va="center", fontsize=10.5, color=INK2, linespacing=1.5)
+
+    def arrow(x0, x1, y, color):
+        ax.annotate("", (x1, y), (x0, y), arrowprops={
+            "arrowstyle": "-|>", "color": color, "linewidth": 2.2,
+            "shrinkA": 0, "shrinkB": 0, "mutation_scale": 16})
+
+    ax.add_patch(matplotlib.patches.FancyBboxPatch(
+        (2, 4), 84, 42, boxstyle="round,pad=0,rounding_size=1.6", linewidth=1.4,
+        edgecolor=MUTED, facecolor="#f3f2ee"))
+    ax.text(4.5, 42.4, "YOUR COMPUTER", fontsize=13, fontweight="bold", color=INK2,
+            va="center")
+    box(5, 14, 20, 20, "Shared folder", ["decks, runs, tests", "",
+                                         "the files stay here"], AQUA)
+    box(33, 14, 22, 20, "crashmetrics", ["reads and calculates", "",
+                                         "changes nothing"], BLUE)
+    box(64, 14, 19, 20, "AI app", ["Claude Desktop,", "VS Code, Cursor ...", "",
+                                   "you ask here"], INK2)
+    box(103, 14, 22, 20, "AI server", ["of the AI company", "",
+                                      "reads the answers", "and explains them"],
+        RED, face="#fdf0ef", weight=2.4)
+    arrow(25.6, 32.4, 24, MUTED)
+    arrow(55.6, 63.4, 24, MUTED)
+    arrow(83.8, 102.4, 26.5, RED)
+    arrow(102.4, 83.8, 20.5, MUTED)
+    ax.plot([89.5, 89.5], [4, 46], color=RED, linewidth=2, linestyle=(0, (4, 3)))
+    ax.text(108.0, 42.2, "DATA GOES TO AI SERVER", ha="center", va="center",
+            fontsize=13.5, fontweight="bold", color="white",
+            bbox={"boxstyle": "round,pad=0.55", "facecolor": RED, "edgecolor": RED})
+    ax.text(96.6, 31.4, "names, IDs,\nnumbers, curves", ha="center", va="center",
+            fontsize=9.5, color=RED, linespacing=1.4)
+    ax.text(96.6, 17.6, "explanation", ha="center", va="center", fontsize=9.5,
+            color=INK2)
+    ax.text(4.5, 7.6, "crashmetrics itself has no account, no telemetry and no server.",
+            fontsize=10.5, color=INK2, va="center")
+    fig.savefig(OUT / "mcp-data-label.png", facecolor=SURFACE)
+    plt.close(fig)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    mcp_data_label()
+    if sys.argv[1:] == ["mcp"]:
+        return
     hic = run_example("01_signals_hic.py")
     bncap = run_example("22_bncap_channels_scorecard.py")
     mat = run_example("27_mat024_card.py")

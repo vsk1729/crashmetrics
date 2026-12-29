@@ -31,11 +31,12 @@ import fnmatch
 import math
 import operator
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from crashmetrics._paths import inside
 from crashmetrics.deck._fields import Slot, split_line, to_float, to_int
 from crashmetrics.deck.cards import Record, read_records, spec_for
 
@@ -415,6 +416,8 @@ class Deck:
 
     def __init__(self) -> None:
         self.root = Path(".")
+        self.within: tuple[Path, ...] | None = None
+        """Folders include files may be read from (None: any)."""
         self.main: DeckFile
         self.files: list[DeckFile] = []
         self.parameters: dict[str, Parameter] = {}
@@ -633,14 +636,17 @@ def _transform(block: Block, lines: list[tuple[int, str]]) -> IncludeTransform:
 def _resolve_include(
     name: str, file: DeckFile, deck: Deck, paths: list[Path], relative: list[Path]
 ) -> Path | None:
+    def readable(f: Path) -> bool:
+        return (deck.within is None or inside(f, deck.within)) and f.is_file()
+
     p = Path(name.strip().strip('"').strip("'"))
     if p.is_absolute():
-        return p if p.is_file() else None
+        return p if readable(p) else None
     candidates = [file.path.parent / p, deck.root / p]
     candidates += [d / p for d in relative]
     candidates += [(d if d.is_absolute() else deck.root / d) / p for d in paths]
     for c in candidates:
-        if c.is_file():
+        if readable(c):
             return c.resolve()
     return None
 
@@ -683,7 +689,10 @@ def _load(deck: Deck, file: DeckFile, stack: list[Path], paths: list[Path]) -> N
         for name in names:
             target = _resolve_include(name, file, deck, paths, relative)
             if target is None:
-                deck.notes.append(f"{block.where()}: include file {name!r} not found.")
+                where = "" if deck.within is None else " in the folders given"
+                deck.notes.append(
+                    f"{block.where()}: include file {name!r} not found{where}."
+                )
                 continue
             if target in stack:
                 deck.notes.append(
@@ -822,9 +831,13 @@ def _define(deck: Deck, p: Parameter, duplication: int) -> None:
     table[key] = p
 
 
-def parse_deck(text: str, name: str = "deck.k") -> Deck:
-    """A deck from text (includes are looked for next to ``name``)."""
+def parse_deck(
+    text: str, name: str = "deck.k", *, within: Iterable[str | Path] | None = None
+) -> Deck:
+    """A deck from text (includes are looked for next to ``name``, and read
+    only from the folders ``within`` if given)."""
     deck = Deck()
+    deck.within = None if within is None else tuple(Path(f) for f in within)
     path = Path(name).resolve()
     deck.root = path.parent
     deck.main = DeckFile(deck, path, text, None)
@@ -835,13 +848,18 @@ def parse_deck(text: str, name: str = "deck.k") -> Deck:
     return deck
 
 
-def read_deck(path: str | Path) -> Deck:
+def read_deck(path: str | Path, *, within: Iterable[str | Path] | None = None) -> Deck:
     """Read a keyword deck and every file it includes.
 
     Problems that do not stop reading (missing include files, undefined
     parameters, unreadable fields) are listed in `Deck.notes`.
+
+    ``within`` limits the include files to these folders and their
+    subfolders, for a deck from someone else: an ``*INCLUDE`` can name any
+    file of the computer. Include files elsewhere are then listed as not
+    found.
     """
     p = Path(path)
     if not p.is_file():
         raise FileNotFoundError(f"No keyword file {p}.")
-    return parse_deck(_read_text(p), str(p))
+    return parse_deck(_read_text(p), str(p), within=within)

@@ -1,0 +1,119 @@
+26 tools, for example:
+  deck_summary: Parts, mass and centre of gravity of a deck [DATA GOES TO AI SERVER]
+  check_deck: Check a deck before the run [DATA GOES TO AI SERVER]
+  deck_load_case: Load case and outputs of a deck [DATA GOES TO AI SERVER]
+
+>>> Which runs and decks do I have?
+    [list_files]
+
+Shared folders: crash-demo
+Runs: 3
+  crash-demo/runs/loop1: d3hsp, d3plot, glstat, matsum, nodout, secforc, sleout, swforc
+  crash-demo/runs/loop2: d3hsp, d3plot, glstat, matsum, nodout, secforc, sleout, swforc
+  crash-demo/runs/loop3: d3hsp, d3plot, glstat, matsum, nodout, secforc, sleout, swforc
+Keyword files: 2
+  crash-demo/decks/tube.k (3 kB)
+  crash-demo/decks/tube_mesh.k (55 kB)
+ISO-MME tests: 1
+  crash-demo/tests/FRONTAL1/FRONTAL1.mme
+
+[DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
+
+>>> Can I submit this deck tonight?
+    [check_deck]
+
+tube.k: FAILED (2 failed, 1 warnings, 7 passed, 2 info)
+❌ FAIL References / Missing materials: 1 IDs referred to but not defined
+      3: *PART (tube.k:24)
+❌ FAIL Model / Density: 1 parts without density
+      2 Mass plate: material 3
+⚠️ WARN Contacts / Parts in a contact: 1 deformable parts in no contact
+      2 Mass plate
+ℹ️ INFO Time step / Smallest estimated time step: 0.00166 ms (shell 1, part 1)
+      shell 1 part 1: 0.00166 ms
+      shell 2 part 1: 0.00166 ms
+      shell 3 part 1: 0.00166 ms
+      shell 4 part 1: 0.00166 ms
+      shell 5 part 1: 0.00166 ms
+      ... 5 more
+ℹ️ INFO Time step / Not estimated: 36 no elastic constants (shell)
+
+[DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
+
+>>> Show me the part with the problem.
+    [deck_cards]
+
+tube.k:23:
+*PART
+Mass plate
+$#     pid     secid       mid
+         2         2         3
+
+[DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
+
+>>> Why did the welds of loop2 fail?
+    [spot_welds]
+
+# Spot welds: crash-demo/runs/loop2
+
+Source: `crash-demo/runs/loop2/swforc`
+
+Spot welds, crash-demo/runs/loop2: 84 welds, 14 failed
+
+| Group | Welds | Failed | First failure ms | Highest utilisation |
+| --- | --- | --- | --- | --- |
+| (no group) | 84 | 14 | 14.5 | - |
+
+| Failed weld | Group | At ms | Axial kN before | Shear kN before | Peak axial | Peak shear |
+| --- | --- | --- | --- | --- | --- | --- |
+| 120001 | - | 14.5 | 0 | 4.40 | 0 | 4.40 |
+| 120002 | - | 24.5 | 1.66 | 4.32 | 1.66 | 4.62 |
+| 120003 | - | 25.0 | 1.75 | 4.39 | 1.75 | 4.45 |
+| ... 11 more | | | | | | |
+
+
+## Failure over time
+
+```text
+Weld failures, crash-demo/runs/loop2: 14, first at 14.5 ms (weld 120001)
+  burst: 3 welds of no group between 30.5 and 31.5 ms
+  burst: 8 welds of no group between 39.0 and 39.5 ms
+```
+
+Unit system: mm-ms-kg.
+
+[DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
+
+>>> Did the thicker toe board help?
+    [compare_d3plots]
+
+| Part | Plastic strain | Failed | Thinning | Internal energy | Displacement |
+| --- | --- | --- | --- | --- | --- |
+| Front floor (110) | 0.070 -> 0.150 | 0 | 3.52 % -> 7.48 % | 925 -> 2069 | 24.1 -> 17.2 |
+| Toe board (120) | 0.163 -> 0.116 | 0 | 8.13 % -> 5.82 % | 4046 -> 3432 | 144 -> 103 |
+| Floor welds (150) | - | 5 -> 0 | - | 0 | 24.1 -> 17.2 |
+
+(4 without a change)
+
+[DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
+
+>>> How well does the pulse match the test?
+    [compare_channels]
+
+Reference: 10BPILLE0000ACXP [g], largest -52.402 at 46.4 ms
+Other: nodout x_acceleration 2001 (B-pillar base LH) [model units x 101.97], largest -50.386 at 44.9 ms
+ISO 18571 0.953 (excellent; corridor 0.949, phase 0.925, magnitude 0.975, slope 0.968, shift -1.5 ms)
+CC rating 0.954 (corridor 0.949, phase 0.955, size 0.925, shape 1.000)
+Errors: peak -3.8% at -1.5 ms, NRMSE 0.069, Sprague & Geers C 0.058
+Unit system: mm-ms-kg.
+
+[DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
+
+>>> Read a file I did not share.
+    [deck_summary]
+
+Error executing tool deck_summary: '../private/new_car.k' is not in the shared folders (crash-demo). Tool list_files shows what is there.
+
+[DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
+
+The log keeps all 7 answers, word for word.

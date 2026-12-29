@@ -134,6 +134,7 @@ nav:
       - "Material cards: tensile tests to *MAT_024": guides/material-cards.md
       - "Failure with GISSMO": guides/gissmo.md
       - Test-versus-CAE correlation: guides/test-cae-correlation.md
+      - "Ask an AI (MCP server): data goes to AI server": guides/mcp-server.md
   - Protocol notes: protocol-notes.md
   - Validation: validation.md
   - API reference:
@@ -178,6 +179,7 @@ nav:
       - intrusion: reference/intrusion.md
       - homologation: reference/homologation.md
       - strength: reference/strength.md
+      - mcp_server: reference/mcp_server.md
   - About:
       - Changelog: about/changelog.md
       - Development and releases: about/development.md

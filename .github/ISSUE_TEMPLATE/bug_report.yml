@@ -41,6 +41,7 @@ body:
         - Load paths, spot welds, model quality
         - Materials (tensile, MAT_024, GISSMO)
         - Correlation, DOE, ML features
+        - MCP server for AI assistants (data goes to AI server)
         - Documentation
         - Other
     validations:

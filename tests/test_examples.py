@@ -33,6 +33,8 @@ def test_examples_are_found():
 
 @pytest.mark.parametrize("script", NUMBERED, ids=lambda p: p.stem)
 def test_example_output(script, tmp_path):
+    if "mcp" in script.stem:
+        pytest.importorskip("mcp.server.mcpserver")  # an optional package
     output = _run(script, tmp_path)
     expected = EXAMPLES / "expected" / f"{script.stem}.txt"
     if UPDATE:

@@ -6,6 +6,29 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `crashmetrics.mcp_server` and the command `crashmetrics-mcp`: an MCP
+  server, with which AI assistants (Claude Desktop, Claude Code, VS Code,
+  Cursor and others) use crashmetrics on your decks, runs and tests.
+  **Data label: data goes to AI server.** Its answers go to your AI app and
+  from there to the server of the AI company; everything else in
+  crashmetrics still works offline and sends nothing. The label is on every
+  tool, every answer, the command and its documentation.
+  - 26 tools: decks (parts, checks, load case, time step, cards, materials),
+    runs (quality, load paths, spot welds, comparison, channels, HIC, crash
+    pulse), d3plot (parts, hot spots, intrusion, comparison), Bharat NCAP
+    2023, UN R94, UN R95 and AIS-100 values.
+  - Reads only the folders given with `--share-with-ai`, also not through
+    links or `*INCLUDE` files, and never writes.
+  - `--print-config` prints the settings for the AI app, `--log` keeps a copy
+    of everything that was sent, `--demo` writes made-up data to try it with.
+  - An optional install, `pip install "crashmetrics[mcp]"`; crashmetrics
+    itself still needs only NumPy.
+- `crashmetrics.deck.read_deck(within=...)`: read include files only from
+  these folders, for decks from someone else.
+- Guide, example 39 and API page for the MCP server.
+
 ## [0.25.1] - 2026-12-29
 
 ### Fixed
