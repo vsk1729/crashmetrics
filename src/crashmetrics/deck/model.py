@@ -340,8 +340,7 @@ class ModelSummary:
         cg = ", ".join(f"{0.0 if abs(x) < 1e-9 * size else x:.4g}" for x in self.cg)
         lines = [
             f"{len(self.parts)} parts, {self.nodes} nodes, {el}",
-            f"Total mass {self.total_mass:.6g}{kg}, centre of gravity "
-            f"({cg}) [{unit}]",
+            f"Total mass {self.total_mass:.6g}{kg}, centre of gravity ({cg}) [{unit}]",
         ]
         if self.lumped_mass:
             lines.append(
