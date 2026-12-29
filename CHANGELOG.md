@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.26.0] - 2026-12-30
+
 ### Added
 
 - `crashmetrics.report` and the command `crashmetrics-report`: a run folder
@@ -934,7 +936,8 @@ follow [Semantic Versioning](https://semver.org/).
 - `crashmetrics.pedestrian.calculate_hic` for HIC on a refined,
   linearly interpolated time grid.
 
-[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.25.1...main
+[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.26.0...main
+[0.26.0]: https://github.com/vsk1729/crashmetrics/compare/v0.25.1...v0.26.0
 [0.25.1]: https://github.com/vsk1729/crashmetrics/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/vsk1729/crashmetrics/compare/v0.24.3...v0.25.0
 [0.24.3]: https://github.com/vsk1729/crashmetrics/compare/v0.24.2...v0.24.3
