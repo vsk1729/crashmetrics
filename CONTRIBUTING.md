@@ -87,6 +87,7 @@ whole suite against it.
 | `examples/` | Numbered runnable scripts `NN_topic.py` | Feature authors |
 | `examples/expected/` | The exact output of each numbered example, checked by the tests | Regenerated, never hand-edited |
 | `docs/` | MkDocs site: guides, protocol notes, API reference pages | Feature and docs authors |
+| `includes/` | Text shared by several docs pages (the data label of the MCP server) | Docs authors |
 | `.github/workflows/` | CI: tests, docs, release | Maintainer |
 | `CHANGELOG.md`, `CITATION.cff`, `pyproject.toml` | Change log, citation, packaging | Changelog: everyone; the others: maintainer at release |
 
@@ -114,7 +115,8 @@ whole suite against it.
   the `_scoring` helpers where they fit.
 - **Public API**: a new public symbol needs a docstring with units, type
   hints, a test, an entry in `__all__` and a mention in the docs.
-- **Dependencies**: the only runtime dependency is NumPy (>= 1.24).
+- **Dependencies**: the only runtime dependency is NumPy (>= 1.24). The
+  optional MCP server needs the `mcp` extra; nothing else may import it.
   Open an issue before proposing another one. Optional imports for
   convenience (such as pandas output) must fail with a clear message.
 - **Regulatory modules**: state in the module docstring that the code
@@ -167,6 +169,22 @@ licence file and a section in `tests/data/lsdyna/README.md` naming the
 source, commit and LS-DYNA version; that README is the record of which
 versions are tested. Files under other licences stay on your computer:
 describe the layout in the issue instead.
+
+### Adding a tool to the MCP server
+
+The answers of `crashmetrics.mcp_server` leave the user's computer. A new
+tool
+
+- is a method of `CrashTools` that calls existing crashmetrics functions
+  and returns text. It only reads, and finds every file through
+  `SharedFolders` (`file`, `run`, `find`);
+- has a row in `TOOLS` that says **what its answer sends**, in plain
+  words. The title, the description and every answer then get the label
+  DATA GOES TO AI SERVER by themselves;
+- gets the same row in the tool table of `docs/guides/mcp-server.md`, a
+  call in `CALLS` of `tests/test_mcp_server.py`, and tests of its numbers.
+
+The tests fail if one of these is missing.
 
 ## 7. Adding an example
 

@@ -8,6 +8,7 @@
 criteria, Euro NCAP and Bharat NCAP scoring, pedestrian protection
 (with bonnet clearance and bottoming out), homologation checks, test-versus-CAE correlation, LS-DYNA keyword deck checks, d3plot, binout and ASCII output readers,
 intrusion maps, energy and model quality checks, load path and spot weld analysis across runs, all in one package.
+An optional MCP server lets an AI assistant use it on your runs.
 
 ```bash
 pip install crashmetrics
@@ -18,6 +19,12 @@ pip install crashmetrics
     against the official protocol you assess to; it does not certify
     regulatory compliance. See [Protocol notes](protocol-notes.md) for
     every interpretation the package makes.
+
+!!! danger "Your data: only the MCP server sends any"
+    crashmetrics works offline and sends nothing. The one exception is the
+    optional [MCP server for AI assistants](guides/mcp-server.md).
+    **DATA LABEL: DATA GOES TO AI SERVER.** Its answers go to your AI app and
+    from there to the server of the AI company.
 
 ## What it covers
 
@@ -44,6 +51,7 @@ pip install crashmetrics
 | Model quality | One pass/fail sheet per run: termination, mass, added mass, time step, energy balance, contact energies | [Model quality](guides/model-quality.md) |
 | Test vs CAE | ISO/TS 18571 rating and grade, corridor and cross-correlation (CC) rating, peak, timing and RMSE errors | [Test-versus-CAE correlation](guides/test-cae-correlation.md) |
 | Analytics and ML | Batch runs into tables; signal shape features, criteria and design parameters per run as a training set; DOE sampling, margins as targets, sensitivity ranking, probabilistic star ratings | [Batch and analytics](guides/batch-analytics.md), [ML features](guides/ml-features.md), [DOE and sensitivity](guides/doe-sensitivity.md) |
+| AI assistants (MCP) ⚠️ **data goes to AI server** | Ask Claude Desktop, Claude Code, VS Code, Cursor and others about your runs in plain words: 26 tools that read only the folders you share; a log of everything sent; `crashmetrics-mcp` | [Ask an AI](guides/mcp-server.md) |
 
 ## A first taste
 

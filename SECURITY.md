@@ -29,6 +29,14 @@ outside its output folder, or use unbounded memory or time are security
 problems. The package never runs code from the files it reads (keyword
 parameter expressions are evaluated without `eval`).
 
+**The MCP server** (`crashmetrics-mcp`) answers an AI app, and the app
+sends the answers to the server of its AI company. That is its purpose and
+is labelled everywhere: DATA GOES TO AI SERVER. These are security
+problems: a tool that reads a file outside the folders given with
+`--share-with-ai` (also through a link or an `*INCLUDE`), writes, changes or
+deletes a file (except the log the user asks for), looks up a network path
+named in a deck, or sends something without the label.
+
 A wrong engineering result is not a security problem; please report it
 as a bug or a protocol correction. And remember that crashmetrics is an
 engineering aid: results must be checked before they are used for design

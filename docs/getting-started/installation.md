@@ -57,6 +57,21 @@ python -m pip install --proxy http://user:password@proxy.company.com:8080 crashm
 python -m pip install --index-url https://your-mirror/simple crashmetrics
 ```
 
+## With the MCP server for AI assistants
+
+!!! danger "DATA LABEL: DATA GOES TO AI SERVER"
+    The answers of the MCP server go to your AI app and from there to the
+    server of its AI company. Install it only if you want that; crashmetrics
+    without it sends nothing. [What is sent](../guides/mcp-server.md#7-your-data-what-is-sent-and-how-to-see-it)
+
+```bash
+python -m pip install "crashmetrics[mcp]"
+crashmetrics-mcp --demo crash-demo
+```
+
+The extra adds the official `mcp` package. Next steps: [Ask an AI about
+your runs](../guides/mcp-server.md).
+
 ## Latest development version
 
 To try changes that are merged but not yet released:
@@ -75,7 +90,7 @@ python -m pip install pandas matplotlib openpyxl
 
 ## Run the examples
 
-The repository has thirty-eight runnable examples, with synthetic data except
+The repository has thirty-nine runnable examples, with synthetic data except
 the five LS-DYNA examples (9, 18, 35, 36 and 38), which read real output
 files, binout, d3plot and keyword decks:
 

@@ -27,7 +27,9 @@ with, endorsed by or sponsored by Ansys, Euro NCAP, Bharat NCAP, ARAI,
 UNECE, ISO, PDB or any other organisation whose software, file formats, protocols or
 regulations it refers to. LS-DYNA, LS-PrePost, Ansys, Euro NCAP, ANSA,
 HyperMesh and PRIMER are trademarks or registered trademarks of their
-respective owners and are used here only to describe compatibility.
+respective owners and are used here only to describe compatibility. So are
+Claude, Visual Studio Code and Cursor; the MCP server is not affiliated
+with or endorsed by their makers.
 
 The test-versus-CAE ratings are independent implementations of
 published methods: ISO/TS 18571 from the standard's published
