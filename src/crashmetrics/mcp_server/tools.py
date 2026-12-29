@@ -23,6 +23,7 @@ from pydantic import Field
 from crashmetrics import d3plot as d3
 from crashmetrics import deck as dk
 from crashmetrics import loadpath, quality, spotweld
+from crashmetrics._runs import LONGEST, check_length, filtered, unit_warning
 from crashmetrics.binout import find_binout, read_binout
 from crashmetrics.bncap import (
     PROTOCOL,
@@ -41,7 +42,7 @@ from crashmetrics.bncap_channels import (
 from crashmetrics.bncap_report import scorecard
 from crashmetrics.correlation import compare
 from crashmetrics.d3hsp import read_d3hsp
-from crashmetrics.features import head_features, pulse_features
+from crashmetrics.features import head_features
 from crashmetrics.homologation import check_r94_occupant, check_r95_occupant
 from crashmetrics.isomme import Channel, IsoMmeTest, read_isomme
 from crashmetrics.lsdyna_ascii import KINDS, AsciiOutput, detect_kind, read_run
@@ -69,8 +70,9 @@ from crashmetrics.mcp_server.arguments import (
     UnitSystem,
 )
 from crashmetrics.mcp_server.label import NOTICE
+from crashmetrics.node_results import head_from_nodout, pulse_from_nodout
 from crashmetrics.pedestrian.ais100 import check_flexpli
-from crashmetrics.signals import cfc_filter, resample_uniform, resultant, to_g
+from crashmetrics.signals import resultant
 
 __all__ = ["CrashTools"]
 
@@ -79,21 +81,10 @@ T = TypeVar("T")
 
 # --- Helpers ------------------------------------------------------------------
 
-_MS_TIME = {"mm-ms-kg"}
-_ACCELERATION = {
-    "mm-ms-kg": "mm/ms^2",
-    "mm-s-t": "mm/s^2",
-    "mm-s-kg": "mm/s^2",
-    "m-s-kg": "m/s^2",
-}
-_SPEED_TO_M_S = {"mm-ms-kg": 1.0, "mm-s-t": 1e-3, "mm-s-kg": 1e-3, "m-s-kg": 1.0}
 _DECKS = {".k", ".key", ".dyn", ".inc"}
 _LISTED = 80
 _SCANNED = 50_000
 _CARD_LINES = 60
-_LONGEST = 5.0
-"""Longest record to filter or rate, s. A run read in the wrong unit system
-is 1000 times too long, and rating it would take hours."""
 
 
 class _Recent:
@@ -156,30 +147,9 @@ def _more(count: int, shown: int) -> list[str]:
 
 
 def _unit_note(end_time: float, unit_system: str) -> str:
-    """A warning when the end time does not fit the unit system."""
-    in_ms = unit_system in _MS_TIME
-    if in_ms and 0 < end_time < 1:
-        return (
-            f"CHECK THE UNITS: the data end at {end_time:.4g}, which looks like "
-            f"seconds, but {unit_system} was used. The values may be wrong; repeat "
-            "with unit_system mm-s-t or m-s-kg."
-        )
-    if not in_ms and end_time > 5:
-        return (
-            f"CHECK THE UNITS: the data end at {end_time:.4g}, which looks like "
-            f"milliseconds, but {unit_system} was used. The values may be wrong; "
-            "repeat with unit_system mm-ms-kg."
-        )
-    return f"Unit system: {unit_system}."
-
-
-def _check_length(seconds: float) -> None:
-    if seconds > _LONGEST:
-        raise ValueError(
-            f"The record is {seconds:.4g} s long, too long for a crash signal "
-            f"({_LONGEST:g} s). Check unit_system: mm-ms-kg is the one with "
-            "milliseconds."
-        )
+    """The unit system used, or a warning when the end time does not fit it."""
+    warning = unit_warning(end_time, unit_system)
+    return f"CHECK THE UNITS: {warning}" if warning else f"Unit system: {unit_system}."
 
 
 def _outputs(names: Iterable[str]) -> list[str]:
@@ -578,7 +548,7 @@ class CrashTools:
                 ends.extend([] if data is None else [float(data.time[-1])])
             seconds = max(ends) * loadpath.UNITS[unit_system][2] / 1000.0
             return [
-                loadpath.compare_runs(runs[0], r, rate=seconds <= _LONGEST).summary()
+                loadpath.compare_runs(runs[0], r, rate=seconds <= LONGEST).summary()
                 for r in runs[1:]
             ]
 
@@ -749,7 +719,7 @@ class CrashTools:
         """Peak, minimum and curve of one channel of a run or test, for example a node
         acceleration, a section force or a chest deflection."""
         s = self._signal(source, channel, unit_system)
-        t, v = self._filtered(s, cfc)
+        t, v = filtered(s.time, s.values, cfc)
         high, low = int(np.argmax(v)), int(np.argmin(v))
         lines = [
             f"{s.name} [{s.unit}]" + (f", CFC {cfc:g}" if cfc else ""),
@@ -763,19 +733,6 @@ class CrashTools:
             rows = [(f"{t[i] * 1000:.5g}", f"{v[i]:.5g}") for i in chosen]
             lines += ["", _table(("Time ms", "Value"), rows)]
         return "\n".join([*lines, *(["", s.note] if s.note else [])])
-
-    @staticmethod
-    def _filtered(s: _Signal, cfc: float) -> tuple[FloatArray, FloatArray]:
-        """A signal filtered on an even time step (10 kHz or its own)."""
-        if not cfc:
-            return s.time, s.values
-        if len(s.time) < 3:
-            raise ValueError(f"{len(s.time)} samples are too few to filter.")
-        _check_length(float(s.time[-1] - s.time[0]))
-        step = float(np.median(np.diff(s.time)))
-        rate = max(10_000.0, round(1.0 / step))
-        t, v = resample_uniform(s.time, s.values, rate)
-        return t, cfc_filter(t, v, cfc)
 
     def compare_channels(
         self,
@@ -800,13 +757,13 @@ class CrashTools:
         timing errors."""
         a = self._signal(reference, reference_channel, unit_system)
         b = self._signal(other, other_channel, unit_system)
-        ta, va = self._filtered(a, cfc)
-        tb, vb = self._filtered(b, cfc)
+        ta, va = filtered(a.time, a.values, cfc)
+        tb, vb = filtered(b.time, b.values, cfc)
         start = None if start_ms is None else start_ms / 1000.0
         end = None if end_ms is None else end_ms / 1000.0
         first = max(ta[0], tb[0], *([] if start is None else [start]))
         last = min(ta[-1], tb[-1], *([] if end is None else [end]))
-        _check_length(float(last - first))
+        check_length(float(last - first))
         result = compare(
             ta, va, vb * scale, comparison_time=tb, t_start=start, t_end=end
         )
@@ -836,30 +793,38 @@ class CrashTools:
         """HIC15, HIC36, 3 ms clip and peak resultant acceleration of a dummy head or
         headform (each axis filtered with CFC 1000)."""
         test = self._test(source)
-        if test is not None:
-            name, step, axes = self._test_head(test, head)
-            note = ""
-        else:
-            name, step, axes, note = self._node_head(source, head, unit_system)
-        t = axes[0][0]
-        a = resultant(*(v for _, v in axes))
-        f = head_features(t, a, shape=False)
-        hic36 = f["head_hic36"]
+        if test is None:
+            return self._node_head(source, head, unit_system)
+        name, step, axes = self._test_head(test, head)
+        f = head_features(axes[0][0], resultant(*(v for _, v in axes)), shape=False)
+        return self._head_text(
+            name,
+            step * 1000.0,
+            (f["head_hic15"], f["head_hic15_t1_ms"], f["head_hic15_t2_ms"]),
+            f["head_hic36"],
+            f["head_a3ms"],
+            (f["head_peak_g"], f["head_t_peak_ms"]),
+        )
+
+    @staticmethod
+    def _head_text(
+        name: str, step: float, hic15: Any, hic36: Any, a3ms: Any, peak: Any
+    ) -> str:
         rows = [
-            ("HIC15", f"{f['head_hic15']:.4g}"),
-            ("HIC15 from", f"{f['head_hic15_t1_ms']:.4g} ms"),
-            ("HIC15 to", f"{f['head_hic15_t2_ms']:.4g} ms"),
-            ("HIC36", f"{hic36:.4g}" if hic36 == hic36 else "record under 36 ms"),
-            ("3 ms clip", f"{f['head_a3ms']:.4g} g"),
-            ("Peak", f"{f['head_peak_g']:.4g} g at {f['head_t_peak_ms']:.4g} ms"),
+            ("HIC15", f"{hic15[0]:.4g}"),
+            ("HIC15 from", f"{hic15[1]:.4g} ms"),
+            ("HIC15 to", f"{hic15[2]:.4g} ms"),
+            ("HIC36", "record under 36 ms" if math.isnan(hic36) else f"{hic36:.4g}"),
+            ("3 ms clip", f"{a3ms:.4g} g"),
+            ("Peak", f"{peak[0]:.4g} g at {peak[1]:.4g} ms"),
         ]
         lines = [f"Head {name}, resultant, CFC 1000", _table(("Result", "Value"), rows)]
-        if step > 1.05e-4:
+        if step > 0.105:
             lines.append(
-                f"CHECK THE OUTPUT INTERVAL: one value every {step * 1000:.3g} ms. "
-                "SAE J211 needs 0.1 ms or less for the head; HIC can be wrong."
+                f"CHECK THE OUTPUT INTERVAL: one value every {step:.3g} ms. SAE J211 "
+                "needs 0.1 ms or less for the head; HIC can be wrong."
             )
-        return "\n".join([*lines, *([note] if note else [])])
+        return "\n".join(lines)
 
     @staticmethod
     def _test_head(
@@ -885,26 +850,22 @@ class CrashTools:
             g = _convert(np.asarray(c.values, dtype=float), c.unit, "g", c.code)
             t = np.asarray(c.time, dtype=float)
             step = float(np.median(np.diff(t)))
-            s = _Signal(c.code, t, g, "g")
             # A channel with a filter class in its code is filtered already.
-            axes.append((t, g) if c.cfc else CrashTools._filtered(s, 1000))
+            axes.append((t, g) if c.cfc else filtered(t, g, 1000))
         return name, step, axes
 
-    def _node_head(
-        self, source: str, head: str, unit_system: str
-    ) -> tuple[str, float, list[tuple[FloatArray, FloatArray]], str]:
+    def _node_head(self, source: str, head: str, unit_system: UnitSystem) -> str:
         nodes = self._output(self.folders.run(source), "nodout")
-        node = self._node(nodes, head)
-        t = np.asarray(nodes.time, dtype=float) * loadpath.UNITS[unit_system][2] / 1000
-        axes = []
-        for axis in "xyz":
-            raw = nodes.channel(f"{axis}_acceleration", node)
-            g = to_g(raw, _ACCELERATION[unit_system])
-            axes.append(self._filtered(_Signal("", t, g, "g"), 1000))
-        title = nodes.name(node)
-        name = f"node {node}" + (f" ({title})" if title else "")
-        step = float(np.median(np.diff(t)))
-        return name, step, axes, _unit_note(float(nodes.time[-1]), unit_system)
+        h = head_from_nodout(nodes, self._node(nodes, head), unit_system=unit_system)
+        text = self._head_text(
+            f"node {h.node}" + (f" ({h.name})" if h.name else ""),
+            h.interval,
+            (h.hic15, *h.hic15_window),
+            h.hic36,
+            h.a3ms,
+            (h.peak, h.peak_time),
+        )
+        return f"{text}\n{_unit_note(float(nodes.time[-1]), unit_system)}"
 
     @staticmethod
     def _node(nodes: AsciiOutput, text: str) -> int:
@@ -935,38 +896,21 @@ class CrashTools:
         velocity."""
         nodes = self._output(self.folders.run(run), "nodout")
         nid = self._node(nodes, node)
-        to_m_s = _SPEED_TO_M_S[unit_system]
-        start = [float(nodes.channel(f"{a}_velocity", nid)[0]) * to_m_s for a in "xyz"]
-        k = int(np.argmax(np.abs(start)))
-        axis, v0 = "xyz"[k], abs(start[k])
-        if not v0 > 0.5:
-            raise ValueError(
-                f"Node {nid} does not move at the start ({v0:.3g} m/s): the pulse "
-                "needs a node of the moving vehicle."
-            )
-        sign = math.copysign(1.0, start[k])
-        t = np.asarray(nodes.time, dtype=float) * loadpath.UNITS[unit_system][2] / 1000
-        raw = nodes.channel(f"{axis}_acceleration", nid)
-        g = sign * to_g(raw, _ACCELERATION[unit_system])
-        t, a = self._filtered(_Signal("", t, g, "g"), cfc)
-        f = pulse_features(t, a * 9.80665, v0, shape=False)
-        title = nodes.name(nid)
+        p = pulse_from_nodout(nodes, nid, unit_system=unit_system, cfc=cfc)
         rows = [
-            ("Initial speed", f"{v0 * 3.6:.4g} km/h along {'-' * (sign < 0)}{axis}"),
-            ("OLC", f"{f['pulse_olc_g']:.4g} g"),
-            ("Delta-V", f"{f['pulse_delta_v'] * 3.6:.4g} km/h"),  # type: ignore[operator]
-            ("Rebound speed", f"{f['pulse_rebound_velocity'] * 3.6:.4g} km/h"),  # type: ignore[operator]
-            ("Dynamic crush", f"{f['pulse_max_crush_mm']:.4g} mm"),
-            ("at", f"{f['pulse_t_max_crush_ms']:.4g} ms"),
-            ("Peak deceleration", f"{f['pulse_peak_decel_g']:.4g} g"),
-            ("Mean deceleration", f"{f['pulse_mean_decel_g']:.4g} g"),
+            ("Initial speed", f"{p.speed:.4g} km/h along {p.axis}"),
+            ("OLC", "record too short" if math.isnan(p.olc) else f"{p.olc:.4g} g"),
+            ("Delta-V", f"{p.delta_v:.4g} km/h"),
+            ("Rebound speed", f"{p.rebound:.4g} km/h"),
+            ("Dynamic crush", f"{p.max_crush:.4g} mm"),
+            ("at", f"{p.max_crush_time:.4g} ms"),
+            ("Peak deceleration", f"{p.peak:.4g} g"),
+            ("Mean deceleration", f"{p.mean:.4g} g"),
         ]
-        name = f"Node {nid}" + (f" ({title})" if title else "")
+        name = f"Node {nid}" + (f" ({p.name})" if p.name else "")
         note = _unit_note(float(nodes.time[-1]), unit_system)
-        filtered = f"CFC {cfc:g}" if cfc else "not filtered"
-        return "\n".join(
-            [f"{name}, {filtered}", _table(("Result", "Value"), rows), note]
-        )
+        how = f"CFC {cfc:g}" if cfc else "not filtered"
+        return "\n".join([f"{name}, {how}", _table(("Result", "Value"), rows), note])
 
     # The whole model: d3plot
 

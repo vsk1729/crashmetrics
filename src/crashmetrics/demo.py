@@ -1,7 +1,8 @@
-"""Made-up crash data to try the MCP server with: nothing confidential.
+"""Made-up crash data to try crashmetrics with: nothing confidential.
 
-Three runs, a keyword deck and a dummy test, with known faults for the AI to
-find (`FAULTS`).
+`write_demo` writes three runs, a keyword deck and a dummy test with known
+faults (`FAULTS`). The commands ``crashmetrics-report --demo`` and
+``crashmetrics-mcp --demo`` use it.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ FAULTS = {
     "runs/loop3": "a poor model: too much added mass and hourglass energy, negative "
     "contact energy",
 }
-"""What is wrong where, for the one who asks the AI."""
+"""What is wrong where, for the one who looks for it."""
 
 FloatArray = NDArray[np.float64]
 
