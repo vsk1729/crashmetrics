@@ -672,3 +672,8 @@ def test_binout_only_outputs_are_fine():
     sheet = dk.output_requirements(deck, ["spot_welds"], unit_system="mm-ms-kg")
     assert sheet.passed
     assert "to binout only" in sheet.checks[0].value
+
+
+def test_rounding_noise_in_the_summary():
+    s = dk.model_summary(dk.read_deck(COLD))
+    assert "centre of gravity (0, 0, 2.813)" in s.summary()

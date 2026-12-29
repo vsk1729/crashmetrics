@@ -143,7 +143,8 @@ class ElementPeaks:
     def top(self, count: int = 10) -> list[PartPeak]:
         """The ``count`` highest elements (often neighbours: see
         `hot_spots` for one entry per place)."""
-        sizes = dict(zip(*np.unique(self.part_ids, return_counts=True), strict=True))
+        pids, number = np.unique(self.part_ids, return_counts=True)
+        sizes = dict(zip(pids.tolist(), number.tolist(), strict=True))
         out = []
         for i in self.order()[:count]:
             row = int(i)

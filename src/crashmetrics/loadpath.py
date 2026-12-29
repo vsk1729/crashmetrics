@@ -995,7 +995,7 @@ def loadpath_report(
     with ``baseline``, the comparison."""
     lines = [f"# Load paths: {run.name}", ""]
     if run.source:
-        lines += [f"Source: `{run.source}`", ""]
+        lines += [f"Source: `{Path(run.source).as_posix()}`", ""]
     if run.energies is not None:
         ranking = energy_ranking(run, exclude=exclude, groups=groups)
         lines += ["## Energy absorption", "", ranking.table(top), ""]

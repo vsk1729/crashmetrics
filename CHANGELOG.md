@@ -30,7 +30,10 @@ follow [Semantic Versioning](https://semver.org/).
   attributes were read as members; the unit names `sec` and `msec`.
 - Windows: text files are read and written as UTF-8 instead of in the code
   page, and the commands no longer stop when their output, with signs such
-  as ✅ or ≤, goes to a file or another program.
+  as ✅ or ≤, goes to a file or another program. Paths in Markdown reports
+  use `/` everywhere.
+- Deck summary: a centre of gravity of 0 is printed as 0, not as rounding
+  noise such as `5.054e-17`.
 
 ### Changed
 

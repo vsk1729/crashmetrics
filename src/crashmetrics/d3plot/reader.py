@@ -590,7 +590,7 @@ class D3plot:
             strain = data[:, 1 + len(first) :]
             if np.any(strain < 0) or np.any(strain > 10):
                 return False
-            loaded = np.abs(force) > 0.05 * np.abs(force).max(initial=0.0)
+            loaded = np.abs(force) > 0.05 * np.max(np.abs(force), initial=0.0)
             stress = data[loaded, 1 : 1 + len(first)].mean(axis=1)
             agree.append(np.sign(stress) == np.sign(force[loaded]))
         every = np.concatenate(agree)
@@ -1168,8 +1168,8 @@ class D3plot:
             pass
         else:
             total, parts = self._globals[:, 1], np.nansum(internal, axis=1)
-            scale = float(np.abs(self._globals[:, :2]).max(initial=0.0)) or 1.0
-            share = float(np.abs(total - parts).max(initial=0.0)) / scale
+            scale = float(np.max(np.abs(self._globals[:, :2]), initial=0.0)) or 1.0
+            share = float(np.max(np.abs(total - parts), initial=0.0)) / scale
             out.append(
                 D3Check(
                     "internal energy: parts against model",

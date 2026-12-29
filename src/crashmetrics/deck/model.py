@@ -335,10 +335,13 @@ class ModelSummary:
         unit = self.unit_system or "model units"
         kg = f" ({self.mass_kg:.4g} kg)" if self.unit_system else ""
         el = ", ".join(f"{n} {k}" for k, n in self.elements.items()) or "no elements"
+        # Rounding noise beside the size of the model is a zero.
+        size = np.nanmax(np.abs([self.cg, *(p.cg for p in self.parts)]), initial=0.0)
+        cg = ", ".join(f"{0.0 if abs(x) < 1e-9 * size else x:.4g}" for x in self.cg)
         lines = [
             f"{len(self.parts)} parts, {self.nodes} nodes, {el}",
             f"Total mass {self.total_mass:.6g}{kg}, centre of gravity "
-            f"({self.cg[0]:.4g}, {self.cg[1]:.4g}, {self.cg[2]:.4g}) [{unit}]",
+            f"({cg}) [{unit}]",
         ]
         if self.lumped_mass:
             lines.append(
@@ -492,7 +495,7 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
 
     def add(pids: NDArray[np.int64], m: FloatArray, c: FloatArray) -> None:
         ok = np.isfinite(m)
-        for pid in np.unique(pids):
+        for pid in np.unique(pids).tolist():
             sel = (pids == pid) & ok
             mass[int(pid)] = mass.get(int(pid), 0.0) + float(m[sel].sum())
             mom[int(pid)] = mom.get(int(pid), np.zeros(3)) + (
@@ -508,8 +511,9 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
         return int(m.get("roflg", 0)) if m is not None else 0
 
     for kind, e in els.items():
-        for pid, n in zip(*np.unique(e.parts, return_counts=True)):
-            count.setdefault(int(pid), Counter())[kind] += int(n)
+        ids, number = np.unique(e.parts, return_counts=True)
+        for pid, n in zip(ids.tolist(), number.tolist()):
+            count.setdefault(pid, Counter())[kind] += n
         idx = nd.index(e.nodes.ravel()).reshape(e.nodes.shape)
         used = e.nodes > 0
         bad = np.any((idx < 0) & used, axis=1)
@@ -529,7 +533,7 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
             ii[:, 3] = np.where(nn[:, 3] > 0, ii[:, 3], ii[:, 2])
             area, cen, _, _ = _shell_geometry(nd.xyz[ii])
             t = e.thickness[ok].copy()
-            for j, pid in enumerate(e_parts):
+            for j, pid in enumerate(e_parts.tolist()):
                 if math.isnan(t[j]):
                     r = part_recs.get(int(pid))
                     if r is not None and r.block.family == "PART_COMPOSITE":
@@ -821,7 +825,7 @@ def time_steps(
             continue
         idx = nd.index(e.nodes.ravel()).reshape(e.nodes.shape)
         props: dict[int, Any] = {}
-        for pid in np.unique(e.parts):
+        for pid in np.unique(e.parts).tolist():
             mat = _mat(part_recs.get(int(pid)), mats)
             if mat is not None and mat.block.subtype == "020":
                 props[int(pid)] = "rigid"

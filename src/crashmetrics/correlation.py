@@ -425,7 +425,7 @@ def iso18571(
     n = len(t)
 
     corridor = _corridor_score(ref, comp, p.a0, p.b0, p.k_z,
-                               float(np.abs(ref).max()))
+                               float(np.max(np.abs(ref))))
 
     shift, rho = _best_shift(ref, comp, int(math.floor(n * p.max_shift)), _pearson)
     phase = _score(abs(shift), n * p.max_shift, p.k_p)
@@ -592,7 +592,7 @@ def cc_rating(
     t, ref, comp = resample_pair(time, reference, comparison, comparison_time,
                                  t_start, t_end, dt)
     n = len(t)
-    norm = float(np.abs(ref).max()) if p.norm is None else float(p.norm)
+    norm = float(np.max(np.abs(ref))) if p.norm is None else float(p.norm)
     corridor = _corridor_score(ref, comp, p.a0, p.b0, p.k_z, norm)
 
     max_shift = int(math.floor(n * (1.0 - p.int_min)))
@@ -692,7 +692,7 @@ def error_measures(
     t, m, c = resample_pair(time, reference, comparison, comparison_time,
                             t_start, t_end, dt)
     diff = c - m
-    norm = float(np.abs(m).max())
+    norm = float(np.max(np.abs(m)))
     if norm == 0:
         raise ValueError("The reference signal is zero over the interval.")
     i_m, i_c = int(np.argmax(np.abs(m))), int(np.argmax(np.abs(c)))

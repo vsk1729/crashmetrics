@@ -608,7 +608,7 @@ def weld_report(run: WeldRun, *, baseline: WeldRun | None = None,
     history = failure_history(run, groups=groups)
     lines = [f"# Spot welds: {run.name}", ""]
     if run.source:
-        lines += [f"Source: `{run.source}`", ""]
+        lines += [f"Source: `{Path(run.source).as_posix()}`", ""]
     lines += [summary.table(top), ""]
     lines += [f"- ⚠️ {n}" for n in summary.notes]
     lines += ["", "## Failure over time", "", "```text", history.summary(), "```", ""]

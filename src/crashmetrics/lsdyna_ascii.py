@@ -225,7 +225,7 @@ class AsciiOutput:
     ) -> np.ndarray:
         """Resultant of channels, e.g. ``("x_force", "y_force", "z_force")``."""
         parts = [self.channel(name, entity) for name in channels]
-        return np.sqrt(sum(np.square(p) for p in parts))
+        return np.sqrt(np.sum([np.square(p) for p in parts], axis=0))
 
     def name(self, entity: Key) -> str:
         """Title of an entity from the legend ("" if none)."""
