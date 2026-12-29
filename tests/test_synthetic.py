@@ -77,8 +77,8 @@ def test_files_round_trip(runs, tmp_path):
     assert sec.ids == tuple(sorted(sec.ids)) and sec.names[21] == "Upper rail LH"
     out = r.section_output(sec.time)
     np.testing.assert_allclose(sec.data["x_force"], out.data["x_force"], atol=0.01)
-    assert "not LS-DYNA output" in m.read_text().splitlines()[1]
-    assert "-0.0000E+00" not in s.read_text()
+    assert "not LS-DYNA output" in m.read_text(encoding="utf-8").splitlines()[1]
+    assert "-0.0000E+00" not in s.read_text(encoding="utf-8")
     # Sections further back carry slightly less (mass ahead of them).
     f = {sid: np.max(np.abs(out.data["x_force"][:, out.ids.index(sid)]))
          for sid in (11, 13, 15)}

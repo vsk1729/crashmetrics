@@ -344,5 +344,5 @@ class Mat024:
                 + self.keyword(unit_system, points=points, log_rates=log_rates)
                 + extra + "*END\n")
         out = Path(path)
-        out.write_text(text)
+        out.write_text(text, encoding="utf-8")
         return out

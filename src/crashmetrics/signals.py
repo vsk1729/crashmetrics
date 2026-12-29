@@ -224,7 +224,7 @@ def resultant(*components: ArrayLike) -> NDArray[np.float64]:
     if len({len(a) for a in arrays}) != 1:
         raise ValueError("All components must have the same length.")
 
-    return np.sqrt(sum(a**2 for a in arrays))
+    return np.sqrt(np.sum([a**2 for a in arrays], axis=0))
 
 
 def _normalise_unit(unit):

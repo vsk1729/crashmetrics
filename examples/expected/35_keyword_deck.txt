@@ -2,7 +2,7 @@ cold start: steel ball drop onto aluminum plate (mm-ton-s): 31 keywords in 3 fil
 files: ball_drop.k, mesh_plate.k, mesh_ball.k
 
 2 parts, 988 nodes, 900 shell, 8 solid
-Total mass 0.000134069 (0.1341 kg), centre of gravity (5.054e-17, -1.074e-15, 2.813) [mm-s-t]
+Total mass 0.000134069 (0.1341 kg), centre of gravity (0, 0, 2.813) [mm-s-t]
 | Part | Title | Elements | Section | t | Material | Density | Mass (kg) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | aluminum plate 150x150x2mm | 900 shell | 1 SHELL 16 | 2 | 1 024 PIECEWISE_LINEAR_PLASTICITY | 2.7e-09 | 0.1215 |
@@ -31,12 +31,12 @@ impact_broken.k: FAILED (1 failed, 1 warnings, 8 passed, 1 info)
 ❌ FAIL References / Missing sections: 1 IDs referred to but not defined
       3: *PART (impact_broken.k:15)
 ⚠️ WARN Contacts / Contacts: no contact defined
-ℹ️ INFO Time step / Smallest estimated time step: 0.0005999 ms (solid 1, part 1)
-      solid 1 part 1: 0.0005999 ms
-      solid 2 part 1: 0.0005999 ms
-      solid 3 part 1: 0.0005999 ms
-      solid 4 part 1: 0.0005999 ms
-      solid 5 part 1: 0.0005999 ms
+ℹ️ INFO Time step / Smallest estimated time step: 0.000565 ms (solid 1, part 1)
+      solid 1 part 1: 0.000565 ms
+      solid 2 part 1: 0.000565 ms
+      solid 3 part 1: 0.000565 ms
+      solid 4 part 1: 0.000565 ms
+      solid 5 part 1: 0.000565 ms
       ... 5 more
 
 crash: thin-wall tube axial impact on rigid wall, 20kg tail mass, mm-ton-s [mm-s-t]

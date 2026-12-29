@@ -28,6 +28,7 @@ without a layout are kept, listed (`DeckInfo.unknown`) and written back
 unchanged.
 """
 
+from crashmetrics._console import plain_output
 from crashmetrics.deck.bulk import curves, elements, mass_elements, nodes, sets
 from crashmetrics.deck.checks import DeckCheck, DeckSheet, check_deck
 from crashmetrics.deck.edit import (
@@ -119,6 +120,7 @@ __all__ = [
 def main(argv: list[str] | None = None) -> int:
     """``crashmetrics-deck MAIN.k``: model summary, checks, load case and
     output requirements of a deck. Exit code 1 if a check fails."""
+    plain_output()
     import argparse
 
     parser = argparse.ArgumentParser(

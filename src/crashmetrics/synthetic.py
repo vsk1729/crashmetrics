@@ -893,7 +893,7 @@ def write_matsum(path: str | Path, time: ArrayLike, part_ids: Sequence[int] | Ar
             ]
         out += ["", ""]
     target = Path(path)
-    target.write_text("\n".join(out) + "\n")
+    target.write_text("\n".join(out) + "\n", encoding="utf-8")
     return target
 
 
@@ -930,7 +930,7 @@ def write_nodout(path: str | Path, time: ArrayLike, node_ids: Sequence[int] | Ar
             out.append(f"{nid:9d}" + "".join(f"{v + 0.0:12.5E}" for v in values))
         out += ["", "", ""]
     target = Path(path)
-    target.write_text("\n".join(out) + "\n")
+    target.write_text("\n".join(out) + "\n", encoding="utf-8")
     return target
 
 
@@ -969,7 +969,7 @@ def write_secforc(path: str | Path, output: AsciiOutput, *, title: str = "",
                 "",
             ]
     target = Path(path)
-    target.write_text("\n".join(out) + "\n")
+    target.write_text("\n".join(out) + "\n", encoding="utf-8")
     return target
 
 
@@ -998,7 +998,7 @@ def write_swforc(path: str | Path, output: AsciiOutput, *, title: str = "",
                        f"{int(wid):10d}{extra}")
         out.append("")
     target = Path(path)
-    target.write_text("\n".join(out) + "\n")
+    target.write_text("\n".join(out) + "\n", encoding="utf-8")
     return target
 
 
@@ -1037,7 +1037,7 @@ def write_glstat(path: str | Path, energies: GlobalEnergies, *, title: str = "",
                     f"{_e(float(col(g.added_mass_percent)[i]), 14, 5)}"]
         out += [""]
     target = Path(path)
-    target.write_text("\n".join(out) + "\n")
+    target.write_text("\n".join(out) + "\n", encoding="utf-8")
     return target
 
 
@@ -1066,7 +1066,7 @@ def write_sleout(path: str | Path, output: AsciiOutput, *, title: str = "",
                 f"           friction energy ={_e(float(np.sum(f)), 14, 7)}",
                 "", "", ""]
     target = Path(path)
-    target.write_text("\n".join(out) + "\n")
+    target.write_text("\n".join(out) + "\n", encoding="utf-8")
     return target
 
 
@@ -1141,5 +1141,5 @@ def write_d3hsp(
     out += ["", f" Problem time       ={_e(reached, 14)}",
             f" Problem cycle      ={int(reached * 1000):10d}"]
     target = Path(path)
-    target.write_text("\n".join(out) + "\n")
+    target.write_text("\n".join(out) + "\n", encoding="utf-8")
     return target

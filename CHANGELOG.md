@@ -6,6 +6,40 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `crashmetrics.deck.time_steps`: the time step of solids was 6 % too
+  large (and the mass added by mass scaling too small), because the linear
+  bulk viscosity was left out. It is now read from `*HOURGLASS` or
+  `*CONTROL_BULK_VISCOSITY` (default 0.06), and the steps equal the
+  solver's. Shells were right and do not change.
+- `crashmetrics.deck.time_steps`: mass scaling uses an element's own
+  thickness where the element has one.
+- `crashmetrics.deck.model_summary`: `*ELEMENT_MASS_NODE_SET` counted its
+  mass once per node; it is the mass of the whole set. `*PART_INERTIA` with
+  a `NODEID` takes the centre of gravity from that node.
+- `crashmetrics.deck.check_deck`: a contact with surface type 6 covers all
+  parts except those of its set, not only those. Part and set numbers of
+  contacts, history nodes and node sets, and `*ELEMENT_INERTIA` get the
+  offsets of `*INCLUDE_TRANSFORM`.
+- `crashmetrics.deck.set_thickness(shared="copy")` copied every section of
+  the keyword block, which gave duplicate section numbers.
+- `*PARAMETER_EXPRESSION` with commas in the expression, and expressions
+  continued on the next line, which stopped the reader.
+- Titles with commas in fixed-format cards; `*SET_..._COLUMN`, whose
+  attributes were read as members; the unit names `sec` and `msec`.
+- Windows: text files are read and written as UTF-8 instead of in the code
+  page, and the commands no longer stop when their output, with signs such
+  as ✅ or ≤, goes to a file or another program. Paths in Markdown reports
+  use `/` everywhere.
+- Deck summary: a centre of gravity of 0 is printed as 0, not as rounding
+  noise such as `5.054e-17`.
+
+### Changed
+
+- The tests also run on Windows and macOS.
+- `crashmetrics.deck`: 52 more tests, each checked by hand calculation.
+
 ## [0.25.0] - 2026-12-28
 
 ### Added

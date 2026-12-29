@@ -310,7 +310,7 @@ def fit_failure_curve(
     w = np.sqrt(np.array([t.weight for t in tests]))
 
     if model == "tabulated":
-        order = np.argsort([t.eta for t in tests])
+        order = np.argsort([t.eta for t in tests]).tolist()
         x = np.array([tests[i].eta for i in order])
         if np.any(np.diff(x) <= 0):
             raise ValueError("Tabulated fit needs tests at different triaxialities.")

@@ -123,7 +123,7 @@ def read_mesh(path: str | Path, *, parts: Iterable[int] | None = None) -> Mesh:
     ``parts`` keeps only the elements of those parts (and all nodes).
     """
     target = Path(path)
-    text = target.read_text(errors="replace")
+    text = target.read_text(encoding="utf-8", errors="replace")
     keep = None if parts is None else {int(p) for p in parts}
     node_ids: list[int] = []
     coords: list[tuple[float, float, float]] = []
@@ -253,5 +253,5 @@ def write_mesh(path: str | Path, node_ids: Sequence[int] | NDArray[np.int64],
         out.append(f"{eid:8d}{pid:8d}" + "".join(f"{n:8d}" for n in nodes))
     out.append("*END")
     target = Path(path)
-    target.write_text("\n".join(out) + "\n")
+    target.write_text("\n".join(out) + "\n", encoding="utf-8")
     return target

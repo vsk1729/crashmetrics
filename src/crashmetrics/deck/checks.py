@@ -589,12 +589,21 @@ def _contacts(deck: Deck, ix: _Index, summary: object) -> list[DeckCheck]:
         for side in ("s", "m"):
             typ = int(r.get(f"{side}styp", 0))
             i = int(r.get(f"{side}sid", 0))
+            if i > 0 and typ in _SURFACE:
+                i += _file_offset(r.block.file, _SURFACE[typ])
             if typ == 5 or (side == "s" and typ == 2 and i == 0):
                 every = True
             elif typ == 3:
                 covered.add(i)
-            elif typ in (2, 6):
+            elif typ == 2:
                 covered.update(parts_by_set.get(i, []))
+            elif typ == 6:  # every part but these
+                exempt = set(parts_by_set.get(i, []))
+                covered.update(
+                    p.id
+                    for p in summary.parts  # type: ignore[attr-defined]
+                    if p.id not in exempt
+                )
             elif i > 0:
                 unknown_cover = True
     deformable = [

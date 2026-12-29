@@ -36,7 +36,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from crashmetrics.deck._fields import split_line, to_float, to_int
+from crashmetrics.deck._fields import Slot, split_line, to_float, to_int
 from crashmetrics.deck.cards import Record, read_records, spec_for
 
 __all__ = [
@@ -715,9 +715,19 @@ def _collect_parameters(deck: Deck) -> None:
         w = 20 if block.long else 10
         for line_no, text in block.data_lines():
             if expr:
-                parts = split_line(text, [w, 80 if not block.long else 140])
-                (name_text, _), (ex, slot) = parts[0], parts[1]
-                pairs = [(name_text, ex, slot)]
+                # The expression may contain commas, and goes on in lines
+                # with a blank name.
+                comma = "," in text[:w]
+                at = text.index(",") + 1 if comma else w
+                name_text = text[: at - comma].strip()
+                slot = Slot(at, max(80, len(text) - at))
+                if not name_text:
+                    if pending and pending[-1][0] is block:
+                        last = pending[-1][1]
+                        last.expression += text[at:].strip()
+                        last.slot = None
+                    continue
+                pairs = [(name_text, text[at:].strip(), slot)]
             else:
                 parts = split_line(text, [w] * 8)
                 pairs = [

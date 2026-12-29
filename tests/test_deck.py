@@ -99,8 +99,9 @@ def test_crash_round_trip_and_edits(tmp_path):
     dk.add_history_nodes(deck, [1, 2, 3])
     written = deck.write(tmp_path / "edit", only_modified=True)
     assert [p.name for p in written] == ["crash.k"]
-    before = CRASH.read_text().splitlines()[:-1]  # new blocks go before *END
-    after = written[0].read_text().splitlines()
+    before = CRASH.read_text(encoding="utf-8").splitlines()
+    before = before[:-1]  # new blocks go before *END
+    after = written[0].read_text(encoding="utf-8").splitlines()
     changed = [a for a, b in zip(before, after) if a != b]
     assert len(changed) == 3  # thickness, end time, velocity lines
 
@@ -373,7 +374,7 @@ def test_write_variants(tmp_path):
         tmp_path / "runs",
         setters={"end": dk.set_end_time},
     )
-    rows = table.read_text().splitlines()
+    rows = table.read_text(encoding="utf-8").splitlines()
     assert rows[0] == "run,thick,end" and len(rows) == 4
     for i, row in enumerate(design.values, 1):
         d = dk.read_deck(tmp_path / "runs" / f"run_{i:03d}" / "plate.k")
@@ -400,7 +401,7 @@ def test_cli(capsys, tmp_path):
     code = dk.main([str(CRASH), "--csv", str(tmp_path / "parts.csv")])
     out = capsys.readouterr().out
     assert code == 0 and "20.27 kg" in out and "tube self contact" in out
-    assert (tmp_path / "parts.csv").read_text().startswith("part,")
+    assert (tmp_path / "parts.csv").read_text(encoding="utf-8").startswith("part,")
     assert dk.main([str(BROKEN)]) == 1
 
 
@@ -671,3 +672,8 @@ def test_binout_only_outputs_are_fine():
     sheet = dk.output_requirements(deck, ["spot_welds"], unit_system="mm-ms-kg")
     assert sheet.passed
     assert "to binout only" in sheet.checks[0].value
+
+
+def test_rounding_noise_in_the_summary():
+    s = dk.model_summary(dk.read_deck(COLD))
+    assert "centre of gravity (0, 0, 2.813)" in s.summary()

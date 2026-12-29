@@ -19,8 +19,9 @@ centre of gravity, from the mesh and the cards, before any run:
 
 `time_steps` estimates each element's explicit time step as LS-DYNA
 does for shells, solids and beams (characteristic length over sound
-speed, times TSSFAC), lists the smallest, and, with mass scaling
-(negative DT2MS), the mass it would add.
+speed, times TSSFAC; solids also with their linear bulk viscosity), lists
+the smallest, and, with mass scaling (negative DT2MS), the mass it would
+add.
 
 Masses are in the model's mass unit; `unit_system` (given, from
 ``*CONTROL_UNITS``, or guessed from the materials) converts to kg and ms.
@@ -232,6 +233,7 @@ def guess_units(deck: Deck) -> str | None:
     for rec in deck.records("CONTROL_UNITS"):
         length = str(rec.get("length", "")).lower()
         time = str(rec.get("time", "")).lower()
+        time = {"sec": "s", "msec": "ms"}.get(time, time)
         mass = str(rec.get("mass", "")).lower()
         key = f"{length}-{time}-{'t' if mass in ('ton', 'tonne', 'mtrc_ton') else mass}"
         if key in UNIT_SYSTEMS:
@@ -333,10 +335,12 @@ class ModelSummary:
         unit = self.unit_system or "model units"
         kg = f" ({self.mass_kg:.4g} kg)" if self.unit_system else ""
         el = ", ".join(f"{n} {k}" for k, n in self.elements.items()) or "no elements"
+        # Rounding noise beside the size of the model is a zero.
+        size = np.nanmax(np.abs([self.cg, *(p.cg for p in self.parts)]), initial=0.0)
+        cg = ", ".join(f"{0.0 if abs(x) < 1e-9 * size else x:.4g}" for x in self.cg)
         lines = [
             f"{len(self.parts)} parts, {self.nodes} nodes, {el}",
-            f"Total mass {self.total_mass:.6g}{kg}, centre of gravity "
-            f"({self.cg[0]:.4g}, {self.cg[1]:.4g}, {self.cg[2]:.4g}) [{unit}]",
+            f"Total mass {self.total_mass:.6g}{kg}, centre of gravity ({cg}) [{unit}]",
         ]
         if self.lumped_mass:
             lines.append(
@@ -347,7 +351,7 @@ class ModelSummary:
 
     def to_csv(self, path: str | Path) -> Path:
         target = Path(path)
-        with open(target, "w", newline="") as fh:
+        with open(target, "w", newline="", encoding="utf-8") as fh:
             w = csv.writer(fh)
             w.writerow(
                 [
@@ -490,7 +494,7 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
 
     def add(pids: NDArray[np.int64], m: FloatArray, c: FloatArray) -> None:
         ok = np.isfinite(m)
-        for pid in np.unique(pids):
+        for pid in np.unique(pids).tolist():
             sel = (pids == pid) & ok
             mass[int(pid)] = mass.get(int(pid), 0.0) + float(m[sel].sum())
             mom[int(pid)] = mom.get(int(pid), np.zeros(3)) + (
@@ -506,8 +510,9 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
         return int(m.get("roflg", 0)) if m is not None else 0
 
     for kind, e in els.items():
-        for pid, n in zip(*np.unique(e.parts, return_counts=True)):
-            count.setdefault(int(pid), Counter())[kind] += int(n)
+        ids, number = np.unique(e.parts, return_counts=True)
+        for pid, n in zip(ids.tolist(), number.tolist()):
+            count.setdefault(pid, Counter())[kind] += n
         idx = nd.index(e.nodes.ravel()).reshape(e.nodes.shape)
         used = e.nodes > 0
         bad = np.any((idx < 0) & used, axis=1)
@@ -527,7 +532,7 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
             ii[:, 3] = np.where(nn[:, 3] > 0, ii[:, 3], ii[:, 2])
             area, cen, _, _ = _shell_geometry(nd.xyz[ii])
             t = e.thickness[ok].copy()
-            for j, pid in enumerate(e_parts):
+            for j, pid in enumerate(e_parts.tolist()):
                 if math.isnan(t[j]):
                     r = part_recs.get(int(pid))
                     if r is not None and r.block.family == "PART_COMPOSITE":
@@ -608,8 +613,9 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
                 continue
             ii = nd.index(s.members)
             ii = ii[ii >= 0]
-            lumped += me.mass * len(ii)
-            lumped_mom += me.mass * nd.xyz[ii].sum(axis=0)
+            if len(ii):  # spread equally over the nodes
+                lumped += me.mass
+                lumped_mom += me.mass * nd.xyz[ii].mean(axis=0)
         elif me.kind in ("part", "part_set"):
             pids = (
                 [me.target]
@@ -642,9 +648,12 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
     for pid, r in part_recs.items():
         if "INERTIA" in r.block.options and r.get("tm", 0.0) > 0:
             mass[pid] = float(r["tm"])
-            mom[pid] = float(r["tm"]) * np.array(
-                [r.get("xc", 0.0), r.get("yc", 0.0), r.get("zc", 0.0)]
-            )
+            centre_node = nd.index([record_id(r, "nodeid", "node")])[0]
+            if r.get("nodeid", 0) > 0 and centre_node >= 0:
+                at = nd.xyz[centre_node]
+            else:
+                at = np.array([r.get("xc", 0.0), r.get("yc", 0.0), r.get("zc", 0.0)])
+            mom[pid] = float(r["tm"]) * at
 
     parts = []
     for pid in sorted(set(part_recs) | set(count) | set(mass)):
@@ -752,6 +761,28 @@ class TimeStepEstimate:
         return "\n".join(lines)
 
 
+_LINEAR_BULK_VISCOSITY = 0.06
+"""The solver's default Q2; it also replaces a zero."""
+
+
+def _linear_viscosity(
+    deck: Deck, part_recs: dict[int, Record], pids: NDArray[np.int64]
+) -> dict[int, float]:
+    """Linear bulk viscosity coefficient of each part: from its
+    ``*HOURGLASS`` card, else ``*CONTROL_BULK_VISCOSITY``, else 0.06."""
+    ctrl = next(iter(deck.records("CONTROL_BULK_VISCOSITY")), None)
+    default = (ctrl.get("q2") if ctrl is not None else 0.0) or _LINEAR_BULK_VISCOSITY
+    cards = _first(list(deck.records("HOURGLASS*")), "hgid", "hourglass")
+    out = {}
+    for pid in np.unique(pids).tolist():
+        part = part_recs.get(pid)
+        card = None
+        if part is not None and part.get("hgid", 0):
+            card = cards.get(record_id(part, "hgid", "hourglass"))
+        out[pid] = float((card.get("q2") if card is not None else 0.0) or default)
+    return out
+
+
 def _elastic(mat: Record | None) -> tuple[float, float, float] | None:
     if mat is None:
         return None
@@ -768,10 +799,12 @@ def time_steps(
     beam (see the module notes): characteristic length over sound speed,
     times TSSFAC. Shells (ISDO 0): area over the longest side (twice
     that for triangles); ISDO 1: over the longest diagonal. Solids: volume
-    over the largest face (three times that for tetrahedra). Beams: the
-    length. Rigid parts and materials without E, PR in their first card
-    are skipped, and so are parts with second-order solids, whose step is
-    smaller than this estimate of their corners would say."""
+    over the largest face (three times that for tetrahedra), and the time
+    divided by ``Q2 + sqrt(1 + Q2^2)`` for the linear bulk viscosity Q2
+    (0.06 by default: 5.8 % less), as the solver does. Beams: the length.
+    Rigid parts and materials without E, PR in their first card are skipped,
+    and so are parts with second-order solids, whose step is smaller than
+    this estimate of their corners would say."""
     ctrl = next(iter(deck.records("CONTROL_TIMESTEP")), None)
     tssfac = (ctrl.get("tssfac") if ctrl is not None else 0.0) or 0.9
     isdo = ctrl.get("isdo", 0) if ctrl is not None else 0
@@ -791,7 +824,7 @@ def time_steps(
             continue
         idx = nd.index(e.nodes.ravel()).reshape(e.nodes.shape)
         props: dict[int, Any] = {}
-        for pid in np.unique(e.parts):
+        for pid in np.unique(e.parts).tolist():
             mat = _mat(part_recs.get(int(pid)), mats)
             if mat is not None and mat.block.subtype == "020":
                 props[int(pid)] = "rigid"
@@ -825,6 +858,8 @@ def time_steps(
             t = np.array(
                 [_shell_thickness(_sec(part_recs.get(int(p)), secs)) for p in ep]
             )
+            own = e.thickness[ok]
+            t = np.where(np.isnan(own), t, own)
             mass = area * np.nan_to_num(t) * ro
         elif kind in ("solid", "tshell"):
             ii = idx[ok]
@@ -839,6 +874,10 @@ def time_steps(
             unique = np.array([len(set(r.tolist())) for r in nn])
             length = np.abs(vol) / amax * np.where(unique == 4, 3.0, 1.0)
             c = np.sqrt(E * (1 - nu) / ((1 + nu) * (1 - 2 * nu) * ro))
+            if kind == "solid":  # thick shells have no bulk viscosity by default
+                q2 = _linear_viscosity(deck, part_recs, ep)
+                q = np.array([q2[int(p)] for p in ep])
+                c = c * (q + np.sqrt(1 + q**2))
             mass = np.abs(vol) * ro
         else:
             ii = idx[ok, :2]

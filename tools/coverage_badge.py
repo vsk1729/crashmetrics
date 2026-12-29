@@ -21,8 +21,8 @@ def badge(percent: float) -> dict[str, object]:
 
 def main(argv: list[str]) -> int:
     source, target = Path(argv[0]), Path(argv[1])
-    percent = float(json.loads(source.read_text())["totals"]["percent_covered"])
-    totals = json.loads(source.read_text())["totals"]
+    totals = json.loads(source.read_text(encoding="utf-8"))["totals"]
+    percent = float(totals["percent_covered"])
     target.write_text(json.dumps(badge(percent)) + "\n")
     print(f"### Test coverage: {percent:.1f} % ({totals['covered_lines']} of "
           f"{totals['num_statements']} lines)")

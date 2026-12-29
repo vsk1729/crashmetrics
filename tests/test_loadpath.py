@@ -222,7 +222,7 @@ def test_matrix_and_report(runs, tmp_path):
     assert math.isnan(m.values[i, 2])
     table = m.table(5)
     assert "| Front rail LH (120) | 32.6" in table and "(-15.2)" in table
-    csv = m.to_csv(tmp_path / "m.csv").read_text().splitlines()
+    csv = m.to_csv(tmp_path / "m.csv").read_text(encoding="utf-8").splitlines()
     assert csv[0] == "part_id,name,baseline,weak_front_rail_lh,no_lower_path"
     report = loadpath_report(runs["weak_front_rail_lh"], baseline=runs["baseline"],
                              exclude="Body*", groups=GROUPS, paths=PATHS,

@@ -26,7 +26,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from crashmetrics.deck.bulk import record_id
+from crashmetrics.deck.bulk import _file_offset, record_id
 from crashmetrics.deck.cards import ASCII_OUTPUTS
 from crashmetrics.deck.checks import DeckCheck, DeckSheet
 from crashmetrics.deck.model import UNIT_SYSTEMS, guess_units
@@ -262,11 +262,13 @@ def load_case(deck: Deck, unit_system: str | None = None) -> LoadCase:
     for b in deck.find("DATABASE_HISTORY_NODE*"):
         for r in b.records():
             if "SET" in b.options:
-                nsets += [int(v) for row in r.rows for v in row.values() if v]
+                off = _file_offset(b.file, "set_node")
+                nsets += [int(v) + off for row in r.rows for v in row.values() if v]
             elif "ID" in b.options:
                 nodes_.append(record_id(r, "id", "node"))
             else:
-                nodes_ += [int(v) for row in r.rows for v in row.values() if v]
+                off = _file_offset(b.file, "node")
+                nodes_ += [int(v) + off for row in r.rows for v in row.values() if v]
     sections: list[str] = []
     for b in deck.find("DATABASE_CROSS_SECTION_*"):
         for i, r in enumerate(b.records()):

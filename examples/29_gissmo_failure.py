@@ -132,7 +132,7 @@ mat = Mat024(mid=800, density=7850.0, modulus=210_000.0, curve=hardening,
              c=40.4, p=5.0, title="DP800 1.0 mm")
 path = mat.write(Path("dp800_gissmo.k"), "mm-ms-kg", damage=card,
                  date=dt.date(2026, 11, 2))
-lines = path.read_text().splitlines()
+lines = path.read_text(encoding="utf-8").splitlines()
 start = lines.index("*MAT_ADD_DAMAGE_GISSMO")
 print()
 print("\n".join(lines[start:start + 14]))

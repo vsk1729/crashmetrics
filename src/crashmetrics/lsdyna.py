@@ -43,6 +43,7 @@ from pathlib import Path
 
 import numpy as np
 
+from crashmetrics._console import plain_output
 from crashmetrics.d3hsp import D3hsp, parse_d3hsp, read_d3hsp
 from crashmetrics.energy_check import (
     EnergyLimits,
@@ -158,7 +159,7 @@ def parse_glstat(text: str) -> GlobalEnergies:
 
 def read_glstat(path: str | Path) -> GlobalEnergies:
     """Read an LS-DYNA glstat ASCII file."""
-    return parse_glstat(Path(path).read_text(errors="replace"))
+    return parse_glstat(Path(path).read_text(encoding="utf-8", errors="replace"))
 
 
 def _matsum_key(raw: str) -> str:
@@ -241,7 +242,7 @@ def parse_matsum(text: str) -> PartEnergies:
 
 def read_matsum(path: str | Path) -> PartEnergies:
     """Read an LS-DYNA matsum ASCII file."""
-    return parse_matsum(Path(path).read_text(errors="replace"))
+    return parse_matsum(Path(path).read_text(encoding="utf-8", errors="replace"))
 
 
 def _find(directory: Path, name: str) -> Path | None:
@@ -308,6 +309,7 @@ def _optional(value: str) -> float | None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run ``crashmetrics-energy``. Exit code 0 = passed, 1 = failed, 2 = error."""
+    plain_output()
     defaults = EnergyLimits()
     ratio_min, ratio_max = defaults.energy_ratio or (0.95, 1.05)
     parser = argparse.ArgumentParser(

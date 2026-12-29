@@ -14,6 +14,7 @@ def test_citation_version_matches_package_version():
     from pathlib import Path
 
     citation = Path(__file__).resolve().parents[1] / "CITATION.cff"
-    match = re.search(r'^version: "([^"]+)"', citation.read_text(), re.M)
+    text = citation.read_text(encoding="utf-8")
+    match = re.search(r'^version: "([^"]+)"', text, re.M)
     assert match is not None
     assert match.group(1) == crashmetrics.__version__

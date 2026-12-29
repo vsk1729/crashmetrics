@@ -951,7 +951,7 @@ class EnergyMatrix:
             name = self.names[i].replace(",", " ")
             rows.append(f"{pid},{name}," + ",".join(
                 "" if not np.isfinite(v) else f"{v:.6g}" for v in self.values[i]))
-        target.write_text("\n".join(rows) + "\n")
+        target.write_text("\n".join(rows) + "\n", encoding="utf-8")
         return target
 
 
@@ -995,7 +995,7 @@ def loadpath_report(
     with ``baseline``, the comparison."""
     lines = [f"# Load paths: {run.name}", ""]
     if run.source:
-        lines += [f"Source: `{run.source}`", ""]
+        lines += [f"Source: `{Path(run.source).as_posix()}`", ""]
     if run.energies is not None:
         ranking = energy_ranking(run, exclude=exclude, groups=groups)
         lines += ["## Energy absorption", "", ranking.table(top), ""]

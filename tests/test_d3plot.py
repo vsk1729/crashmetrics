@@ -419,7 +419,7 @@ def test_map_files(run, tmp_path):
     rows = list(csv.DictReader(m.to_csv(tmp_path / "map.csv").open()))
     assert len(rows) == 275
     assert max(float(r["dynamic"]) for r in rows) == pytest.approx(140.012, abs=2e-3)
-    svg = m.to_svg(tmp_path / "map.svg", unit="mm").read_text()
+    svg = m.to_svg(tmp_path / "map.svg", unit="mm").read_text(encoding="utf-8")
     root = ET.fromstring(svg)
     space = "{http://www.w3.org/2000/svg}"
     polygons = root.findall(f"{space}polygon")
@@ -433,7 +433,7 @@ def test_map_files(run, tmp_path):
     ranges = sorted((min(v), max(v)) for v in fills.values())
     assert all(a[1] <= b[0] for a, b in zip(ranges, ranges[1:]))
     svg = m.to_svg(tmp_path / "b.svg", bands=(100, 50), static=True, title="A & B")
-    text = svg.read_text()
+    text = svg.read_text(encoding="utf-8")
     assert "A &amp; B" in text and "50 to 100" in text and "below 50" in text
     with pytest.raises(ValueError, match="At most"):
         m.to_svg(tmp_path / "c.svg", bands=range(1, 20))
@@ -453,7 +453,8 @@ def test_the_nearer_panel_is_drawn_in_front(tmp_path):
     d3 = read_d3plot(write_d3plot(tmp_path / "d3plot", nodes, [shells], states)[0])
     for direction, front in (("-x", "10 mm"), ("x", "-30 mm")):
         m = intrusion_map(d3, [1, 2], direction=direction)
-        svg = m.to_svg(tmp_path / "m.svg", bands=(5, 20), static=True).read_text()
+        picture = m.to_svg(tmp_path / "m.svg", bands=(5, 20), static=True)
+        svg = picture.read_text(encoding="utf-8")
         titles = [t.text for t in
                   ET.fromstring(svg).iter("{http://www.w3.org/2000/svg}title")]
         assert len(titles) == 2 and titles[-1] == front
@@ -767,7 +768,7 @@ def test_command_line_map_and_baseline(folder, tmp_path, capsys):
     assert "relative to Rear floor (100)" in text
     assert f"Change from {base}:" in text
     assert "| Toe board (120) | 0.163 -> 0.116 | 0 |" in text
-    assert "node 120120" in (tmp_path / "toe.svg").read_text()
+    assert "node 120120" in (tmp_path / "toe.svg").read_text(encoding="utf-8")
     assert (out / "intrusion.csv").exists()
     assert text.count("written: ") == 5
 

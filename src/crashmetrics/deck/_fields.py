@@ -44,6 +44,28 @@ def split_line(line: str, widths: Sequence[int]) -> list[tuple[str, Slot]]:
     return out
 
 
+def split_titled(line: str, widths: Sequence[int]) -> list[tuple[str, Slot]]:
+    """The fields of a card that ends with a title. The title may contain
+    commas: the line is in comma format only if an ID comes before the
+    first one, and the title then goes to the end of the line."""
+    first = line.split(",")[0]
+    if "," in line and not is_param(first):
+        try:
+            to_int(first)
+        except ValueError:  # fixed format, the comma is in the title
+            out, pos = [], 0
+            for w in widths:
+                out.append((line[pos : pos + w].strip(), Slot(pos, w)))
+                pos += w
+            return out
+    fields = split_line(line, widths)
+    n = len(widths) - 1
+    if "," in line and line.count(",") >= n:
+        at = len(line) - len(line.split(",", n)[n])
+        fields[n] = (line[at:].strip(), Slot(at, max(widths[n], len(line) - at)))
+    return fields
+
+
 def is_param(text: str) -> bool:
     t = text.strip()
     return t.startswith("&") or t.startswith("-&")

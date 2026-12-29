@@ -488,4 +488,4 @@ def parse_d3hsp(text: str) -> D3hsp:
 
 def read_d3hsp(path: str | Path) -> D3hsp:
     """Read an LS-DYNA d3hsp file."""
-    return parse_d3hsp(Path(path).read_text(errors="replace"))
+    return parse_d3hsp(Path(path).read_text(encoding="utf-8", errors="replace"))

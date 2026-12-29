@@ -7,7 +7,7 @@ data, which you should always do (see the
 
 Everything listed here is a test in the repository's test suite and
 runs on every change, on Python 3.10 to 3.13 with NumPy 1.24 and the
-latest NumPy. The few checks that were done once during development, or
+latest NumPy, and on Windows and macOS. The few checks that were done once during development, or
 only on files that cannot be redistributed, are marked as such.
 
 ## Kinds of evidence
@@ -102,7 +102,7 @@ every scoring module; that is not repeated in each row below.
 | Spot welds | Synthetic runs with known failure times | Synthetic truth | `test_spotweld.py` |
 | Model quality sheet | Synthetic runs with known faults; the real drop test files | Synthetic truth, real data | `test_quality.py` |
 | Keyword mesh | Fixed, long and comma formats; round trip | Synthetic truth | `test_mesh.py` |
-| Keyword decks: masses, centre of gravity, time step | LS-DYNA R14.1.1 ball drop deck: part masses, the model's centre of gravity and the smallest time step equal what the solver printed in its d3hsp (to its single-precision output) | Real data | `test_deck.py` |
+| Keyword decks: masses, centre of gravity, time step | LS-DYNA R14.1.1 ball drop deck: part masses, the model's centre of gravity and the smallest time step equal what the solver printed in its d3hsp (to its single-precision output). The factor of the linear bulk viscosity for solids is a formula test; the steps of 592 solids and 208 shells of an R12 bolted joint were compared once, locally (within 0.002 %) | Real data, closed form | `test_deck.py`, `test_deck_details.py` |
 | Keyword decks: reading, checks, write-back | Four real decks (R14 drop and tube crush, a deck with one deliberate fault, an LS-PrePost 2024/R2 thermal deck with missing includes); unchanged write-back byte for byte; synthetic decks for every format, parameters, includes and edits | Real data, synthetic truth | `test_deck.py` |
 | Bonnet clearance | 130 synthetic impacts with known bottoming; analytic geometry; the square-wave limit; the real head drop nodout | Synthetic truth, closed form, real data | `test_clearance.py` |
 | ISO-MME | Hand-built containers of another project (pyisomme) in three encodings | Synthetic truth | `test_isomme.py` |
