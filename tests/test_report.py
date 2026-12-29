@@ -232,6 +232,14 @@ def test_the_page_loads_and_sends_nothing(both, page):
     assert "It loads nothing from the internet and sends nothing" in page.text
 
 
+def test_wide_tables_do_not_scroll_on_paper(both):
+    """What scrolls on the screen would be cut off in a PDF."""
+    css = re.search(r"<style>(.*?)</style>", both.html, re.S).group(1)
+    screen, paper = css.split("@media print {")
+    assert ".scroll { overflow-x: auto; }" in screen
+    assert ".scroll { overflow: visible; }" in paper
+
+
 def test_links_and_sections(page):
     ids = page.ids
     assert len(ids) == len(set(ids))
@@ -739,6 +747,11 @@ def test_chart_with_limits_marks_and_a_window():
                       window=(7.0, 9.0, "window"))
     page = Page(html)
     assert "limit 50 and limit 51" in page.text and "81 kN" in page.text
+    # The name of a lower limit goes below its line.
+    band = time_chart("Ratio", "", [Line("run", t, 1.0 + 0 * t)], 10.0, zero=False,
+                      limits=[Limit(0.95, "0.95"), Limit(1.05, "1.05")])
+    assert re.findall(r'class="(lname[^"]*)" style="(\w+)', band) == [
+        ("lname under", "top"), ("lname", "bottom")]
     assert "no" not in page.text.split() and "window" in page.text
     # The baseline is drawn first, behind the run.
     assert html.index('data-name="old"') < html.index('data-name="run"')

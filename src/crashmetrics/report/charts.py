@@ -218,15 +218,14 @@ def _levels(low: float, high: float, ticks: Sequence[float]) -> list[str]:
 
 
 def _dot(a: float, b: float, value: float, text: str, colour: str) -> str:
-    """A point at ``a`` and ``b`` % of the plot with its text; the text of a
-    negative one goes below it."""
+    """A point at ``a`` and ``b`` % of the plot with its text: above it, or
+    beside a negative one, where the axis is close."""
     side = "right" if a > 60 else "left"
     place = f"{side}:{100 - a if side == 'right' else a:.2f}%"
-    up_or_down = f"top:{100 - b:.2f}%" if value < 0 else f"bottom:{b:.2f}%"
     return (
         f'<i class="dot {colour}" style="left:{a:.2f}%;bottom:{b:.2f}%"></i>'
         f'<span class="mark {"low" if value < 0 else "high"}" '
-        f'style="{place};{up_or_down}">{esc(text)}</span>'
+        f'style="{place};bottom:{b:.2f}%">{esc(text)}</span>'
     )
 
 
@@ -312,8 +311,11 @@ def time_chart(
                 named[-1] = (at, f"{named[-1][1]} and {limit.name}")
             else:
                 named.append((at, limit.name))
+    # A lower limit has its name below the line: the curve is above it.
     texts += [
-        f'<span class="lname" style="bottom:{at:.2f}%">{esc(name)}</span>'
+        f'<span class="lname under" style="top:{100 - at:.2f}%">{esc(name)}</span>'
+        if at < 50
+        else f'<span class="lname" style="bottom:{at:.2f}%">{esc(name)}</span>'
         for at, name in named
     ]
     texts += [
