@@ -505,12 +505,15 @@ class CarModel:
         return xyz, ids, kinds, mesh
 
     def _welds(self, mesh: _Mesh) -> IntArray:
-        """A short beam per spot weld, evenly spaced along its part."""
+        """A short beam per spot weld, evenly spaced along its part, in the
+        order of the weld IDs of the run."""
         ends: list[tuple[float, float, float]] = []
         path = []
+        ids: list[int] = []
         for p in self.run.model.paths:
             for line in p.welds:
                 a, b = _SPANS[_base(line.part_id)]
+                ids.extend(line.ids)
                 nodes = np.concatenate(
                     [x for x, q in zip(mesh.xyz, mesh.part, strict=True)
                      if q[0] == line.part_id]
@@ -527,7 +530,10 @@ class CarModel:
         both = np.concatenate([low + [0, 0, 1.0], low + [0, 0, 9.0]])
         first = mesh.nodes(_WELDS, both)
         mesh.path[-1] = np.tile(np.asarray(path, dtype=np.int64), 2)
-        return np.column_stack([np.arange(n), np.arange(n) + n]) + first
+        # The lines come by load path, the IDs of the run by part.
+        row = {weld: i for i, weld in enumerate(ids)}
+        order = np.array([row[weld] for weld in self.run.weld_ids], dtype=np.int64)
+        return np.column_stack([order, order + n]) + first
 
     # Motion ------------------------------------------------------------------
 

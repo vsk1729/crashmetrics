@@ -395,3 +395,24 @@ def test_the_car_belongs_to_the_simulated_run(tmp_path):
 
 def test_strain_colours_are_the_ones_of_the_key():
     assert len(STRAIN_COLOURS) == 4 and all(len(c) == 7 for c in STRAIN_COLOURS)
+
+
+def test_every_weld_of_the_car_lies_on_its_part(tmp_path):
+    """Weld 120001 belongs to part 120, first from the front."""
+    run = simulate(frontal_model("weak_welds_front_rail_lh"))
+    write_car_run(tmp_path, run, states=3)
+    d3 = read_d3plot(tmp_path)
+    beams, shells, x = d3.elements("beam"), d3.elements("shell"), d3.nodes
+    assert beams.ids.tolist() == list(run.weld_ids)
+    lines = [w for p in run.model.paths for w in p.welds]
+    assert len(lines) == 8 and sum(w.count for w in lines) == len(beams)
+    for line in lines:
+        rows = [list(run.weld_ids).index(i) for i in line.ids]
+        at = x[beams.nodes[rows, 0]]
+        part = x[np.unique(shells.nodes[shells.part_ids == line.part_id])]
+        low, high = part.min(axis=0), part.max(axis=0)
+        assert (at[:, :2] > low[:2]).all() and (at[:, :2] < high[:2]).all()
+        assert (np.diff(at[:, 0]) < 0).all()  # numbered front to rear
+    gone = ~d3.alive("beam", -1)
+    assert gone.sum() == 14
+    assert (x[beams.nodes[gone, 0], 0] > -900.0).all()  # all on the front rail

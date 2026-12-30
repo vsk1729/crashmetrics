@@ -6,6 +6,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Demo car (`crashmetrics.d3plot.car`): the weld beams in its d3plot had the
+  IDs of other welds, so the failed ones were deleted on the wrong rail. Each
+  weld now lies on its own part. The weld results (swforc) of the demo were
+  right, and real runs are not affected.
+
 ## [0.26.0] - 2026-12-30
 
 ### Added
