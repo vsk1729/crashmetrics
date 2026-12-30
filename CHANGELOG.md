@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.26.1] - 2026-12-30
+
 ### Fixed
 
 - Demo car (`crashmetrics.d3plot.car`): the weld beams in its d3plot had the
@@ -943,7 +945,8 @@ follow [Semantic Versioning](https://semver.org/).
 - `crashmetrics.pedestrian.calculate_hic` for HIC on a refined,
   linearly interpolated time grid.
 
-[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.26.0...main
+[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.26.1...main
+[0.26.1]: https://github.com/vsk1729/crashmetrics/compare/v0.26.0...v0.26.1
 [0.26.0]: https://github.com/vsk1729/crashmetrics/compare/v0.25.1...v0.26.0
 [0.25.1]: https://github.com/vsk1729/crashmetrics/compare/v0.25.0...v0.25.1
 [0.25.0]: https://github.com/vsk1729/crashmetrics/compare/v0.24.3...v0.25.0
