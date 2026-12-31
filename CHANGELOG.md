@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.27.0] - 2027-01-01
+
 ### Added
 
 - MCP server (DATA GOES TO AI SERVER): eight new tools, 34 in all.
@@ -983,7 +985,8 @@ False errors of the deck check, found with public decks:
 - `crashmetrics.pedestrian.calculate_hic` for HIC on a refined,
   linearly interpolated time grid.
 
-[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.26.2...main
+[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.27.0...main
+[0.27.0]: https://github.com/vsk1729/crashmetrics/compare/v0.26.2...v0.27.0
 [0.26.2]: https://github.com/vsk1729/crashmetrics/compare/v0.26.1...v0.26.2
 [0.26.1]: https://github.com/vsk1729/crashmetrics/compare/v0.26.0...v0.26.1
 [0.26.0]: https://github.com/vsk1729/crashmetrics/compare/v0.25.1...v0.26.0
