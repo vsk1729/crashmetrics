@@ -126,6 +126,12 @@ def test_units_and_signs_of_a_section(tmp_path, system):
     assert re.search(r"moment_reached\s+40\b", pull) and "FAIL" in pull
 
 
+def test_filter_ringing_gets_no_time(tools):
+    text = tools.neck_injury(TEST, position="3")  # pure tension
+    assert re.search(r"^\| Tension \| 1512 N \| 75 \|$", text, re.M)
+    assert re.search(r"^\| Compression \| 0\.\d+ N \| - \|$", text, re.M)
+
+
 def test_neck_after_the_end_does_not_count(tools):
     whole, early = (
         value(tools.neck_injury(TEST, end_ms=end), "Tension") for end in (None, 60))

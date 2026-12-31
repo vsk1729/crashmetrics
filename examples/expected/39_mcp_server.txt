@@ -131,10 +131,10 @@ My: 13NECKUP00H3MOYP
 
 | Result | Value | At ms |
 | --- | --- | --- |
-| Shear Fx, positive | 0.3189 N | 90.2 |
+| Shear Fx, positive | 0.3189 N | - |
 | Shear Fx, negative | 576 N | 72.5 |
 | Tension | 1512 N | 75 |
-| Compression | 0.7324 N | 54.8 |
+| Compression | 0.7324 N | - |
 | Extension moment | 8.193 N m | 76.7 |
 | Flexion moment | 4.363 N m | 60 |
 | Nij (NTE) | 0.282 | 75.7 |

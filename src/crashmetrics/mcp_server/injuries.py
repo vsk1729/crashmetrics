@@ -297,17 +297,26 @@ class InjuryTools:
             dummy=dummy,
             oc_distance=distance,
         )
-        rows = [
-            (label, f"{p.value:.4g} {unit}", f"{p.time_ms:.4g}" if p.value else "")
-            for label, p, unit in (
-                ("Shear Fx, positive", peaks.shear_positive, "N"),
-                ("Shear Fx, negative", peaks.shear_negative, "N"),
-                ("Tension", peaks.tension, "N"),
-                ("Compression", peaks.compression, "N"),
-                ("Extension moment", peaks.extension_moment, "N m"),
-                ("Flexion moment", peaks.flexion_moment, "N m"),
-            )
-        ]
+        rows = []
+        for names, pair, unit in (
+            (
+                ("Shear Fx, positive", "Shear Fx, negative"),
+                (peaks.shear_positive, peaks.shear_negative),
+                "N",
+            ),
+            (("Tension", "Compression"), (peaks.tension, peaks.compression), "N"),
+            (
+                ("Extension moment", "Flexion moment"),
+                (peaks.extension_moment, peaks.flexion_moment),
+                "N m",
+            ),
+        ):
+            # Under 1 % of the other direction it is filter ringing: a time
+            # would say nothing.
+            least = 0.01 * max(p.value for p in pair)
+            for label, p in zip(names, pair, strict=True):
+                at = f"{p.time_ms:.4g}" if p.value > least else "-"
+                rows.append((label, f"{p.value:.4g} {unit}", at))
         rows.append((f"Nij ({n.category})", f"{n.value:.3g}", f"{n.time * 1000:.4g}"))
         tension, compression = FMVSS208_NECK_FORCE_LIMITS[dummy]
         us = [
