@@ -82,6 +82,26 @@ TOOLS = (
     ),
     ToolInfo("head_injury", "HIC, 3 ms clip and peak of a head", "the injury values"),
     ToolInfo(
+        "neck_injury",
+        "Neck forces, moments and Nij of a dummy",
+        "channel names, the injury values, pass or fail per limit",
+    ),
+    ToolInfo(
+        "chest_injury",
+        "Chest deflection, VC, 3 ms clip and CTI of a dummy",
+        "channel names, the injury values, pass or fail per limit",
+    ),
+    ToolInfo(
+        "leg_injury",
+        "Femur, tibia and knee of a dummy",
+        "channel names, the injury values, pass or fail per limit",
+    ),
+    ToolInfo(
+        "whiplash_injury",
+        "NIC and Nkm of a rear impact",
+        "channel names, the injury values",
+    ),
+    ToolInfo(
         "crash_pulse",
         "OLC, delta-V and crush of a vehicle pulse",
         "the pulse values",
@@ -127,7 +147,27 @@ TOOLS = (
         "pass or fail per limit",
     ),
     ToolInfo(
+        "check_un_r135_01_occupant",
+        "UN R135 (01 series) pole side impact limits",
+        "pass or fail per limit",
+    ),
+    ToolInfo(
+        "check_un_r14_09_anchorages",
+        "UN R14 (09 series) seat belt anchorage test",
+        "channel names, forces and times, pass or fail per limit",
+    ),
+    ToolInfo(
+        "check_un_r17_08_seat",
+        "UN R17 (08 series) seat and head restraint strength",
+        "channel names, the values, pass or fail per limit",
+    ),
+    ToolInfo(
         "check_ais_100_flexpli", "AIS-100 Flex-PLI limits", "pass or fail per limit"
+    ),
+    ToolInfo(
+        "check_ais_100_rev1_headform",
+        "AIS-100 Rev.1 pedestrian headform limits",
+        "pass or fail per limit",
     ),
 )
 """Every tool, with what its answer sends. The documentation shows this list."""

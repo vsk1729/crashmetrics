@@ -64,7 +64,7 @@ curve. How to make yours: [the report guide](guides/html-report.md).
 | HTML report | One command, one offline HTML file per run with every chart, pictures of the crash, HIC against the limits, intrusion map and the comparison with a baseline; `crashmetrics-report` | [HTML report](guides/html-report.md) |
 | Test vs CAE | ISO/TS 18571 rating and grade, corridor and cross-correlation (CC) rating, peak, timing and RMSE errors | [Test-versus-CAE correlation](guides/test-cae-correlation.md) |
 | Analytics and ML | Batch runs into tables; signal shape features, criteria and design parameters per run as a training set; DOE sampling, margins as targets, sensitivity ranking, probabilistic star ratings | [Batch and analytics](guides/batch-analytics.md), [ML features](guides/ml-features.md), [DOE and sensitivity](guides/doe-sensitivity.md) |
-| AI assistants (MCP) ⚠️ **data goes to AI server** | Ask Claude Desktop, Claude Code, VS Code, Cursor and others about your runs in plain words: 26 tools that read only the folders you share; a log of everything sent; `crashmetrics-mcp` | [Ask an AI](guides/mcp-server.md) |
+| AI assistants (MCP) ⚠️ **data goes to AI server** | Ask Claude Desktop, Claude Code, VS Code, Cursor and others about your runs in plain words: 34 tools that read only the folders you share; a log of everything sent; `crashmetrics-mcp` | [Ask an AI](guides/mcp-server.md) |
 
 ## A first taste
 

@@ -27,6 +27,22 @@ ChannelName = Annotated[
         "list_channels gives both"
     ),
 ]
+SignedChannel = Annotated[
+    str,
+    Field(
+        description="Channel as in list_channels ('secforc z_force 1' or a test code); "
+        "'-' before it reverses its sign. Empty: found by its code in an ISO-MME test"
+    ),
+]
+CurveName = Annotated[str, Field(description="'<output> <channel> <ID>'")]
+Position = Annotated[
+    str,
+    Field(
+        description="Seat of the dummy in an ISO-MME test: 1 driver, 3 front "
+        "passenger. Only for channels that are not given",
+        pattern="^[0-9]$",
+    ),
+]
 UnitSystem = Literal["mm-ms-kg", "mm-s-t", "mm-s-kg", "m-s-kg"]
 Units = Annotated[
     UnitSystem,

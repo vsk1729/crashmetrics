@@ -67,6 +67,7 @@ outputs need more than a name:
 | sleout | `slave` and `master` become `surfa_energy` and `surfb_energy`; binout has master values only for two-sided contacts, so single-sided contacts get 0; the totals become `totals` |
 | spcforc | Forces per node (a node in several constraint sets: added up, as in the ASCII file), resultants as `totals` |
 | deforc | Rotational springs (`irot` in the metadata) get the ASCII names `x_moment` ... `resultant_moment` and `relative_rotation`; translational springs `change_in_length` for `displacement` |
+| sbtout | Belts, slip rings and retractors have ID lists of their own in the metadata; values are placed by them |
 | swforc | `failure_time` is 1e16 while a weld holds and a negative or zero value after it fails, so it is not a time: NaN, as in the ASCII file; the failure state comes from `failure` |
 | jntforc | binout splits it by joint type (`jntforc/type0` ...); `output("jntforc")` combines them when their times agree |
 | elout, ncforc, rbdout | Entity IDs are stored with each state and may change; values are placed by ID |

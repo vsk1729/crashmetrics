@@ -49,6 +49,10 @@ async def main():
                   other="crash-demo/runs/loop1",
                   other_channel="nodout x_acceleration 2001",
                   scale=101.97, cfc=60, end_ms=100)
+        await ask(ai, "Neck of the passenger in the test?", "neck_injury",
+                  source="crash-demo/tests/FRONTAL1", position="3")
+        await ask(ai, "And the right leg?", "leg_injury",
+                  source="crash-demo/tests/FRONTAL1", position="3", leg="right")
         await ask(ai, "Read a file I did not share.", "deck_summary",
                   deck="../private/new_car.k")
 

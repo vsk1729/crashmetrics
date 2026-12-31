@@ -6,6 +6,25 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- MCP server (DATA GOES TO AI SERVER): eight new tools, 34 in all.
+  - Dummy injuries from the curves of a run or an ISO-MME test:
+    `neck_injury` (forces, moments, Nij, UN R94 force-duration limits, FMVSS
+    208), `chest_injury` (deflection, VC, 3 ms clip, CTI), `leg_injury`
+    (femur, tibia index, knee slider) and `whiplash_injury` (NIC, Nkm).
+    Units are converted, channels filtered, and the signs assumed are part
+    of every answer.
+  - Regulations: `check_un_r135_01_occupant`, `check_un_r14_09_anchorages`,
+    `check_un_r17_08_seat` and `check_ais_100_rev1_headform`.
+
+### Fixed
+
+- binout: `sbtout` (belts, slip rings, retractors) came back without its
+  values, because its IDs are stored in another place than those of other
+  outputs.
+- MCP `list_channels` did not list `jntforc` of a binout.
+
 ## [0.26.2] - 2027-01-01
 
 ### Fixed

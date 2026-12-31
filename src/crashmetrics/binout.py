@@ -884,6 +884,16 @@ _ROTATIONAL = {
 them)."""
 
 
+_SEATBELT_IDS = {
+    "belt_force": "belt_ids",
+    "belt_length": "belt_ids",
+    "ring_slip": "slipring_ids",
+    "retractor_pull_out": "retractor_ids",
+    "retractor_force": "retractor_ids",
+}
+"""sbtout variable -> the IDs in the metadata that it belongs to."""
+
+
 def _place(
     kind: str,
     name: str,
@@ -952,6 +962,10 @@ def _place(
         if ids is not None and len(v) == len(ids):
             return [(name, ids, v, True)]
         return []
+    if kind == "sbtout":  # belts, slip rings and retractors have their own IDs
+        own = np.asarray(meta.get(_SEATBELT_IDS.get(name, ""), ()), dtype=np.int64)
+        if len(own) and len(v) == len(own):
+            return [(name, own, v, False)]
     if ids is not None and len(ids) and len(v) == len(ids):
         return [(name, ids, v, False)]
     if len(v) == 1:

@@ -12,18 +12,16 @@ import os
 import re
 from collections import OrderedDict
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Any, Literal, TypeVar
 
 import numpy as np
-from numpy.typing import NDArray
 from pydantic import Field
 
 from crashmetrics import d3plot as d3
 from crashmetrics import deck as dk
 from crashmetrics import loadpath, quality, spotweld
-from crashmetrics._runs import LONGEST, check_length, filtered, unit_warning
+from crashmetrics._runs import LONGEST, check_length, filtered
 from crashmetrics.binout import find_binout, read_binout
 from crashmetrics.bncap import (
     PROTOCOL,
@@ -53,6 +51,7 @@ from crashmetrics.materials.keyword import (
     read_keyword,
 )
 from crashmetrics.materials.library import card_summary, summary_markdown
+from crashmetrics.mcp_server._common import FloatArray, _Signal, _table, _unit_note
 from crashmetrics.mcp_server.access import SharedFolders
 from crashmetrics.mcp_server.arguments import (
     Cfc,
@@ -69,6 +68,7 @@ from crashmetrics.mcp_server.arguments import (
     Units,
     UnitSystem,
 )
+from crashmetrics.mcp_server.injuries import InjuryTools, _node_path
 from crashmetrics.mcp_server.label import NOTICE
 from crashmetrics.node_results import head_from_nodout, pulse_from_nodout
 from crashmetrics.pedestrian.ais100 import check_flexpli
@@ -76,7 +76,6 @@ from crashmetrics.signals import resultant
 
 __all__ = ["CrashTools"]
 
-FloatArray = NDArray[np.float64]
 T = TypeVar("T")
 
 # --- Helpers ------------------------------------------------------------------
@@ -120,21 +119,6 @@ class _Recent:
         return fresh
 
 
-@dataclass(frozen=True)
-class _Signal:
-    name: str
-    time: FloatArray
-    """s"""
-    values: FloatArray
-    unit: str
-    note: str = ""
-
-
-def _table(head: Sequence[str], rows: Iterable[Sequence[object]]) -> str:
-    lines = [head, ["---"] * len(head), *rows]
-    return "\n".join("| " + " | ".join(str(c) for c in row) + " |" for row in lines)
-
-
 def _parts(parts: Sequence[int | str] | None) -> list[int | str] | None:
     """Part numbers may come as text."""
     if not parts:
@@ -144,12 +128,6 @@ def _parts(parts: Sequence[int | str] | None) -> list[int | str] | None:
 
 def _more(count: int, shown: int) -> list[str]:
     return [f"... {count - shown} more"] if count > shown else []
-
-
-def _unit_note(end_time: float, unit_system: str) -> str:
-    """The unit system used, or a warning when the end time does not fit it."""
-    warning = unit_warning(end_time, unit_system)
-    return f"CHECK THE UNITS: {warning}" if warning else f"Unit system: {unit_system}."
 
 
 def _outputs(names: Iterable[str]) -> list[str]:
@@ -207,7 +185,7 @@ def _points_table(result: TestResult) -> str:
 # --- The tools ----------------------------------------------------------------
 
 
-class CrashTools:
+class CrashTools(InjuryTools):
     """The tools, for the files of some shared folders.
 
     Parameters
@@ -588,6 +566,10 @@ class CrashTools:
 
         return self._outputs_read.get((folder, kind), read)
 
+    def _coordinates(self, run: str, node: int, unit_system: str) -> Any:
+        nodes = self._output(self.folders.run(run), "nodout")
+        return _node_path(nodes, node, unit_system)
+
     def _test(self, source: str) -> IsoMmeTest | None:
         """The ISO-MME test of a name, or None if it is not one."""
         path = self.folders.find(source)
@@ -652,7 +634,8 @@ class CrashTools:
         values = np.asarray(c.values, dtype=float)
         ok = np.isfinite(values)
         name = f"{c.code} {c.name}".strip()
-        return _Signal(name, np.asarray(c.time, dtype=float)[ok], values[ok], c.unit)
+        time = np.asarray(c.time, dtype=float)[ok]
+        return _Signal(name, time, values[ok], c.unit, cfc=c.cfc)
 
     def list_channels(
         self,
@@ -666,8 +649,8 @@ class CrashTools:
         ] = "",
     ) -> str:
         """List what a run's time history outputs or a dummy test (ISO-MME) contain:
-        channel names, entity IDs and titles, for channel_values, compare_channels,
-        head_injury and crash_pulse."""
+        channel names, entity IDs and titles, for channel_values, compare_channels
+        and the injury tools."""
         test = self._test(source)
         if test is not None:
             rows = [
@@ -683,7 +666,8 @@ class CrashTools:
             binout = find_binout(folder)
             if binout:
                 with read_binout(binout) as b:
-                    have = sorted({*have, *(k for k in b.branches if k in KINDS)})
+                    main = (k.split("/")[0] for k in b.branches)  # jntforc/type0
+                    have = sorted({*have, *(k for k in main if k in KINDS)})
             if not have:
                 return f"{self.folders.show(folder)} has no time history output."
             return (
@@ -1159,8 +1143,8 @@ class CrashTools:
         knee_slider_mm: float | None = None,
     ) -> str:
         """Check injury values of a Hybrid III against the limits of UN R94 (AIS-098 in
-        India). Values that are not given are reported as not assessed; neck and femur
-        forces need their curves and are not checked here."""
+        India). Values that are not given are reported as not assessed. Neck and femur
+        forces need their curves: neck_injury and leg_injury check them."""
         return check_r94_occupant(
             hpc=hpc,
             head_a3ms=head_a3ms_g,

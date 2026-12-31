@@ -1,4 +1,4 @@
-26 tools, for example:
+34 tools, for example:
   deck_summary: Parts, mass and centre of gravity of a deck [DATA GOES TO AI SERVER]
   check_deck: Check a deck before the run [DATA GOES TO AI SERVER]
   deck_load_case: Load case and outputs of a deck [DATA GOES TO AI SERVER]
@@ -121,6 +121,69 @@ Unit system: mm-ms-kg.
 
 [DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
 
+>>> Neck of the passenger in the test?
+    [neck_injury]
+
+Upper neck, Hybrid III 50th
+Fx: 13NECKUP00H3FOXP
+Fz: 13NECKUP00H3FOZP
+My: 13NECKUP00H3MOYP
+
+| Result | Value | At ms |
+| --- | --- | --- |
+| Shear Fx, positive | 0.3189 N | 90.2 |
+| Shear Fx, negative | 576 N | 72.5 |
+| Tension | 1512 N | 75 |
+| Compression | 0.7324 N | 54.8 |
+| Extension moment | 8.193 N m | 76.7 |
+| Flexion moment | 4.363 N m | 60 |
+| Nij (NTE) | 0.282 | 75.7 |
+
+| Limit | Value | Allowed | Used | Verdict |
+| --- | --- | --- | --- | --- |
+| FMVSS 208: Nij | 0.282 | <= 1 | 28% | ok |
+| FMVSS 208: tension, N | 1512 | <= 4170 | 36% | ok |
+| FMVSS 208: compression, N | 0.7324 | <= 4000 | 0% | ok |
+
+| Limit | Value | Allowed | Used | Verdict |
+| --- | --- | --- | --- | --- |
+| UN R94 (occupant): neck_tension | 1512 N | 3.3 kN at 0, 2.9 kN at 35, 1.1 kN at 60 ms; peak shown | 46% | ok |
+| UN R94 (occupant): neck_shear | 576 N | 3.1 kN at 0, 1.5 kN at 25-35, 1.1 kN at 45 ms; peak shown | 21% | ok |
+| UN R94 (occupant): neck_extension | 8.193 N m | <= 57 N m | 14% | ok |
+
+Signs assumed (SAE J211): Fx + head pushed to the rear against the chest, Fz + tension, My + flexion (chin to chest). Reverse a channel with '-' before its name.
+Filters: forces CFC 1000, moment and Nij CFC 600. Moments at the occipital condyle.
+
+[DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
+
+>>> And the right leg?
+    [leg_injury]
+
+Right leg, Hybrid III 50th
+Channel: 13FEMRRI00H3FOZP
+Channel: 13TIBIRIUPH3FOZP
+Channel: 13TIBIRIUPH3MOXP
+Channel: 13TIBIRIUPH3MOYP
+Channel: 13KNSLRI00H3DSXP
+
+| Result | Value | At ms |
+| --- | --- | --- |
+| Femur compression | 2074 N | 47.5 |
+| Tibia index upper | 0.279 | 47.5 |
+| Tibia compression upper | 1685 N | 47.5 |
+| Knee slider | 1.944 mm | 47.5 |
+
+| Limit | Value | Allowed | Used | Verdict |
+| --- | --- | --- | --- | --- |
+| UN R94 (occupant): femur_right | 2074 N | 9.07 kN at 0, 7.58 kN from 10 ms; peak shown | 24% | ok |
+| UN R94 (occupant): tibia_compression | 1685 N | <= 8000 N | 21% | ok |
+| UN R94 (occupant): tibia_index | 0.2791 | <= 1.3 | 21% | ok |
+| UN R94 (occupant): knee_slider | 1.944 mm | <= 15 mm | 13% | ok |
+
+Signs assumed: compression and knee slider negative. Reverse a channel with '-' before its name. Filters: forces and moments CFC 600, knee CFC 180. Tibia index with 225 N m and 35900 N.
+
+[DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
+
 >>> Read a file I did not share.
     [deck_summary]
 
@@ -128,4 +191,4 @@ Error executing tool deck_summary: '../private/new_car.k' is not in the shared f
 
 [DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
 
-The log keeps all 7 answers, word for word.
+The log keeps all 9 answers, word for word.

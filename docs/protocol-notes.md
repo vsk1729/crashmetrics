@@ -322,7 +322,7 @@ are checked.
 | `sleout` totals | LS-DYNA's printed summary | Kept as printed in `totals`; force transducer contacts are not in them | Sum `data` yourself |
 | `spcforc` | A node can appear in several constraint sets | Its forces are added up per state | |
 | `swforc` | Trailing columns depend on the weld type | Length, resultant moment and torsion read for spotweld beams, solids and assemblies only; `failure` is 1.0 when printed as `failure` | |
-| ⚠️ `rwforc`, `sbtout`, `jntforc`, `rbdout` | No public real file with data was found | Written to the layout of LS-DYNA's l2a converter | Please report a file that is not read correctly |
+| ⚠️ `sbtout`, `jntforc`, `rbdout` as text | No public real text file with data was found | Written to the layout of LS-DYNA's l2a converter | Please report a file that is not read correctly |
 
 ## Load paths and energy (matsum, secforc)
 
@@ -478,7 +478,11 @@ The tools call the functions above; these choices are their own.
 | Topic | Choice |
 | --- | --- |
 | ⚠️ Bharat NCAP from peak values | Neck shear, neck tension and femur force are scored from curves of force against duration. `bharat_ncap_2023_score` gets only their peaks and scores them as reached for an instant, the best case for these criteria; the answer says so. `bharat_ncap_2023_frontal_test` uses the full curves of a test |
-| UN R94 from values | Neck and femur forces need their curves and are reported as not assessed |
+| UN R94 from values | Neck and femur forces need their curves and are reported as not assessed; `neck_injury` and `leg_injury` check them |
+| Neck, chest and leg injury | Each channel resampled to at least 10 kHz and filtered: neck forces CFC 1000, neck moment and everything in Nij CFC 600, femur and tibia CFC 600, chest deflection, chest acceleration and knee CFC 180. Test channels with a filter class in their code are taken as filtered. The neck moment is moved to the occipital condyle (17.78 mm) unless `at_condyle` is set |
+| Signs | Those of SAE J211 as this package uses them; every answer states them and warns when most of a chest, femur, tibia or knee channel lies on the other side |
+| ⚠️ Whiplash | NIC with CFC 60 accelerations, Nkm with CFC 1000 force and CFC 600 moment, to `end_ms`; criteria only, no points |
+| UN R14, UN R17 | Magnitudes of the forces and moments, not filtered; seat deceleration CFC 60, headform CFC 600 |
 | Head injury | Each axis resampled to at least 10 kHz and filtered with CFC 1000, then the resultant; ISO-MME channels with a filter class in their code are taken as filtered. Output intervals above 0.1 ms give a warning |
 | Crash pulse | Along the axis of the node's highest initial velocity, CFC 60 unless asked otherwise |
 | Unit system of a run | mm-ms-kg unless given; an end time below 1 in a millisecond system, or above 5 in a second system, gives a warning |

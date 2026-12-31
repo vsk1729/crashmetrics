@@ -95,6 +95,23 @@ CALLS = {
     "bharat_ncap_2023_frontal_test": {"test": TEST, "driver_pedal_rearward_mm": 60},
     "check_un_r94_occupant": {"hpc": 700, "chest_compression_mm": 45},
     "check_un_r95_occupant": {"hpc": 700, "rib_deflection_mm": 35},
+    "neck_injury": {"source": TEST},
+    "chest_injury": {"source": TEST},
+    "leg_injury": {"source": TEST, "leg": "right"},
+    "whiplash_injury": {
+        "source": RUN1, "t1_ax": "nodout x_acceleration 2001",
+        "head_ax": "nodout x_acceleration 1001",
+    },
+    "check_un_r135_01_occupant": {"hic36": 700, "pubic_force_n": 3500},
+    "check_un_r14_09_anchorages": {
+        "run": RUN1,
+        "forces": {"torso": "secforc x_force 11", "lower": "secforc x_force 12"},
+    },
+    "check_un_r17_08_seat": {
+        "source": RUN1, "test": "deceleration",
+        "acceleration": "nodout x_acceleration 2001",
+    },
+    "check_ais_100_rev1_headform": {"hic1000_zone": [640, 980]},
     "check_ais_100_flexpli": {
         "tibia_moment_nm": 300, "mcl_mm": 23, "acl_mm": 6, "pcl_mm": 5,
     },
@@ -147,7 +164,7 @@ def test_every_tool_is_listed_and_labelled(demo):
 
     listed, prompts, resource = asyncio.run(look())
     assert [t.name for t in listed] == [t.name for t in TOOLS]
-    methods = {n for n in vars(CrashTools) if not n.startswith("_")}
+    methods = {n for n in dir(CrashTools) if not n.startswith("_")}
     assert methods == {t.name for t in TOOLS} == set(CALLS)
     for tool, info in zip(listed, TOOLS, strict=True):
         assert tool.title == f"{info.title} [{LABEL}]"
