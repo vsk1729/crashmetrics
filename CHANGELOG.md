@@ -6,6 +6,23 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+False errors of the deck check, found with public decks:
+
+- `*DATABASE_CROSS_SECTION_SET`: the solid and shell sets were taken for each
+  other, so a correct deck failed with "Missing shell sets".
+- `*ELEMENT_SEATBELT_RETRACTOR`, `_SLIPRING`, `_PRETENSIONER`, `_SENSOR` and
+  `_ACCELEROMETER` were read as belt elements, which gave duplicate elements
+  and missing nodes. The accelerometers now have their own layout and their
+  nodes are checked; the others are kept unchanged and listed as not
+  interpreted. The same holds for `*ELEMENT_DISCRETE_SPHERE`,
+  `*ELEMENT_BEAM_PULLEY` and `_SOURCE`, and the NURBS patches.
+- Mass scaling in an implicit run (`*CONTROL_IMPLICIT_GENERAL` IMFLAG 1): the
+  check and `time_steps` no longer report added mass, because DT2MS is not
+  used there. `TimeStepEstimate.implicit` says so. Runs with an explicit
+  phase are checked as before.
+
 ## [0.26.1] - 2026-12-30
 
 ### Fixed

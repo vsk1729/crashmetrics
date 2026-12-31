@@ -76,13 +76,17 @@ segments) and `curves` (with their scale factors and offsets).
 | Parts | `*PART` (`_INERTIA`, `_CONTACT`, `_PRINT`), `*PART_COMPOSITE` |
 | Sections | `*SECTION_SHELL`, `_SOLID`, `_TSHELL`, `_BEAM`, `_DISCRETE`, `_SEATBELT` |
 | Materials | Every `*MAT_...` (ID, density; elastic constants of the common crash materials; `*MAT_024` / `*MAT_123` curves), `*MAT_ADD_...`, `*MAT_THERMAL_...`, `*EOS_...`, `*HOURGLASS` |
-| Mesh | `*NODE`, `*ELEMENT_...`, `*ELEMENT_MASS...`, `*ELEMENT_INERTIA`, `*SET_...` |
+| Mesh | `*NODE`, `*ELEMENT_...`, `*ELEMENT_MASS...`, `*ELEMENT_INERTIA`, `*ELEMENT_SEATBELT_ACCELEROMETER`, `*SET_...` |
 | Contacts | `*CONTACT_...` with `_ID` / `_TITLE` and `_MPP` cards |
 | Connections | `*CONSTRAINED_SPOTWELD`, `_NODAL_RIGID_BODY`, `_EXTRA_NODES`, `_RIGID_BODIES`, `_INTERPOLATION_SPOTWELD` |
 | Load case | `*INITIAL_VELOCITY...`, `*RIGIDWALL_PLANAR...` and others, `*BOUNDARY_SPC`, `*BOUNDARY_PRESCRIBED_MOTION`, `*LOAD_BODY` |
 | Controls | `*CONTROL_TERMINATION`, `_TIMESTEP`, `_ENERGY`, `_HOURGLASS`, `_SHELL`, `_SOLID`, `_CONTACT`, `_ACCURACY`, `_BULK_VISCOSITY`, `_OUTPUT`, `_UNITS`, `_IMPLICIT_GENERAL`, `_DYNAMIC_RELAXATION` |
 | Outputs | `*DATABASE_` ASCII files (glstat, matsum, nodout, secforc, rcforc ...), `_BINARY_...`, `_HISTORY_...`, `_CROSS_SECTION_...` |
 | Definitions | `*DEFINE_CURVE`, `_TABLE`, `_COORDINATE_...`, `_VECTOR`, `_BOX`, `_TRANSFORMATION` |
+
+Belt retractors, slip rings, pretensioners and sensors, discrete spheres,
+beam pulleys and sources, and NURBS patches are kept unchanged but not
+interpreted.
 
 ## 2. Model table and time step
 
@@ -106,6 +110,10 @@ Rigid parts, cohesive elements, second-order solids (10-node
 tetrahedra, 20- and 27-node hexahedra) and materials whose elastic
 constants are not read here are counted as not estimated.
 
+In an implicit run (`*CONTROL_IMPLICIT_GENERAL` IMFLAG 1) this explicit
+step does not limit the run and mass scaling is not used, so no added mass
+is reported.
+
 The mass of second-order solids is that of their corner nodes, exact
 when the edges are straight.
 
@@ -124,7 +132,7 @@ when the edges are straight.
 | Model | Free nodes | Info only |
 | Contacts | Contacts, parts in a contact | Warns without any contact, and for deformable parts in no part or part-set contact (info only when other contacts use segment or node sets) |
 | Contacts | Spot welds | Warns when weld elements (`*MAT_100` parts) have no tied or spot weld contact |
-| Time step | Smallest step, mass scaling | Info; mass scaling warns above 5 % added mass (`mass_scaling_limit=`) |
+| Time step | Smallest step, mass scaling | Info; mass scaling warns above 5 % added mass (`mass_scaling_limit=`), not in an implicit run |
 | Unused | Sections, materials, curves, sets | Info only |
 
 ## 4. Load case and outputs
