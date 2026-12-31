@@ -540,6 +540,17 @@ def _ids_card(ref: str, width: int = 10) -> str:
     return " ".join(f"id{i}:i:{ref}/{width}" for i in range(1, 9))
 
 
+_NOT_ELEMENTS = {
+    "SEATBELT": ("ACCELEROMETER", "PRETENSIONER", "RETRACTOR", "SENSOR", "SLIPRING"),
+    "DISCRETE": ("SPHERE",),
+    "BEAM": ("PULLEY", "SOURCE"),
+    "SHELL": ("NURBS", "SOURCE"),
+    "SOLID": ("NURBS",),
+}
+"""``*ELEMENT_<kind>_<word>`` keywords with cards of their own: they do not
+define elements of that kind, and their IDs are counted apart."""
+
+
 def spec_for(keyword: str) -> tuple[Spec | None, str, str, frozenset[str]]:
     """(spec, family, subtype, options) of a keyword name (without ``*``);
     spec is None for keywords that are read by special readers or not
@@ -618,6 +629,20 @@ def spec_for(keyword: str) -> tuple[Spec | None, str, str, frozenset[str]]:
             "",
             frozenset(parts[1:]),
         )
+
+    # Belt accelerometers, retractors and others that are no finite elements
+    if (
+        parts[0] == "ELEMENT"
+        and len(parts) > 2
+        and parts[2] in _NOT_ELEMENTS.get(parts[1], ())
+    ):
+        sp_ = None
+        if parts[1:] == ["SEATBELT", "ACCELEROMETER"]:
+            sp_ = spec(
+                "sbacid:i nid1:i:node nid2:i:node nid3:i:node igrav:i intopt:i mass",
+                repeat=True,
+            )
+        return sp_, "ELEMENT_DEVICE", "_".join(parts[1:]), frozenset()
 
     # Sets
     if parts[0] == "SET" and len(parts) > 1 and parts[1] in _SETS:
@@ -914,8 +939,8 @@ def spec_for(keyword: str) -> tuple[Spec | None, str, str, frozenset[str]]:
             if parts[3] == "SET":
                 return (
                     spec(
-                        "nsid:i:set_node hsid:i:set_shell bsid:i:set_beam"
-                        " ssid:i:set_solid tsid:i:set_tshell dsid:i:set_discrete"
+                        "nsid:i:set_node hsid:i:set_solid bsid:i:set_beam"
+                        " ssid:i:set_shell tsid:i:set_tshell dsid:i:set_discrete"
                         " id:i itype:i",
                         id_card="csid:i title:s/70",
                         repeat=True,

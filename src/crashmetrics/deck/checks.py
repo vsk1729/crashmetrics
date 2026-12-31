@@ -481,7 +481,16 @@ def check_deck(
                 ),
             )
         )
-        if ts.dt2ms < 0 and ts.model_mass:
+        if ts.dt2ms and ts.implicit:
+            add(
+                DeckCheck(
+                    "Time step",
+                    "Mass scaling",
+                    "INFO",
+                    "not used: the run is implicit, so DT2MS adds no mass",
+                )
+            )
+        elif ts.dt2ms < 0 and ts.model_mass:
             share = 100 * ts.added_mass / ts.model_mass
             add(
                 DeckCheck(

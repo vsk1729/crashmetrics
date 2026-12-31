@@ -730,6 +730,9 @@ class TimeStepEstimate:
     """Reason -> number of elements without an estimate (rigid, no elastic
     constants known here, ...)."""
     unit_system: str | None = None
+    implicit: bool = False
+    """The whole run is implicit (``*CONTROL_IMPLICIT_GENERAL`` IMFLAG 1):
+    its step does not depend on the elements, and mass scaling adds nothing."""
 
     @property
     def dt(self) -> float:
@@ -748,7 +751,12 @@ class TimeStepEstimate:
             f"{e.length:.3g}"
             for e in self.smallest[:top]
         ]
-        if self.dt2ms < 0:
+        if self.implicit:
+            lines.append(
+                "The run is implicit: this explicit time step does not limit it"
+                + (", and mass scaling (DT2MS) is not used" if self.dt2ms else "")
+            )
+        elif self.dt2ms < 0:
             share = (
                 100 * self.added_mass / self.model_mass if self.model_mass else math.nan
             )
@@ -809,6 +817,9 @@ def time_steps(
     tssfac = (ctrl.get("tssfac") if ctrl is not None else 0.0) or 0.9
     isdo = ctrl.get("isdo", 0) if ctrl is not None else 0
     dt2ms = ctrl.get("dt2ms", 0.0) if ctrl is not None else 0.0
+    # Other flags (2, 4, 5, 6, a curve) have explicit phases.
+    flags = [r.get("imflag", 0) for r in deck.records("CONTROL_IMPLICIT_GENERAL")]
+    implicit = bool(flags) and all(flag == 1 for flag in flags)
     nd = nodes(deck)
     els = elements(deck)
     mats = _materials(deck)
@@ -893,7 +904,7 @@ def time_steps(
     for v, _, _, pid, _, _ in rows:
         by_part.setdefault(pid, v)
     added = 0.0
-    if dt2ms < 0:
+    if dt2ms < 0 and not implicit:
         target = abs(dt2ms) * tssfac
         added = sum(
             m * ((target / v) ** 2 - 1) for v, _, _, _, _, m in rows if 0 < v < target
@@ -908,4 +919,5 @@ def time_steps(
         model_mass,
         dict(skipped),
         unit_system or guess_units(deck),
+        implicit,
     )

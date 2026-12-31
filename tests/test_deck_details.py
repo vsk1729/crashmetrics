@@ -645,3 +645,82 @@ def test_variants_of_an_edited_deck(tmp_path):
     dk.set_end_time(deck, 1.0)
     with pytest.raises(ValueError, match="unsaved edits"):
         dk.write_variants(deck, (["t"], [[1.0]]), tmp_path)
+
+
+# --------------------------------------------------------------------------
+# False errors found with public decks
+
+
+@pytest.mark.parametrize("field, keyword, word", [
+    (1, "SET_SOLID", "solid"), (2, "SET_BEAM", "beam"), (3, "SET_SHELL_LIST", "shell"),
+    (4, "SET_TSHELL", "tshell"), (5, "SET_DISCRETE", "discrete"),
+])
+def test_cross_section_set_fields(field, keyword, word):
+    """NSID HSID BSID SSID TSID DSID: H is for the solids (hexahedra)."""
+    ids = [1, 0, 0, 0, 0, 0]
+    ids[field] = 5
+    section = (f"*DATABASE_CROSS_SECTION_SET_ID\n{f10(1)}neck\n{f10(*ids)}\n"
+               f"*SET_NODE_LIST\n{f10(1)}\n{f10(1, 2)}\n")
+    good = parse(f"{MODEL}{section}*{keyword}\n{f10(5)}\n{f10(1)}\n")
+    names = {c.name for c in dk.check_deck(good).checks}
+    assert not {n for n in names if n.startswith("Missing") and "sets" in n}
+    bad = [c for c in dk.check_deck(parse(MODEL + section)).checks
+           if c.name.startswith("Missing") and "sets" in c.name]
+    assert [c.status for c in bad] == ["FAIL"]
+    assert f"Missing {word}" in bad[0].name
+
+
+BELT = (
+    f"*ELEMENT_SEATBELT\n{f8(1, 1, 1, 2)}\n"
+    f"*ELEMENT_SEATBELT_RETRACTOR\n{f10(1, 1, 1, 1)}\n{f10(0.0, 0.0, 7, 8, 0.0)}\n"
+    f"*ELEMENT_SEATBELT_SLIPRING\n{f10(1, 1, 2, 0.2, 3)}\n"
+    f"*ELEMENT_SEATBELT_PRETENSIONER\n{f10(1, 1, 1)}\n{f10(1, 0.0, 9)}\n"
+    f"*ELEMENT_SEATBELT_SENSOR\n{f10(1, 3)}\n{f10(5.0)}\n"
+)
+
+
+def test_belt_devices_are_not_belt_elements():
+    deck = parse(MODEL + BELT)
+    assert dk.elements(deck)["seatbelt"].ids.tolist() == [1]
+    assert not deck.notes
+    report = dk.check_deck(deck)
+    assert not [c.name for c in report.checks if c.status == "FAIL"]
+    assert set(deck.info.unknown) == {
+        f"ELEMENT_SEATBELT_{n}"
+        for n in ("RETRACTOR", "SLIPRING", "PRETENSIONER", "SENSOR")}
+
+
+def test_accelerometer_nodes():
+    text = MODEL + "*ELEMENT_SEATBELT_ACCELEROMETER\n"
+    deck = parse(text + f"{f10(33377, 1, 2, 3, 1, 1, 0.0)}\n")
+    assert "seatbelt" not in dk.elements(deck) and not deck.notes
+    assert check(deck, "Missing nodes") is None
+    missing = check(parse(text + f"{f10(33377, 1, 2, 99)}\n"), "Missing nodes")
+    assert missing.status == "FAIL" and "99" in " ".join(missing.items)
+
+
+@pytest.mark.parametrize("keyword", [
+    "ELEMENT_DISCRETE_SPHERE_VOLUME", "ELEMENT_BEAM_PULLEY", "ELEMENT_BEAM_SOURCE",
+    "ELEMENT_SHELL_NURBS_PATCH", "ELEMENT_SOLID_NURBS_PATCH"])
+def test_other_element_keywords_are_not_read_as_elements(keyword):
+    deck = parse(f"{MODEL}*{keyword}\n{f10(1, 1, 1, 2)}\n")
+    assert {k: len(e.ids) for k, e in dk.elements(deck).items()} == {"shell": 1}
+    assert keyword in deck.info.unknown and not deck.notes
+
+
+@pytest.mark.parametrize("flags, implicit", [
+    ((1,), True), ((0,), False), ((), False), ((6,), False), ((-7,), False),
+    ((4,), False), ((1, 0), False)])
+def test_no_added_mass_in_an_implicit_run(flags, implicit):
+    """IMFLAG 1 is implicit to the end. The others have explicit phases, in
+    which mass scaling adds mass."""
+    text = MODEL + f"*CONTROL_TIMESTEP\n{f10(0.0, 0.9, 0, 0.0, -1.0)}\n"
+    text += "".join(f"*CONTROL_IMPLICIT_GENERAL\n{f10(i, 0.1)}\n" for i in flags)
+    deck = parse(text)
+    steps, scaling = dk.time_steps(deck), check(deck, "Mass scaling")
+    assert steps.implicit is implicit
+    if implicit:
+        assert steps.added_mass == 0 and scaling.status == "INFO"
+        assert "not used" in steps.summary() and "implicit" in scaling.value
+    else:
+        assert steps.added_mass > PANEL and scaling.status == "WARN"
