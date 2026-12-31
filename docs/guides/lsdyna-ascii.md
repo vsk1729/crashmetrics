@@ -143,7 +143,8 @@ files from 2013 to 2021 converted to ASCII with LS-DYNA's l2a tool (see
 | `nodout`, `secforc` | 36 runs of a helmet study: HIC, BrIC and neck moment recomputed from the arrays read here equal the study's own results to 1e-15 |
 | `nodout`, `rcforc`, `sleout`, `secforc`, `spcforc`, `swforc`, `abstat`, `deforc` | Every value of 21 real files (up to 270 000 values each) compared with a second, independent parser: no difference |
 | `sleout`, `spcforc` | Sum over contacts or nodes against LS-DYNA's printed totals (force transducer contacts are not in the `sleout` totals) |
-| `rwforc`, `sbtout`, `jntforc`, `rbdout` | The layout written by l2a only; no public real file with data was found |
+| `rwforc` | 35 runs of a public honeycomb study ([bilayer-crush-wave](https://github.com/DenyW/bilayer-crush-wave), LS-DYNA R13, CC BY 4.0), checked locally: the peak forces of both walls equal the study's own table |
+| `sbtout`, `jntforc`, `rbdout` | The layout written by l2a only; no public real text file with data was found (from binout: a public Hybrid III run) |
 
 If one of your files is not read correctly, please open an issue with a
 short excerpt.

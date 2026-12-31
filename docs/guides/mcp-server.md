@@ -141,6 +141,11 @@ The question shows the title of the tool, with the label.
 | Where does the energy go, and what changed in loop 2? | `load_paths`, `compare_runs` |
 | Which spot welds fail first? | `spot_welds` |
 | HIC and 3 ms clip of node 1001? | `head_injury` |
+| Neck of the driver in the test: Nij, tension, UN R94? | `neck_injury` |
+| Chest deflection and VC from this spring, and the 3 ms clip? | `list_channels`, `chest_injury` |
+| Femur force and tibia index of the right leg? | `leg_injury` |
+| NIC and Nkm of the whiplash run? | `whiplash_injury` |
+| Is the anchorage load held long enough for UN R14? | `check_un_r14_09_anchorages` |
 | OLC and delta-V at the B-pillar? | `crash_pulse` |
 | How far does the toe board move into the car, relative to the rear floor? | `intrusion` |
 | How well does the CAE pulse match the test? | `list_channels`, `compare_channels` |
@@ -175,6 +180,10 @@ answer.
 | `channel_values` | Peak and curve of a channel | the peak and up to 200 points of the curve |
 | `compare_channels` | Compare two curves (test and CAE) | ratings, peaks and times |
 | `head_injury` | HIC, 3 ms clip and peak of a head | the injury values |
+| `neck_injury` | Neck forces, moments and Nij of a dummy | channel names, the injury values, pass or fail per limit |
+| `chest_injury` | Chest deflection, VC, 3 ms clip and CTI of a dummy | channel names, the injury values, pass or fail per limit |
+| `leg_injury` | Femur, tibia and knee of a dummy | channel names, the injury values, pass or fail per limit |
+| `whiplash_injury` | NIC and Nkm of a rear impact | channel names, the injury values |
 | `crash_pulse` | OLC, delta-V and crush of a vehicle pulse | the pulse values |
 | `d3plot_parts` | Strain, failure and energy per part (d3plot) | part names, strains, failed elements, displacements |
 | `strain_hot_spots` | Places with high plastic strain (d3plot) | part names, element IDs, positions, strains |
@@ -184,7 +193,11 @@ answer.
 | `bharat_ncap_2023_frontal_test` | Bharat NCAP (AIS-197, 2023) frontal points from an ISO-MME test | the injury values and scores |
 | `check_un_r94_occupant` | UN R94 / AIS-098 frontal limits | pass or fail per limit |
 | `check_un_r95_occupant` | UN R95 / AIS-099 side limits | pass or fail per limit |
+| `check_un_r135_01_occupant` | UN R135 (01 series) pole side impact limits | pass or fail per limit |
+| `check_un_r14_09_anchorages` | UN R14 (09 series) seat belt anchorage test | channel names, forces and times, pass or fail per limit |
+| `check_un_r17_08_seat` | UN R17 (08 series) seat and head restraint strength | channel names, the values, pass or fail per limit |
 | `check_ais_100_flexpli` | AIS-100 Flex-PLI limits | pass or fail per limit |
+| `check_ais_100_rev1_headform` | AIS-100 Rev.1 pedestrian headform limits | pass or fail per limit |
 
 Tools that belong to a protocol carry its edition in their name, as the
 functions do.
@@ -198,6 +211,23 @@ the unit system gives a line `CHECK THE UNITS`.
 `nodout x_acceleration 1001` or `secforc x_force 13`; of an ISO-MME test
 by their code. The AI finds them with `list_channels`. Text files and
 binout files both work.
+
+**Dummy injuries.** In an ISO-MME test the Hybrid III channels are found by
+their code: say which seat and leg. In a run you have to say which section,
+spring or node is which: "the upper neck is section 1, the chest spring is
+deforc 27". Two things to check in every answer:
+
+- **Signs.** Each answer says which signs it assumed (SAE J211: tension
+  and flexion positive, femur and tibia compression negative, chest
+  compression positive). A cross section may be the other way round. Say
+  "reverse the neck force", and the AI puts `-` before the channel.
+- **Local axes.** Forces and moments must be in the axes of the dummy
+  part. Give the section or joint a local coordinate system in the deck;
+  the tools do not turn them.
+
+**Seats and belts.** The UN R14 and R17 tools check curves against the
+required loads. Whether a part broke is not in the curves: the AI has to
+ask you.
 
 ## 7. Your data: what is sent, and how to see it
 

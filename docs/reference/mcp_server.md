@@ -33,3 +33,10 @@
     options:
       members:
         - CrashTools
+
+## crashmetrics.mcp_server.injuries
+
+::: crashmetrics.mcp_server.injuries
+    options:
+      members:
+        - InjuryTools

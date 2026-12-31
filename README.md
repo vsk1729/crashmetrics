@@ -85,7 +85,7 @@ your computer; it loads nothing and sends nothing. [The report guide](https://vs
 | HTML report | One command, one offline HTML file per run: findings, main results, events in time, every chart with one time cursor, pictures of the crash, intrusion map, comparison with a baseline; prints to PDF; `crashmetrics-report` | [HTML report](https://vsk1729.github.io/crashmetrics/guides/html-report/) |
 | Test vs CAE | ISO/TS 18571 rating (corridor, phase, magnitude, slope) and grade, corridor and cross-correlation (CC) rating, peak / timing / RMSE / Sprague & Geers / Russell errors | [Test-versus-CAE correlation](https://vsk1729.github.io/crashmetrics/guides/test-cae-correlation/) |
 | Analytics and ML | Batch runs into tables; signal shape features, criteria and design parameters per run as a training set; DOE sampling (Latin hypercube, Halton, Morris) with LS-DYNA parameters; margins to limits as targets; sensitivity ranking (PRCC, Morris); probabilistic star ratings (Monte Carlo) | [Batch and analytics](https://vsk1729.github.io/crashmetrics/guides/batch-analytics/), [ML features](https://vsk1729.github.io/crashmetrics/guides/ml-features/), [DOE and sensitivity](https://vsk1729.github.io/crashmetrics/guides/doe-sensitivity/) |
-| AI assistants (MCP) ⚠️ **data goes to AI server** | An MCP server with 26 tools for Claude Desktop, Claude Code, VS Code, Cursor and others: ask in plain words, crashmetrics calculates; reads only the folders you share and changes nothing; a log of everything sent; demo data; `crashmetrics-mcp` | [Ask an AI](https://vsk1729.github.io/crashmetrics/guides/mcp-server/) |
+| AI assistants (MCP) ⚠️ **data goes to AI server** | An MCP server with 34 tools for Claude Desktop, Claude Code, VS Code, Cursor and others: ask in plain words, crashmetrics calculates; reads only the folders you share and changes nothing; a log of everything sent; demo data; `crashmetrics-mcp` | [Ask an AI](https://vsk1729.github.io/crashmetrics/guides/mcp-server/) |
 
 ## Quick examples
 
@@ -178,6 +178,7 @@ if you ask for one).
 - *Can I trust loop 3?*
 - *Compare loop 2 with loop 1. Which parts and welds cause the change?*
 - *HIC15 and 3 ms clip of the driver's head in loop 1?*
+- *Neck, chest and legs of the driver in the test: which limit is closest?*
 - *How far does the toe board move in, relative to the rear floor?*
 - *How well does the B-pillar pulse of loop 1 match the test?*
 - *How many Bharat NCAP points do I win if chest compression drops from 32 to 28 mm?*
@@ -187,7 +188,7 @@ if you ask for one).
 of every answer, word for word. To stop, remove `crashmetrics` from the
 settings of the app and restart it.
 
-All 26 tools with what each one sends, your own data, unit systems, safety and
+All 34 tools with what each one sends, your own data, unit systems, safety and
 help when it does not start: [the MCP guide](https://vsk1729.github.io/crashmetrics/guides/mcp-server/).
 
 ## Runnable examples
