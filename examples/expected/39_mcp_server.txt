@@ -1,4 +1,4 @@
-34 tools, for example:
+35 tools, for example:
   deck_summary: Parts, mass and centre of gravity of a deck [DATA GOES TO AI SERVER]
   check_deck: Check a deck before the run [DATA GOES TO AI SERVER]
   deck_load_case: Load case and outputs of a deck [DATA GOES TO AI SERVER]
@@ -7,7 +7,8 @@
     [list_files]
 
 Shared folders: crash-demo
-Runs: 3
+Runs: 4
+  crash-demo/runs/failed1: d3hsp, d3plot, glstat, matsum, secforc, sleout, swforc
   crash-demo/runs/loop1: d3hsp, d3plot, glstat, matsum, nodout, rwforc, secforc, sleout, swforc
   crash-demo/runs/loop2: d3hsp, d3plot, glstat, matsum, nodout, rwforc, secforc, sleout, swforc
   crash-demo/runs/loop3: d3hsp, d3plot, glstat, matsum, nodout, rwforc, secforc, sleout, swforc
@@ -81,6 +82,38 @@ Weld failures, crash-demo/runs/loop2: 14, first at 14.5 ms (weld 120001)
 ```
 
 Unit system: mm-ms-kg.
+
+[DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
+
+>>> Why did failed1 stop?
+    [why_run_failed]
+
+crash-demo/runs/failed1: ERROR TERMINATION at time 42 of 100, 42% (cycle 42150)
+
+Cause: Nodes flew away (out-of-range velocities or forces) [stated by LS-DYNA]
+  The calculation became unstable: forces grew from step to step until they were no numbers any more. The nodes named are where it was noticed, often not where it began.
+  "Error 40500 (SOL+500): Node #1200201 has out-of-range velocities" (3 such messages)
+
+Look first at:
+  part 120 (Front rail LH): has 3 nodes named in the messages; its internal energy jumps at the end; its kinetic energy jumps at the end; it controls the time step at the end
+
+What the results show:
+  - The energy ratio leaves 1 at time 41.5 and is 2.23 at the end: the run was already wrong before it stopped.
+  - The internal energy of part 120 (Front rail LH) jumps by 61% of the energy in the model at time 42.
+  - The kinetic energy of part 120 (Front rail LH) jumps by 26% of the energy in the model at time 42.
+  - The time step falls from 0.001 to 0.0002 at the end. Shell 1200151 of part 120 (Front rail LH) controls it.
+
+What to check:
+  1. Set ISNAN = 1 in *CONTROL_SOLUTION and run again: LS-DYNA then stops at the first bad nodes.
+  2. Check the material data of the parts at these nodes: units, density, Young's modulus, curves.
+  3. Check the contacts there: initial penetration, very thin shells, the same parts in two contacts.
+  4. Lower TSSFAC in *CONTROL_TIMESTEP (0.9 to 0.67), and try double precision.
+
+Warnings of LS-DYNA:
+  - 20282 (1x): shells are strongly warped
+  - 41123 (1x), 40538 (1x): "Synthetic warning of the crashmetrics teaching model."
+
+Read: messag, d3hsp, matsum, glstat, sleout, d3plot
 
 [DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
 
@@ -191,4 +224,4 @@ Error executing tool deck_summary: '../private/new_car.k' is not in the shared f
 
 [DATA LABEL: DATA GOES TO AI SERVER. This answer left your computer: your AI app sends it to the server of its AI company.]
 
-The log keeps all 9 answers, word for word.
+The log keeps all 10 answers, word for word.

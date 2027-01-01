@@ -42,7 +42,7 @@ crashmetrics needs only NumPy and has no server.
 crashmetrics-mcp --demo crash-demo
 ```
 
-This writes three runs, a deck and a dummy test into the new folder
+This writes four runs, a deck and a dummy test into the new folder
 `crash-demo`. Nothing in it is confidential, and it has faults for the
 AI to find:
 
@@ -51,6 +51,7 @@ AI to find:
 | `decks/tube.k` | Part 2 uses a material that is not defined and is in no contact; `matsum` is not written |
 | `runs/loop2` | The flange welds of the left front rail are too weak and unzip; the thicker toe board reduces the intrusion |
 | `runs/loop3` | A poor model: added mass, hourglass energy, negative contact energy |
+| `runs/failed1` | Stops at 42 ms: the left front rail becomes unstable |
 
 ## 4. Connect your AI app
 
@@ -146,6 +147,7 @@ The question shows the title of the tool, with the label.
 | Femur force and tibia index of the right leg? | `leg_injury` |
 | NIC and Nkm of the whiplash run? | `whiplash_injury` |
 | Is the anchorage load held long enough for UN R14? | `check_un_r14_09_anchorages` |
+| Why did my run fail, and which part do I look at? | `why_run_failed` |
 | OLC and delta-V at the B-pillar? | `crash_pulse` |
 | How far does the toe board move into the car, relative to the rear floor? | `intrusion` |
 | How well does the CAE pulse match the test? | `list_channels`, `compare_channels` |
@@ -173,6 +175,7 @@ answer.
 | `deck_cards` | Show cards of a deck | the lines of the cards asked for, as they are in the deck |
 | `check_material_cards` | Check *MAT_024 and GISSMO cards of a deck | material names, elastic data, points of the hardening curves |
 | `check_run` | Check the quality of a finished run | solver version, input file name, warnings, mass, energies, time step |
+| `why_run_failed` | Why a run failed, and the part to look at | messages of LS-DYNA, element and node IDs, part and contact names, energies, time step, added mass |
 | `load_paths` | Energy of the parts and section forces of a run | part and section names, energies, forces |
 | `spot_welds` | Failed spot welds of a run | weld IDs, forces, times |
 | `compare_runs` | Compare runs with a baseline | part, section and weld names, energies, forces, run quality |

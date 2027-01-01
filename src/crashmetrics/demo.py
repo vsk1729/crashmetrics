@@ -1,12 +1,13 @@
 """Made-up crash data to try crashmetrics with: nothing confidential.
 
-`write_demo` writes three runs, a keyword deck and a dummy test with known
+`write_demo` writes four runs, a keyword deck and a dummy test with known
 faults (`FAULTS`). The commands ``crashmetrics-report --demo`` and
 ``crashmetrics-mcp --demo`` use it.
 """
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -14,11 +15,15 @@ from numpy.typing import NDArray
 
 from crashmetrics.bncap_channels import HYBRID3_ISOMME
 from crashmetrics.d3plot.car import write_car_run
+from crashmetrics.d3plot.reader import read_d3plot
 from crashmetrics.isomme import write_isomme
 from crashmetrics.synthetic import (
     FrontalRun,
     frontal_model,
     simulate,
+    write_glstat,
+    write_matsum,
+    write_messag,
     write_nodout,
     write_rwforc,
 )
@@ -32,6 +37,7 @@ FAULTS = {
     "the thicker toe board reduces the intrusion",
     "runs/loop3": "a poor model: too much added mass and hourglass energy, negative "
     "contact energy",
+    "runs/failed1": "stops at 42 ms: the left front rail becomes unstable",
 }
 """What is wrong where, for the one who looks for it."""
 
@@ -44,7 +50,8 @@ _TITLE = "Synthetic frontal crash (made-up data)"
 def write_demo(folder: str | Path) -> Path:
     """Write the demo data into a new or empty folder; returns the folder.
 
-    ``runs/loop1`` to ``loop3``: a synthetic frontal crash (d3hsp, glstat,
+    ``runs/failed1``: the same crash, stopped by an error. ``runs/loop1`` to
+    ``loop3``: a synthetic frontal crash (d3hsp, glstat,
     matsum, secforc, swforc, sleout, rwforc, nodout) with the d3plot of a
     made-up car. ``decks/tube.k``: a crush tube. ``tests/FRONTAL1``: Hybrid III
     driver and passenger and a B-pillar pulse as ISO-MME.
@@ -72,8 +79,59 @@ def write_demo(folder: str | Path) -> Path:
         )
         if name == "loop1":
             _write_test(root / "tests", run)
+    _write_failed_run(root / "runs" / "failed1")
     _write_deck(root / "decks")
     return root
+
+
+def _write_failed_run(folder: Path) -> None:
+    """The crash of loop1 until 42 ms, when the left front rail (part 120) has
+    become unstable: its energies grow without reason, the time step falls, and
+    LS-DYNA finds nodes of the rail with out-of-range velocities."""
+    end, part = 42.0, 120
+    model = frontal_model("baseline")
+    run = simulate(replace(model, quality=replace(model.quality, error_at=end)))
+    run.write(folder)
+    log = folder / "d3hsp"  # its message would be of another error
+    text = log.read_text(encoding="utf-8")
+    start, stop = text.index(" *** Error"), text.index(" E r r o r")
+    log.write_text(text[:start] + text[stop:], encoding="utf-8")
+    write_car_run(folder, run, end_time=end, states=15)
+    plot = read_d3plot(folder)
+    rail = plot.elements("shell", part)
+    nodes = plot.node_ids[np.unique(rail.nodes)[200:203]]
+
+    t = np.arange(0.0, end + 1e-9, 0.5)
+    g, p = run.global_energies(t), run.part_energies(t)
+    wrong = np.where(t > end - 1.2, np.exp(2.2 * (t - end + 1.2)) - 1.0, 0.0)
+    column = list(p.part_ids).index(part)
+    internal, kinetic = p.internal.copy(), np.array(p.kinetic)
+    internal[:, column] += 12e3 * wrong
+    kinetic[:, column] += 5e3 * wrong
+    step = np.full(len(t), model.quality.timestep)
+    step[-3:] *= (0.8, 0.5, 0.2)
+    total = g.total_energy() + 17e3 * wrong
+    blown = replace(
+        g, internal=g.internal + 12e3 * wrong, kinetic=g.kinetic + 5e3 * wrong,
+        total=total, energy_ratio=total / total[0], time_step=step,
+    )
+    write_glstat(folder / "glstat", blown, title=_TITLE,
+                 controlling=("shell", int(rail.ids[150]), part))
+    write_matsum(folder / "matsum", t, p.part_ids, p.part_names, internal, kinetic,
+                 p.hourglass, title=_TITLE)
+    write_messag(
+        folder / "messag",
+        end_time=float(run.time[-1]),
+        steps=[(int(1000 * x) + 1, float(x), float(dt))
+               for x, dt in zip(t[::4], step[::4], strict=True)]
+        + [(42150, end, float(step[-1]))],
+        messages=[
+            ("Warning", 20282, "STR+282",
+             ["warpage angle of element ID= 2200017 is computed as 2.1E+01 degrees."]),
+            *(("Error", 40500, "SOL+500",
+               [f"Node #{n} has out-of-range velocities"]) for n in nodes.tolist()),
+        ],
+    )
 
 
 def _pulse(t: FloatArray, peak: float, start: float, width: float) -> FloatArray:

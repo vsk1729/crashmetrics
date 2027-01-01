@@ -40,6 +40,8 @@ async def main():
                   deck="crash-demo/decks/tube.k", keyword="PART", id=2)
         await ask(ai, "Why did the welds of loop2 fail?", "spot_welds",
                   run="crash-demo/runs/loop2", top=3)
+        await ask(ai, "Why did failed1 stop?", "why_run_failed",
+                  run="crash-demo/runs/failed1")
         await ask(ai, "Did the thicker toe board help?", "compare_d3plots",
                   baseline="crash-demo/runs/loop1", variant="crash-demo/runs/loop2",
                   reference_parts=["Rear floor"])

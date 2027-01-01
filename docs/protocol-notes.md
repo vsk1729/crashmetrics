@@ -324,6 +324,27 @@ are checked.
 | `swforc` | Trailing columns depend on the weld type | Length, resultant moment and torsion read for spotweld beams, solids and assemblies only; `failure` is 1.0 when printed as `failure` | |
 | ⚠️ `sbtout`, `jntforc`, `rbdout` as text | No public real text file with data was found | Written to the layout of LS-DYNA's l2a converter | Please report a file that is not read correctly |
 
+## Why a run failed
+
+There is no standard for this. Message numbers and texts are those of public
+logs and support pages; explanations and advice are our own words. Limits are
+ours, chosen so that no part of a healthy public run shows an energy jump.
+
+| Topic | Source | crashmetrics | Change it |
+| --- | --- | --- | --- |
+| Messages 40509, 40510, 40500 | LS-DYNA Google group, FEAssistant and Ansys forums | Known by number, else by text | |
+| `termination due to out-of-range forces`, `... mass increase`; ISNAN, TSSFAC, double precision | [LSTC instability tips](https://ftp.lstc.com/anonymous/outgoing/support/FAQ/instability.tips), LS-DYNA release notes | Advice in our words | |
+| ERODE and DTMIN against negative volume | [dynasupport.com](https://www.dynasupport.com/howtos/element/negative-volumes-in-brick-elements) | Given last, with the warning that elements are lost | |
+| 60004 | Ansys guideline for implicit analyses | | |
+| 40041 `reached minimum step` | LS-DYNA R9.0.1 release notes: a warning with a normal ending | The run counts as stopped early | |
+| 10133, 20018, 30006 | Public logs | They only count other errors, so they are no cause | |
+| 20975, 20282, 20289, 30105 to 30107, 30128, 30131, kill file, sense switch, `Killed` | Real logs of public projects (R13 to R16), checked locally | | |
+| ⚠️ `N o r m a l   t e r m i n a t i o n` | Also written after a kill file and at ENDCYC | Finished only if 99 % of the end time is reached and nothing stopped it | |
+| ⚠️ Licence lines | Also in logs of runs that went well | A cause only if nothing else happened | |
+| ⚠️ Energy jump | No source | More than 10 % of the energy in the model and 10 times the 95th percentile of the earlier steps, in the last 5 % of the outputs | `JUMP_SHARE`, `JUMP_FACTOR` in `crashmetrics.failure` |
+| ⚠️ Time step, energy ratio, added mass | No source | Below half of the median; outside 0.9 to 1.1; above 5 % or grown by 1 percentage point | Constants in `crashmetrics.failure` |
+| ⚠️ List of nodes below `out-of-range forces` | Described in the instability tips; no public log found | Whole numbers on lines of their own are read as nodes | Please send a log that is not read correctly |
+
 ## Load paths and energy (matsum, secforc)
 
 | Topic | Source | crashmetrics | Change it |

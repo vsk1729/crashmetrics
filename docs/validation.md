@@ -104,6 +104,7 @@ every scoring module; that is not repeated in each row below.
 | Energy checks | Balanced and faulty energy histories | Synthetic truth | `test_energy_check.py` |
 | Load paths | Synthetic frontal runs with a known cause; two real secforc runs compared | Synthetic truth, real data | `test_loadpath.py` |
 | Spot welds | Synthetic runs with known failure times | Synthetic truth | `test_spotweld.py` |
+| Why a run failed | Every known message in the layout of public logs; runs that are cut off, killed, stopped by hand or limited; MPP files; made-up instabilities in part energies, time step and added mass. Checked locally: real failed, killed and stopped runs of public projects, and 137 public run folders cut off at 13 points each (some hold the same run), with no false energy jump in a part | Synthetic truth, real data | `test_failure.py` |
 | Model quality sheet | Synthetic runs with known faults; the real drop test files | Synthetic truth, real data | `test_quality.py` |
 | Keyword mesh | Fixed, long and comma formats; round trip | Synthetic truth | `test_mesh.py` |
 | Keyword decks: masses, centre of gravity, time step | LS-DYNA R14.1.1 ball drop deck: part masses, the model's centre of gravity and the smallest time step equal what the solver printed in its d3hsp (to its single-precision output). The factor of the linear bulk viscosity for solids is a formula test; the steps of 592 solids and 208 shells of an R12 bolted joint were compared once, locally (within 0.002 %) | Real data, closed form | `test_deck.py`, `test_deck_details.py` |

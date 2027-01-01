@@ -40,6 +40,7 @@ from crashmetrics.bncap_channels import (
 from crashmetrics.bncap_report import scorecard
 from crashmetrics.correlation import compare
 from crashmetrics.d3hsp import read_d3hsp
+from crashmetrics.failure import diagnose_run
 from crashmetrics.features import head_features
 from crashmetrics.homologation import check_r94_occupant, check_r95_occupant
 from crashmetrics.isomme import Channel, IsoMmeTest, read_isomme
@@ -84,6 +85,10 @@ _DECKS = {".k", ".key", ".dyn", ".inc"}
 _LISTED = 80
 _SCANNED = 50_000
 _CARD_LINES = 60
+
+
+_PATH = re.compile(r"(?:\b[A-Za-z]:|(?<![\w.]))[\\/](?:[^\s\\/\"]+[\\/])+([^\s\\/\"]+)")
+"""A full path in a message: its last name is kept."""
 
 
 class _Recent:
@@ -405,7 +410,7 @@ class CrashTools(InjuryTools):
     ) -> str:
         """Can this LS-DYNA run be trusted? Termination, errors and warnings (d3hsp),
         added mass, time step, energy ratio, hourglass and contact energy, as one
-        pass/fail sheet."""
+        pass/fail sheet. For a run that failed use why_run_failed."""
         folder = self.folders.run(run)
         lines = []
         end = math.nan
@@ -425,6 +430,30 @@ class CrashTools(InjuryTools):
             target_mass=target_mass_kg,
         )
         return "\n".join([*lines, sheet.summary(), _unit_note(end, unit_system)])
+
+    def why_run_failed(
+        self,
+        run: Run,
+        deck: Annotated[
+            str | None,
+            Field(
+                description="Keyword deck of the run as list_files names it, to find "
+                "the part of an element when the run has no d3plot"
+            ),
+        ] = None,
+    ) -> str:
+        """Why did this LS-DYNA run fail, stop early or hang? The likely cause from its
+        messages, energies, time step and added mass, the part to look at first, and
+        what to check. Tell the user whether a cause is stated by LS-DYNA or only
+        concluded from the results."""
+        folder = self.folders.run(run)
+        result = diagnose_run(
+            folder,
+            None if deck is None else self.folders.file(deck),
+            name=self.folders.show(folder),
+            within=self.folders.paths,
+        )
+        return _PATH.sub(r"\1", result.summary())  # a path tells who ran it
 
     def load_paths(
         self, run: Run, unit_system: Units = "mm-ms-kg", top: Rows = 15

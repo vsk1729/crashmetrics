@@ -95,6 +95,7 @@ CALLS = {
     "bharat_ncap_2023_frontal_test": {"test": TEST, "driver_pedal_rearward_mm": 60},
     "check_un_r94_occupant": {"hpc": 700, "chest_compression_mm": 45},
     "check_un_r95_occupant": {"hpc": 700, "rib_deflection_mm": 35},
+    "why_run_failed": {"run": "demo/runs/failed1"},
     "neck_injury": {"source": TEST},
     "chest_injury": {"source": TEST},
     "leg_injury": {"source": TEST, "leg": "right"},
@@ -423,7 +424,7 @@ def test_what_is_sent_tells_about_the_log(tools, answers):
 
 def test_list_files(tools):
     text = tools.list_files()
-    assert "Runs: 3" in text and "ISO-MME tests: 1" in text
+    assert "Runs: 4" in text and "ISO-MME tests: 1" in text
     want = f"{RUN1}: d3hsp, d3plot, glstat, matsum, nodout, rwforc, secforc, sleout"
     assert want in text
     assert "Keyword files: 2" in text and f"{DECK} (3 kB)" in text
