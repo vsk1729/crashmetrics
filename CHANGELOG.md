@@ -6,6 +6,8 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.29.0] - 2027-01-01
+
 ### Added
 
 - **Euro NCAP stars (2026 to 2028)**: `crashmetrics.euroncap_rating` with
@@ -1029,7 +1031,8 @@ False errors of the deck check, found with public decks:
 - `crashmetrics.pedestrian.calculate_hic` for HIC on a refined,
   linearly interpolated time grid.
 
-[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.28.0...main
+[Unreleased]: https://github.com/vsk1729/crashmetrics/compare/v0.29.0...main
+[0.29.0]: https://github.com/vsk1729/crashmetrics/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/vsk1729/crashmetrics/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/vsk1729/crashmetrics/compare/v0.26.2...v0.27.0
 [0.26.2]: https://github.com/vsk1729/crashmetrics/compare/v0.26.1...v0.26.2
