@@ -86,4 +86,4 @@ crashmetrics.bncap_channels, crashmetrics.bncap_report
 """
 
 # Single source of the package version; pyproject.toml reads it.
-__version__ = "0.27.0"
+__version__ = "0.28.0"
