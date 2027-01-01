@@ -82,10 +82,11 @@ your computer; it loads nothing and sends nothing. [The report guide](https://vs
 | Load paths | Energy absorbed per part and group (matsum), section forces (secforc), load split between upper, middle and lower paths, crush sequence check, baseline against variant with the culprit parts, energy matrix of many runs; a synthetic frontal crash (matsum, secforc, swforc, glstat, sleout, d3hsp) to try it without a solver | [Load paths](https://vsk1729.github.io/crashmetrics/guides/load-paths/) |
 | Spot welds | Failed and critical welds from swforc, utilisation against force limits, failure sequence and unzipping bursts, new and earlier failures against a baseline | [Spot weld failure](https://vsk1729.github.io/crashmetrics/guides/spot-welds/) |
 | Model quality | One pass/fail sheet per run from d3hsp, glstat, matsum and sleout: termination, mass and centre of gravity against targets, added mass, time step and smallest elements, energy balance, negative contact energy; runs side by side | [Model quality](https://vsk1729.github.io/crashmetrics/guides/model-quality/) |
+| Why did my run fail? | The likely cause, the part to look at first and what to check, from the messages (messag, mes0000, d3hsp, job output), energies, time step and added mass; says what LS-DYNA states and what is only concluded; `crashmetrics-why` | [Why did my run fail?](https://vsk1729.github.io/crashmetrics/guides/why-run-failed/) |
 | HTML report | One command, one offline HTML file per run: findings, main results, events in time, every chart with one time cursor, pictures of the crash, intrusion map, comparison with a baseline; prints to PDF; `crashmetrics-report` | [HTML report](https://vsk1729.github.io/crashmetrics/guides/html-report/) |
 | Test vs CAE | ISO/TS 18571 rating (corridor, phase, magnitude, slope) and grade, corridor and cross-correlation (CC) rating, peak / timing / RMSE / Sprague & Geers / Russell errors | [Test-versus-CAE correlation](https://vsk1729.github.io/crashmetrics/guides/test-cae-correlation/) |
 | Analytics and ML | Batch runs into tables; signal shape features, criteria and design parameters per run as a training set; DOE sampling (Latin hypercube, Halton, Morris) with LS-DYNA parameters; margins to limits as targets; sensitivity ranking (PRCC, Morris); probabilistic star ratings (Monte Carlo) | [Batch and analytics](https://vsk1729.github.io/crashmetrics/guides/batch-analytics/), [ML features](https://vsk1729.github.io/crashmetrics/guides/ml-features/), [DOE and sensitivity](https://vsk1729.github.io/crashmetrics/guides/doe-sensitivity/) |
-| AI assistants (MCP) ⚠️ **data goes to AI server** | An MCP server with 34 tools for Claude Desktop, Claude Code, VS Code, Cursor and others: ask in plain words, crashmetrics calculates; reads only the folders you share and changes nothing; a log of everything sent; demo data; `crashmetrics-mcp` | [Ask an AI](https://vsk1729.github.io/crashmetrics/guides/mcp-server/) |
+| AI assistants (MCP) ⚠️ **data goes to AI server** | An MCP server with 35 tools for Claude Desktop, Claude Code, VS Code, Cursor and others: ask in plain words, crashmetrics calculates; reads only the folders you share and changes nothing; a log of everything sent; demo data; `crashmetrics-mcp` | [Ask an AI](https://vsk1729.github.io/crashmetrics/guides/mcp-server/) |
 
 ## Quick examples
 
@@ -141,7 +142,7 @@ and the assistant explains the numbers.
 python -m pip install "crashmetrics[mcp]"
 ```
 
-**2. Make data to try it with**: three runs, a deck with mistakes and a dummy
+**2. Make data to try it with**: four runs, a deck with mistakes and a dummy
 test, all made up, nothing confidential:
 
 ```bash
@@ -178,6 +179,7 @@ if you ask for one).
 - *Can I trust loop 3?*
 - *Compare loop 2 with loop 1. Which parts and welds cause the change?*
 - *HIC15 and 3 ms clip of the driver's head in loop 1?*
+- *Why did my last run fail, and which part do I look at first?*
 - *Neck, chest and legs of the driver in the test: which limit is closest?*
 - *How far does the toe board move in, relative to the rear floor?*
 - *How well does the B-pillar pulse of loop 1 match the test?*
@@ -188,14 +190,25 @@ if you ask for one).
 of every answer, word for word. To stop, remove `crashmetrics` from the
 settings of the app and restart it.
 
-All 34 tools with what each one sends, your own data, unit systems, safety and
+All 35 tools with what each one sends, your own data, unit systems, safety and
 help when it does not start: [the MCP guide](https://vsk1729.github.io/crashmetrics/guides/mcp-server/).
+
+## Why did my run fail?
+
+```bash
+crashmetrics-why runs/loop12
+```
+
+It names the cause LS-DYNA gives, the part behind the elements and nodes in
+the messages, what the energies, the time step and the added mass show, and
+what to check: [the guide](https://vsk1729.github.io/crashmetrics/guides/why-run-failed/).
+Works offline.
 
 ## Runnable examples
 
 The [`examples/`](https://github.com/vsk1729/crashmetrics/tree/main/examples)
-folder has forty scripts, one per topic, from `01_signals_hic.py` to
-`40_html_report.py`, with synthetic data except the five LS-DYNA
+folder has 41 scripts, one per topic, from `01_signals_hic.py` to
+`41_why_did_my_run_fail.py`, with synthetic data except the five LS-DYNA
 examples, which read real output files and decks. The test suite checks that
 each one still prints exactly its documented output.
 

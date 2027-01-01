@@ -67,6 +67,7 @@ __all__ = [
     "frontal_model",
     "simulate",
     "write_d3hsp",
+    "write_messag",
     "write_glstat",
     "write_matsum",
     "write_nodout",
@@ -1028,9 +1029,12 @@ def write_swforc(path: str | Path, output: AsciiOutput, *, title: str = "",
 
 
 def write_glstat(path: str | Path, energies: GlobalEnergies, *, title: str = "",
-                 date: dt.date | None = None) -> Path:
+                 date: dt.date | None = None,
+                 controlling: tuple[str, int, int] | None = None) -> Path:
     """Write global energies in the LS-DYNA glstat layout (the energy
-    lines, the energy ratio, the time step and the added mass)."""
+    lines, the energy ratio, the time step and the added mass).
+    ``controlling``: type, ID and part of the element that controls the time
+    step."""
     g = energies
     n = len(g.time)
 
@@ -1049,10 +1053,13 @@ def write_glstat(path: str | Path, energies: GlobalEnergies, *, title: str = "",
         ("total energy...................", g.total_energy()),
         ("total energy / initial energy..", g.ratio()),
     ]
+    who = "shell element of the model"
+    if controlling is not None:
+        kind, element, part = controlling
+        who = f"{kind} {element:14d} of part {part:9d}"
     out = _header(title, date)
     for i in range(n):
-        out += ["", f" dt of cycle {i * 500 + 1:7d} is controlled by shell "
-                "element of the model", ""]
+        out += ["", f" dt of cycle {i * 500 + 1:7d} is controlled by {who}", ""]
         out += [f" {label}{_e(float(a[i]), 14, 5)}" for label, a in rows]
         if g.added_mass is not None:
             out += ["", "",
@@ -1090,6 +1097,40 @@ def write_sleout(path: str | Path, output: AsciiOutput, *, title: str = "",
                 f"{_e(float(np.sum(a) + np.sum(b)), 14, 7)}",
                 f"           friction energy ={_e(float(np.sum(f)), 14, 7)}",
                 "", "", ""]
+    target = Path(path)
+    target.write_text("\n".join(out) + "\n", encoding="utf-8")
+    return target
+
+
+def write_messag(
+    path: str | Path,
+    *,
+    end_time: float | None = None,
+    steps: Sequence[tuple[int, float, float]] = (),
+    messages: Sequence[tuple[str, int, str, Sequence[str]]] = (),
+    ending: str = "error",
+    input_file: str = "synthetic.k",
+) -> Path:
+    """Write the lines of an LS-DYNA message file (``messag``, ``mes0000``)
+    that `crashmetrics.solverlog` reads.
+
+    ``steps``: (cycle, time, time step); ``messages``: (``"Error"`` or
+    ``"Warning"``, number, code, text lines), written after the steps;
+    ``ending``: ``"normal"``, ``"error"`` or ``""`` for a run that was cut off.
+    """
+    out = ["     |  Version : smp s crashmetrics synthetic         |", "",
+           f" Input file: {input_file}", "", " Beginning of keyword reader"]
+    if end_time is not None:
+        out.append(f"    {'termination time':.<47}{_e(end_time, 14)}")
+    out += ["", *(f"{cycle:8d} t {_e(t, 10, 4)} dt {step:.2E} write d3plot file"
+                  for cycle, t, step in steps)]
+    for kind, number, code, lines in messages:
+        out += ["", f" *** {kind} {number} ({code})", *(f"     {x}" for x in lines)]
+    if ending == "normal":
+        out += ["", " *** termination time reached ***", "",
+                " N o r m a l    t e r m i n a t i o n"]
+    elif ending:
+        out += ["", " E r r o r   t e r m i n a t i o n"]
     target = Path(path)
     target.write_text("\n".join(out) + "\n", encoding="utf-8")
     return target

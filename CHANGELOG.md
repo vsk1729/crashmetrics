@@ -6,6 +6,22 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Why did my run fail?** `crashmetrics.failure.diagnose_run` and the command
+  `crashmetrics-why RUN`: the cause, the part to look at first, what the
+  results show and what to check. It reads the messages (messag, mes0000 ...,
+  d3hsp, output of the job), the energies of parts and contacts, the time step
+  and the added mass, and finds the parts of the elements and nodes named in
+  messages in the d3plot or the deck. Each cause says whether LS-DYNA states
+  it or whether it is only concluded from the results. Works offline.
+- `crashmetrics.solverlog.read_solver_log`: the messages of LS-DYNA as data.
+- MCP server (DATA GOES TO AI SERVER): new tool `why_run_failed`, 35 tools in
+  all.
+- Demo data: a failed run, `runs/failed1`. `crashmetrics.synthetic`:
+  `write_messag`, and `write_glstat(controlling=...)`.
+- Guide "Why did my run fail?" and example 41.
+
 ## [0.27.0] - 2027-01-01
 
 ### Added

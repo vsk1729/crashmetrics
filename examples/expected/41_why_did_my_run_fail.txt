@@ -1,0 +1,50 @@
+failed1: ERROR TERMINATION at time 42 of 100, 42% (cycle 42150)
+
+Cause: Nodes flew away (out-of-range velocities or forces) [stated by LS-DYNA]
+  The calculation became unstable: forces grew from step to step until they were no numbers any more. The nodes named are where it was noticed, often not where it began.
+  "Error 40500 (SOL+500): Node #1200201 has out-of-range velocities" (3 such messages)
+
+Look first at:
+  part 120 (Front rail LH): has 3 nodes named in the messages; its internal energy jumps at the end; its kinetic energy jumps at the end; it controls the time step at the end
+
+What the results show:
+  - The energy ratio leaves 1 at time 41.5 and is 2.23 at the end: the run was already wrong before it stopped.
+  - The internal energy of part 120 (Front rail LH) jumps by 61% of the energy in the model at time 42.
+  - The kinetic energy of part 120 (Front rail LH) jumps by 26% of the energy in the model at time 42.
+  - The time step falls from 0.001 to 0.0002 at the end. Shell 1200151 of part 120 (Front rail LH) controls it.
+
+What to check:
+  1. Set ISNAN = 1 in *CONTROL_SOLUTION and run again: LS-DYNA then stops at the first bad nodes.
+  2. Check the material data of the parts at these nodes: units, density, Young's modulus, curves.
+  3. Check the contacts there: initial penetration, very thin shells, the same parts in two contacts.
+  4. Lower TSSFAC in *CONTROL_TIMESTEP (0.9 to 0.67), and try double precision.
+
+Warnings of LS-DYNA:
+  - 20282 (1x): shells are strongly warped
+  - 41123 (1x), 40538 (1x): "Synthetic warning of the crashmetrics teaching model."
+
+Read: messag, d3hsp, matsum, glstat, sleout, d3plot
+
+cause: out_of_range | basis: stated by LS-DYNA
+first part to look at: 120
+
+------------------------------------------------------------
+
+killed: the log just ends at time 61 of 120, 51% (cycle 61000)
+
+Cause: The job reached its time limit [stated by the system]
+  The queue ended LS-DYNA; the model itself may be fine.
+  "slurmstepd: error: *** JOB 4711 CANCELLED DUE TO TIME LIMIT ***"
+
+What to check:
+  1. Give the job more time, or continue from the last d3dump with a restart.
+  2. If the run is far slower than planned, look at the time step.
+
+Read: messag, slurm-4711.out
+
+------------------------------------------------------------
+failed1  error       Nodes flew away (out-of-range velocities or forces)
+killed   no ending   The job reached its time limit
+loop1    finished    
+loop2    finished    
+loop3    finished    

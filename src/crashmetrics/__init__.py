@@ -39,6 +39,8 @@ crashmetrics.loadpath
 crashmetrics.spotweld
     Spot weld failure from swforc: failed and critical welds, failure
     sequence, bursts, comparison between runs.
+crashmetrics.failure, crashmetrics.solverlog
+    Why a run failed: cause and part to look at; LS-DYNA message files.
 crashmetrics.quality
     Model quality check sheet of a run: termination, mass, added mass,
     time step, energy balance, contact energies.

@@ -55,6 +55,12 @@ TOOLS = (
         "solver version, input file name, warnings, mass, energies, time step",
     ),
     ToolInfo(
+        "why_run_failed",
+        "Why a run failed, and the part to look at",
+        "messages of LS-DYNA, element and node IDs, part and contact names, energies, "
+        "time step, added mass",
+    ),
+    ToolInfo(
         "load_paths",
         "Energy of the parts and section forces of a run",
         "part and section names, energies, forces",

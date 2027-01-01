@@ -30,7 +30,7 @@ python -m pip install --upgrade crashmetrics
 crashmetrics-report --demo crash-demo --open
 ```
 
-This writes three made-up runs into the new folder `crash-demo`, and the
+This writes four made-up runs into the new folder `crash-demo`, and the
 report `crash-demo/loop2_report.html`, which `--open` shows in your
 browser. In `loop2` the spot welds of the left front rail are too weak.
 Can you see where the report says so?

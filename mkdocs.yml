@@ -130,6 +130,7 @@ nav:
       - Load paths and energy across runs: guides/load-paths.md
       - Spot weld failure: guides/spot-welds.md
       - "HTML report of a run": guides/html-report.md
+      - "Why did my run fail?": guides/why-run-failed.md
       - Model quality check sheet: guides/model-quality.md
       - "Keyword decks: check before you run": guides/keyword-decks.md
       - Batch runs, analytics and ML: guides/batch-analytics.md
@@ -171,6 +172,7 @@ nav:
       - loadpath: reference/loadpath.md
       - spotweld: reference/spotweld.md
       - quality: reference/quality.md
+      - failure and solverlog: reference/failure.md
       - report: reference/report.md
       - node_results: reference/node_results.md
       - synthetic: reference/synthetic.md

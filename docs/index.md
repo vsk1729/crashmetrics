@@ -61,10 +61,11 @@ curve. How to make yours: [the report guide](guides/html-report.md).
 | Load paths | Part energies and section forces: energy ranking, load split, crush sequence, culprit parts between runs; synthetic frontal runs to try it | [Load paths](guides/load-paths.md) |
 | Spot welds | Failed and critical welds from swforc, failure sequence and bursts, new failures against a baseline | [Spot weld failure](guides/spot-welds.md) |
 | Model quality | One pass/fail sheet per run: termination, mass, added mass, time step, energy balance, contact energies | [Model quality](guides/model-quality.md) |
+| Why did my run fail? | The likely cause, the part to look at first and what to check, from messages, energies, time step and added mass; `crashmetrics-why` | [Why did my run fail?](guides/why-run-failed.md) |
 | HTML report | One command, one offline HTML file per run with every chart, pictures of the crash, HIC against the limits, intrusion map and the comparison with a baseline; `crashmetrics-report` | [HTML report](guides/html-report.md) |
 | Test vs CAE | ISO/TS 18571 rating and grade, corridor and cross-correlation (CC) rating, peak, timing and RMSE errors | [Test-versus-CAE correlation](guides/test-cae-correlation.md) |
 | Analytics and ML | Batch runs into tables; signal shape features, criteria and design parameters per run as a training set; DOE sampling, margins as targets, sensitivity ranking, probabilistic star ratings | [Batch and analytics](guides/batch-analytics.md), [ML features](guides/ml-features.md), [DOE and sensitivity](guides/doe-sensitivity.md) |
-| AI assistants (MCP) ⚠️ **data goes to AI server** | Ask Claude Desktop, Claude Code, VS Code, Cursor and others about your runs in plain words: 34 tools that read only the folders you share; a log of everything sent; `crashmetrics-mcp` | [Ask an AI](guides/mcp-server.md) |
+| AI assistants (MCP) ⚠️ **data goes to AI server** | Ask Claude Desktop, Claude Code, VS Code, Cursor and others about your runs in plain words: 35 tools that read only the folders you share; a log of everything sent; `crashmetrics-mcp` | [Ask an AI](guides/mcp-server.md) |
 
 ## A first taste
 

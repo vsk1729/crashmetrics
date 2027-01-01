@@ -53,6 +53,7 @@ python examples/07_bharat_ncap.py
 | `38_d3plot.py` | d3plot files: a real LS-DYNA R14 projectile impact (parts, reading checked, failed elements, plastic strain); a toy footwell: intrusion map of the toe board relative to the rear floor, strain hot spots, failed welds, a thicker toe board compared part by part, four thicknesses as an ML table |
 | `39_mcp_server.py` | crashmetrics as tools of an AI assistant (MCP server): made-up runs, a deck with mistakes and a test; the questions a user asks and the answers an AI would get; a file outside the shared folder refused; the log of everything sent. ⚠️ **DATA GOES TO AI SERVER** with a real AI app; in this script nothing leaves the computer. Needs `crashmetrics[mcp]` |
 | `40_html_report.py` | One HTML page for a made-up crash run, against its baseline: findings, main results and events; the page with its charts, pictures and intrusion map is written to `loop2.html` |
+| `41_why_did_my_run_fail.py` | Why a run failed: a made-up run that became unstable and one that the queue killed; the cause, the part to look at first, what the results show and what to check |
 | `hic_convergence.py` | Grid search against the exact HIC maximum for several pulses (including a real LS-DYNA head drop), and run times |
 
 The full step-by-step explanations are in the documentation:
