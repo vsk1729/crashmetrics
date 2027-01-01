@@ -207,12 +207,12 @@ def test_score_worked_example():
     """Driver, sled load cases 1 and 3, virtual 2, 4 and 5.
 
     LC1 (H-III 50th, 50 km/h): chest 30 mm, (30 - 20) / (42 - 20) = 0.45
-    -> orange, 60 % of 0.3125 = 0.1875; other regions green: 1.125.
-    LC3 (50th, 35 km/h): all green, 1.25. Sled 2.375.
+    -> orange, 40 % of 0.3125 = 0.125; other regions green: 1.0625.
+    LC3 (50th, 35 km/h): all green, 1.25. Sled 2.3125.
     LC2 (H-III 95th, 56 km/h): femur 8.0 kN, (8000 - 4800) / 6700 = 0.48
-    -> orange, 0.6 x 0.625 / 3 = 0.125; head and chest green 0.4167: 0.5417.
+    -> orange, 0.4 x 0.625 / 3 = 0.0833; head and chest green 0.4167: 0.5.
     LC4 and LC5 (5th): green, 0.625 each. Lower leg by default 0.625.
-    Virtual 2.4167. Total 4.7917.
+    Virtual 2.375. Total 4.6875.
     """
     result = score_sled_virtual(
         "driver",
@@ -223,16 +223,16 @@ def test_score_worked_example():
     assert result.sled[1].dummy == "hybrid3_50"
     assert result.virtual[2].dummy == "hybrid3_95"
     assert result.sled[1].regions["chest_abdomen"].band == "orange"
-    assert result.sled[1].points == pytest.approx(1.125)
-    assert result.sled_points == pytest.approx(2.375)
-    assert result.virtual[2].points == pytest.approx(0.625 / 3 * 2 + 0.125)
+    assert result.sled[1].points == pytest.approx(1.0625)
+    assert result.sled_points == pytest.approx(2.3125)
+    assert result.virtual[2].points == pytest.approx(0.5)
     assert "lower_leg" not in result.virtual[2].regions
     assert result.lower_leg_virtual_points == pytest.approx(0.625)
-    assert result.virtual_points == pytest.approx(2.416667, abs=1e-6)
-    assert result.points == pytest.approx(4.791667, abs=1e-6)
+    assert result.virtual_points == pytest.approx(2.375)
+    assert result.points == pytest.approx(4.6875)
     assert result.max_points == 5.0
     text = result.summary()
-    assert "4.792 / 5.0" in text and "virtual LC2 hybrid3_95" in text
+    assert "4.688 / 5.0" in text and "virtual LC2 hybrid3_95" in text
 
 
 def test_score_rules_validation_hbm_and_tibia():

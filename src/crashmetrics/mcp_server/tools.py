@@ -20,7 +20,7 @@ from pydantic import Field
 
 from crashmetrics import d3plot as d3
 from crashmetrics import deck as dk
-from crashmetrics import loadpath, quality, spotweld
+from crashmetrics import frontal_scoring, loadpath, quality, side_scoring, spotweld
 from crashmetrics._runs import LONGEST, check_length, filtered
 from crashmetrics.binout import find_binout, read_binout
 from crashmetrics.bncap import (
@@ -40,6 +40,7 @@ from crashmetrics.bncap_channels import (
 from crashmetrics.bncap_report import scorecard
 from crashmetrics.correlation import compare
 from crashmetrics.d3hsp import read_d3hsp
+from crashmetrics.euroncap_rating import euroncap_2026_rating
 from crashmetrics.failure import diagnose_run
 from crashmetrics.features import head_features
 from crashmetrics.homologation import check_r94_occupant, check_r95_occupant
@@ -58,6 +59,7 @@ from crashmetrics.mcp_server.arguments import (
     Cfc,
     ChannelName,
     Deck,
+    EuroNcapValues,
     Every,
     FrontalValues,
     Parts,
@@ -1157,6 +1159,121 @@ class CrashTools(InjuryTools):
         if driver_modifiers is None and passenger_modifiers is None:
             lines.append("No modifiers were given: the official score can be lower.")
         return "\n".join(lines)
+
+    def euroncap_2026_test_score(
+        self,
+        test: Annotated[
+            Literal["mpdb", "fwdb", "ae_mdb", "pole"],
+            Field(description="Offset (MPDB), full width, side barrier or pole test"),
+        ],
+        occupants: Annotated[
+            dict[str, EuroNcapValues],
+            Field(
+                description="Position -> values. mpdb: driver (THOR 50th), "
+                "front_passenger (Hybrid III 5th), rear_q6, rear_q10; fwdb: driver "
+                "(Hybrid III 5th), front_passenger (THOR 50th), rear_passenger (Hybrid "
+                "III 5th); ae_mdb: driver (WorldSID), rear_q10, rear_q6; pole: driver"
+            ),
+        ],
+    ) -> str:
+        """Euro NCAP 2026 points and colours per body region, from injury values of one
+        or more occupants in a frontal or side test. Ask the user for missing values;
+        never invent them. Does not contain the modifiers of the whole test."""
+        frontal = test in ("mpdb", "fwdb")
+        layout = {
+            "mpdb": frontal_scoring.MPDB_OCCUPANTS,
+            "fwdb": frontal_scoring.FWDB_OCCUPANTS,
+            "ae_mdb": side_scoring.AE_MDB_OCCUPANTS,
+            "pole": side_scoring.POLE_OCCUPANTS,
+        }[test]
+        unknown = set(occupants) - set(layout)
+        if unknown or not occupants:
+            raise ValueError(f"Positions of {test}: {', '.join(layout)}.")
+        rows = []
+        total = most = 0.0
+        for position, (dummy, points) in layout.items():
+            if position not in occupants:
+                continue
+            given = occupants[position]
+            values = {
+                re.sub(r"_(g|n|nm|mm)$", "", name): value
+                for name, value in given.model_dump(exclude={"modifiers"}).items()
+                if value is not None and name != "head_hard_contact"
+            }
+            modifiers = {k: [v] for k, v in given.modifiers.items()}
+            if frontal:
+                score = frontal_scoring.score_dummy(
+                    dummy,
+                    frontal_scoring.Occupant(
+                        values, given.head_hard_contact, modifiers
+                    ),
+                    points,
+                    50 if test == "mpdb" else frontal_scoring.FWDB_SPEED,
+                    driver=position == "driver",
+                )
+            else:
+                score = side_scoring.score_side_dummy(
+                    dummy,
+                    side_scoring.SideOccupant(
+                        values, given.head_hard_contact, modifiers=modifiers
+                    ),
+                    points,
+                    "pole" if test == "pole" else "ae_mdb",
+                )
+            total += score.points
+            most += score.max_points
+            for r in score.regions.values():
+                capped = [c.name for c in r.criteria if c.capping_exceeded]
+                rows.append(
+                    (
+                        position,
+                        r.name,
+                        f"{r.points:.3f} / {r.max_points:g}",
+                        r.colour,
+                        r.governing,
+                        "over the capping limit: " + ", ".join(capped)
+                        if capped
+                        else "",
+                    )
+                )
+        missing = [p for p in layout if p not in occupants]
+        head = ("Occupant", "Body region", "Points", "Colour", "Set by", "Note")
+        return "\n".join(
+            [
+                f"Euro NCAP 2026 {test}: {total:.3f} / {most:g} points of occupants",
+                (frontal_scoring if frontal else side_scoring).PROTOCOL,
+                *([f"Not given: {', '.join(missing)}"] if missing else []),
+                "",
+                _table(head, rows),
+                "Not included: modifiers of the whole test (doors, structure, "
+                "compatibility, head contact with the pole). A red critical region "
+                "limits the car to 4 stars.",
+            ]
+        )
+
+    def euroncap_2026_star_rating(
+        self,
+        safe_driving: Annotated[float, Field(description="Points, 0 to 100")],
+        crash_avoidance: Annotated[float, Field(description="Points, 0 to 100")],
+        crash_protection: Annotated[float, Field(description="Points, 0 to 100")],
+        post_crash: Annotated[float, Field(description="Points, 0 to 100")],
+        red_critical_region: Annotated[
+            bool,
+            Field(description="Is a critical body region red in a physical crash test"),
+        ],
+        year: Annotated[int, Field(description="Year of the rating: 2026 to 2028")],
+    ) -> str:
+        """Euro NCAP stars (2026 scheme) from the scores of the four stages: what limits
+        them and what one more star needs. Ask for every score and the year; never
+        invent them."""
+        return euroncap_2026_rating(
+            safe_driving=safe_driving,
+            crash_avoidance=crash_avoidance,
+            crash_protection=crash_protection,
+            post_crash=post_crash,
+            red_critical_region=red_critical_region,
+            year=year,
+        ).summary()
 
     def check_un_r94_occupant(
         self,

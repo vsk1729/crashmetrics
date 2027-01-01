@@ -1,0 +1,64 @@
+--- Design A
+Euro NCAP Crash Protection: 84.800 / 100 points
+  MPDB               17.200 / 20
+  Full width          8.600 / 10
+  Sled and virtual    8.100 / 10
+  AE-MDB             13.900 / 15
+  Pole                9.500 / 10
+  Far side            8.000 / 10
+  Rear impact         4.100 / 5
+  VRU impact         15.400 / 20
+  Red regions not checked (points only): MPDB, Full width, AE-MDB, Sled and virtual, Rear impact, VRU impact
+Euro NCAP 2026: 5 stars
+  Protocol: Euro NCAP Overall Assessment Protocol v10.1 (July 2026)
+  Safe Driving       68 %; for 5 stars 60 %
+  Crash Avoidance    76 %; for 5 stars 70 %
+  Crash Protection   84 %; for 5 stars 80 %
+  Post-Crash         85 %; for 5 stars 80 %
+  note: red body regions not checked in MPDB, Full width, AE-MDB, Sled and virtual, Rear impact, VRU impact
+
+--- Design B: the pelvis load is too high
+Euro NCAP Crash Protection: 82.300 / 100 points
+  MPDB               17.200 / 20
+  Full width          8.600 / 10
+  Sled and virtual    8.100 / 10
+  AE-MDB             13.900 / 15
+  Pole                7.000 / 10
+  Far side            8.000 / 10
+  Rear impact         4.100 / 5
+  VRU impact         15.400 / 20
+  RED critical regions (at most 4 stars):
+    Pole, driver: pelvis
+  Red regions not checked (points only): MPDB, Full width, AE-MDB, Sled and virtual, Rear impact, VRU impact
+Euro NCAP 2026: 4 stars
+  Protocol: Euro NCAP Overall Assessment Protocol v10.1 (July 2026)
+  Safe Driving       68 %; for 5 stars 60 %
+  Crash Avoidance    76 %; for 5 stars 70 %
+  Crash Protection   82 %; for 5 stars 80 %
+  Post-Crash         85 %; for 5 stars 80 %
+  For 5 stars:
+    no red critical body region: Pole, driver: pelvis
+  note: red body regions not checked in MPDB, Full width, AE-MDB, Sled and virtual, Rear impact, VRU impact
+
+--- Design A, rated in 2027
+Euro NCAP Crash Protection: 84.800 / 100 points
+  MPDB               17.200 / 20
+  Full width          8.600 / 10
+  Sled and virtual    8.100 / 10
+  AE-MDB             13.900 / 15
+  Pole                9.500 / 10
+  Far side            8.000 / 10
+  Rear impact         4.100 / 5
+  VRU impact         15.400 / 20
+  Red regions not checked (points only): MPDB, Full width, AE-MDB, Sled and virtual, Rear impact, VRU impact
+Euro NCAP 2027: 4 stars
+  Protocol: Euro NCAP Overall Assessment Protocol v10.1 (July 2026)
+  Safe Driving       68 %; for 5 stars 70 %
+  Crash Avoidance    76 %; for 5 stars 80 %
+  Crash Protection   84 %; for 5 stars 80 %
+  Post-Crash         85 %; for 5 stars 80 %
+  For 5 stars:
+    Safe Driving needs 2 points more, after what an adjacent stage can give
+  note: red body regions not checked in MPDB, Full width, AE-MDB, Sled and virtual, Rear impact, VRU impact
+
+A 5 stars, B 4 stars, A in 2027 4 stars

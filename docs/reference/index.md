@@ -37,6 +37,7 @@ dataclass, so `dataclasses.asdict(result)` turns it into a plain dict.
 | [`node_results`](node_results.md) | Head injury values and the vehicle pulse from one node of nodout, with the curves behind them |
 | [`synthetic`](synthetic.md) | A toy full-width frontal crash with upper, middle and lower load paths and spot welds that writes LS-DYNA-style matsum, secforc, swforc, glstat, sleout and d3hsp; variants with known causes; nodout and rwforc writers |
 | [`side_scoring`](side_scoring.md) | Euro NCAP 2026 side impact: AE-MDB, pole and far side scoring |
+| [`euroncap_rating`](euroncap_rating.md) | Euro NCAP 2026 to 2028: Crash Protection total and stars from the four stages |
 | [`whiplash`](whiplash.md) | BioRID NIC and Nkm, 2026 rear impact score |
 | [`bncap_cop` and `bncap_rating`](bncap_cop.md) | Bharat NCAP child occupant protection and complete rating with safety assist |
 | [`homologation`](homologation.md) | UN R94 / AIS-098, UN R95 / AIS-099, UN R135 and post-crash electrical safety checks |
@@ -49,4 +50,4 @@ dataclass, so `dataclasses.asdict(result)` turns it into a plain dict.
 | [`margins`](margins.md) | Distance to performance limits as continuous ML targets |
 | [`materials`](materials.md) | Tensile tests: read (CSV, text, xlsx), clean, properties (E, Rp0.2, Rm, Ag, A); Lüders plateau, machine compliance; mean curve and scatter of several specimens; true stress, necking, plastic strain, Swift / Voce / Hockett-Sherby / Swift-Voce extrapolation, n and K; Cowper-Symonds and Johnson-Cook rate fits, strain-rate `*DEFINE_TABLE` with checks; the `*MAT_024` card in any unit system; GISSMO failure: failure curves from fracture tests with their paths (Hosford-Coulomb, Johnson-Cook, tabulated), instability from the forming limit curve, element size regularisation, damage along a path, `*MAT_ADD_DAMAGE_GISSMO` written, read and checked; read, check, convert and compare existing cards; single-element verification deck; material library |
 | [`uncertainty`](uncertainty.md) | Monte Carlo scatter of inputs, probabilistic scores and star ratings |
-| [`mcp_server`](mcp_server.md) | MCP server for AI assistants (⚠️ **data goes to AI server**): 35 read-only tools on the folders you share, data label, log of everything sent, demo data; `crashmetrics-mcp` command |
+| [`mcp_server`](mcp_server.md) | MCP server for AI assistants (⚠️ **data goes to AI server**): 37 read-only tools on the folders you share, data label, log of everything sent, demo data; `crashmetrics-mcp` command |

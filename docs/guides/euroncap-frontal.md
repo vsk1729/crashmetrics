@@ -2,8 +2,8 @@
 
 Module: `crashmetrics.frontal_scoring`.
 
-Protocols: Euro NCAP Crash Protection – Frontal Impact Protocol v1.1
-(2026–2028) and CP 007 Assessment Modifiers v1.1. The third part of the
+Protocols: Euro NCAP Crash Protection – Frontal Impact Protocol v1.2
+(2026–2028) and CP 007 Assessment Modifiers v1.2. The third part of the
 frontal assessment, sled and virtual testing (10 points), is in
 [Euro NCAP sled and virtual testing](euroncap-virtual-testing.md).
 
@@ -22,8 +22,8 @@ frontal assessment, sled and virtual testing (10 points), is in
     | --- | --- | --- |
     | green | value < HPL | 100 % |
     | yellow | HPL ≤ value < HPL + width | 80 % |
-    | orange | HPL + width ≤ value < HPL + 2 width | 60 % |
-    | brown | HPL + 2 width ≤ value < LPL | 40 % |
+    | orange | HPL + width ≤ value < HPL + 2 width | 40 % |
+    | brown | HPL + 2 width ≤ value < LPL | 20 % |
     | red | value ≥ LPL | 0 % |
 
 2. A body region takes the band of its **worst criterion**.
@@ -155,8 +155,11 @@ Output:
 
 ## Points per band: a note
 
-The protocol's Section 3.5 text gives 1.25 / 1.0 / 0.75 / 0.5 / 0
-points per band (100/80/60/40/0 %), while its Section 3.4 tables print
-100/80/40/20/0 %. crashmetrics uses the text by default; pass
-`band_fractions=BAND_FRACTIONS_TABLE` to use the table values. See
-[Protocol notes](../protocol-notes.md).
+The protocol v1.1 contradicted itself: its text gave 0.75 and 0.5 of 1.25
+points for orange and brown (60 and 40 %), its tables 40 and 20 %. In v1.2
+only the tables are left, and crashmetrics uses them since 0.29.0. **Scores
+with orange or brown regions are therefore lower than in older versions.**
+Pass `band_fractions=BAND_FRACTIONS_V1_1` to repeat an old score.
+
+The colour that Euro NCAP publishes for a region comes from its points after
+modifiers: `region.colour`. See [Protocol notes](../protocol-notes.md).

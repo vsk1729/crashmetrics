@@ -143,6 +143,16 @@ TOOLS = (
         "the injury values and scores",
     ),
     ToolInfo(
+        "euroncap_2026_test_score",
+        "Euro NCAP 2026 points of a frontal or side test from values",
+        "the scores and colours of the values given",
+    ),
+    ToolInfo(
+        "euroncap_2026_star_rating",
+        "Euro NCAP stars (2026 scheme) from the four stages",
+        "the stars, and the scores given",
+    ),
+    ToolInfo(
         "check_un_r94_occupant",
         "UN R94 / AIS-098 frontal limits",
         "pass or fail per limit",

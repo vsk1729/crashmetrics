@@ -18,12 +18,12 @@ VTC validation (load case 1, driver): PASS
   hourglass_ratio[driver]    0.071 < 0.1    ok           [5.2]
   Note: femur_force: test at 34% of the limit (below 50 %), deviation not assessed
 
-Sled & virtual testing, driver: 4.229 / 5.0 points
-  sled    LC1 hybrid3_50  1.125 / 1.250  head_neck: green, chest_abdomen: orange, knee_femur_pelvis: green, lower_leg: green
+Sled & virtual testing, driver: 3.958 / 5.0 points
+  sled    LC1 hybrid3_50  1.062 / 1.250  head_neck: green, chest_abdomen: orange, knee_femur_pelvis: green, lower_leg: green
   sled    LC3 hybrid3_50  1.188 / 1.250  head_neck: green, chest_abdomen: yellow, knee_femur_pelvis: green, lower_leg: green
-  virtual LC2 hybrid3_95  0.500 / 0.625  head_neck: green, chest_abdomen: orange, knee_femur_pelvis: yellow
-  virtual LC4 hybrid3_05  0.417 / 0.625  head_neck: orange, chest_abdomen: orange, knee_femur_pelvis: yellow
-  virtual LC5 hybrid3_05  0.375 / 0.625  head_neck: brown, chest_abdomen: orange, knee_femur_pelvis: yellow
-  sled 2.312 / 2.5, virtual 1.917 / 2.5 (raw 1.917, lower leg 0.625)
+  virtual LC2 hybrid3_95  0.458 / 0.625  head_neck: green, chest_abdomen: orange, knee_femur_pelvis: yellow
+  virtual LC4 hybrid3_05  0.333 / 0.625  head_neck: orange, chest_abdomen: orange, knee_femur_pelvis: yellow
+  virtual LC5 hybrid3_05  0.292 / 0.625  head_neck: brown, chest_abdomen: orange, knee_femur_pelvis: yellow
+  sled 2.250 / 2.5, virtual 1.708 / 2.5 (raw 1.708, lower leg 0.625)
 
-Without human body model data: 3.271 / 5 (virtual 0.958)
+Without human body model data: 3.104 / 5 (virtual 0.854)

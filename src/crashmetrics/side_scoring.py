@@ -1,7 +1,7 @@
 """Euro NCAP side impact scoring: AE-MDB, pole and far side (2026).
 
-Follows the Euro NCAP Crash Protection Side Impact Protocol v1.1
-(October 2025, for 2026-2028). The side impact total is 35 points:
+Follows the Euro NCAP Crash Protection Side Impact Protocol v1.2
+(July 2026, for 2026-2028). The side impact total is 35 points:
 
 - AE-MDB, 15 points: driver WorldSID 50th (10), rear Q10 (2.5), rear
   Q6 (2.5).
@@ -24,10 +24,14 @@ Functions:
   with the disqualification rules.
 - `score_side`: The 35-point side impact total.
 
-The colour bands, band points and result types are shared with
-`crashmetrics.frontal_scoring` (the protocol's Section 3.3 is the same
-scheme). Units: forces N, moments N m, compressions mm, accelerations g,
-VC m/s. Pass the worst of left and right where a dummy has both.
+Points per colour band: 100, 80, 40, 20 and 0 % of the body region, as in
+the table of Section 3.3. The text of v1.1 said 60 and 40 % for orange and
+brown; v1.2 no longer has it. For the old reading pass
+``band_fractions=BAND_FRACTIONS_V1_1`` of `crashmetrics.frontal_scoring`, which
+also has the colour bands and the result types.
+
+Units: forces N, moments N m, compressions mm, accelerations g, VC m/s.
+Pass the worst of left and right where a dummy has both.
 
 Check all limits against the protocol version you assess to.
 """
@@ -36,7 +40,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from crashmetrics.frontal_scoring import (
@@ -49,6 +53,8 @@ from crashmetrics.frontal_scoring import (
     colour_band,
 )
 
+PROTOCOL = "Euro NCAP Crash Protection Side Impact Protocol v1.2 (July 2026)"
+
 __all__ = [
     "AE_MDB_OCCUPANTS",
     "FAR_SIDE_CAPPING_LIMITS",
@@ -56,6 +62,7 @@ __all__ = [
     "FAR_SIDE_ZONE_POINTS",
     "FAR_SIDE_ZONES",
     "POLE_OCCUPANTS",
+    "PROTOCOL",
     "SIDE_DUMMY_LIMITS",
     "SIDE_REGIONS",
     "FarSideCase",
@@ -322,6 +329,7 @@ def score_pole(
     door_detachment: bool = False,
     restraint_failure: bool = False,
     band_fractions: Mapping[str, float] = BAND_FRACTIONS,
+    head_pole_contact: bool = False,
 ) -> TestScore:
     """Pole test score, 10 points.
 
@@ -339,6 +347,9 @@ def score_pole(
         shown: -20 %.
     door_openings, door_detachment, restraint_failure:
         As for `score_ae_mdb`.
+    head_pole_contact:
+        True if the head touched the pole itself: the test is capped and
+        scores zero (CP 007 v1.2, Section 4).
     """
     if not head_protection_fitted:
         return TestScore(0.0, 10.0, {}, 0.0, 0.0, 0.0)
@@ -353,7 +364,15 @@ def score_pole(
     mods += [10.0] * curtain_zone_rows_failed
     if not rollover_protection:
         mods.append(20.0)
-    return _test_score(scores, mods)
+    result = _test_score(scores, mods)
+    if not head_pole_contact:
+        return result
+    d = scores["driver"]
+    regions = {**d.regions, "head": replace(d.regions["head"], points=0.0,
+                                            governing="contact with the pole")}
+    driver_score = replace(d, regions=regions, points=0.0,
+                           capping_exceeded=(*d.capping_exceeded, "contact with pole"))
+    return replace(result, points=0.0, occupants={"driver": driver_score})
 
 
 # --- Far side -----------------------------------------------------------------
