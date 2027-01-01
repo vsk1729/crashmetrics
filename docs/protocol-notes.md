@@ -83,15 +83,17 @@ and how to change it. If your organisation reads a rule differently, the
 
 | Topic | Source | crashmetrics | Change it |
 | --- | --- | --- | --- |
-| ⚠️ Points per colour band | §3.5 text: 1.25 / 1.0 / 0.75 / 0.5 / 0 (100/80/60/40/0 %); §3.4 tables: 100/80/40/20/0 % | Text values | `band_fractions=BAND_FRACTIONS_TABLE` |
+| Points per colour band | Frontal Impact Protocol v1.2, §3.4 tables: 100 / 80 / 40 / 20 / 0 %. The contradicting text of v1.1 (0.75 and 0.5 of 1.25 points) is gone | Table values since crashmetrics 0.29.0; before, the text of v1.1 | `band_fractions=BAND_FRACTIONS_V1_1` |
+| Colour of a body region | v1.2, §3.5: from the share of points after modifiers: 100 %, from 66.67 %, from 33.33 %, below, 0 % | `RegionScore.colour`; `band` stays the band of the criterion | |
 | Band boundaries | §3.4: green "< HPL", red "≥ LPL", band width (LPL − HPL)/3 (§3.4.1) | HPL itself is yellow; thirds between HPL and LPL | |
 | Capping limits | Tabulated, consequence not stated | Reported in `capping_exceeded`, not applied | Apply your own rule to the result |
 | Single-value limits | Q6/Q10 neck extension (36 / 49 N m), Q10 chest (56 mm), Hybrid III 5th tibia (1.3, 8 kN), THOR abdomen (88 mm) | Treated as LPL only: green below, red at or above | Edit `DUMMY_LIMITS` |
 | Hybrid III 5th neck capping | Marked "driver only" | Applied to the driver only | |
 | Full width speed | §3.2: 35 km/h | 35 km/h chest limits | `score_fwdb(..., speed=50)` |
 | No hard head contact | Adults: HIC15 and 3 ms not applied; Q dummies: 3 ms only | As stated | `hard_contact=` |
-| ⚠️ Compatibility with bottoming out | CP 007 text: "a further 25 % of the penalty", A.2: −7 %, A.3: −6.25 % | Figure 2: +1.25 points (6.25 % of 20), total ≤ 5 points; reproduces all three worked examples | Pass your own `compatibility_penalty` |
+| ⚠️ Compatibility with bottoming out | CP 007 v1.2 text: "a further 25 % of the penalty", A.2 and A.3: −7 % and at most −50 % of the "MPDB score" (v1.1: −6.25 % and −25 %) | Figure 2 and the worked examples, unchanged in v1.2: +1.25 points, total ≤ 5 points (50 % of 10) | Pass your own `compatibility_penalty` |
 | Compatibility combination | CP 007 Figure 2 (no formula in the text) | `1.25 (s + o + 2so)` points, read from the figure and checked against the worked examples | |
+| Compared with v1.1 | Both documents compared word for word | All limits, points and modifiers of the frontal protocol are the same in v1.2. New: no sentence any more that capping is not applied to sled and virtual tests | |
 | Modifier totals | CP 007: no limit to the number of modifiers; scores not below 0 | Summed per region; regions and tests floored at 0 | |
 
 ## Euro NCAP sled and virtual testing (VTC)
@@ -119,7 +121,7 @@ Virtual Testing Protocol v1.0.2 and Frontal Impact Protocol v1.2.
 
 | Topic | Source | crashmetrics | Change it |
 | --- | --- | --- | --- |
-| Points per colour band | Side Impact Protocol v1.2, §3.3 table: 100 / 80 / 40 / 20 / 0 %. The contradicting text of v1.1 (0.75 and 0.50 of 1.25 points for orange and brown) is gone | Table values since crashmetrics 0.29.0; before, the text of v1.1 | `band_fractions=BAND_FRACTIONS` |
+| Points per colour band | Side Impact Protocol v1.2, §3.3 table: 100 / 80 / 40 / 20 / 0 %. The contradicting text of v1.1 (0.75 and 0.50 of 1.25 points for orange and brown) is gone | Table values since crashmetrics 0.29.0; before, the text of v1.1 | `band_fractions=BAND_FRACTIONS_V1_1` |
 | Colour of a body region | v1.2, §3.4: from the share of points after modifiers: 100 %, from 66.67 %, from 33.33 %, below, 0 % | `RegionScore.colour`; `band` stays the band of the criterion | |
 | WorldSID chest limits | §3.4 table: HPL 28 mm, LPL 50 mm, capping 50 mm (AE-MDB) and 55 mm (pole); the table layout leaves open whether the pole LPL is also 55 mm | LPL 50 mm in both tests; capping 50 / 55 mm | Edit `SIDE_DUMMY_LIMITS` |
 | Q6 / Q10 neck and chest | Printed as single values (neck 2.4 / 2.2 kN, chest 3 ms 67 g) | Used as LPLs: green below, red at or above | |
@@ -130,6 +132,8 @@ Virtual Testing Protocol v1.0.2 and Frontal Impact Protocol v1.2.
 | Far side zone geometry | Lines defined; which side of a line a zone lies is shown in a figure | Clearance to the struck-side seat centreline: ≥ 250 green, ≥ 125 yellow, ≥ 0 orange, then red/brown to the red line, beyond it capping; a head on a line is in the better zone | Pass the zone yourself |
 | Far side robustness | AE-MDB: at most one zone worse than the main case and not red; "pole robustness scores 2 points" | The same rule for both pulses | |
 | Far side capping | Any capping limit exceeded caps the load case; a head in the capping zone caps both | As stated; neck moments compared as magnitudes | |
+| Head contact with the pole | CP 007 v1.2, §4: the test score is capped | `score_pole(head_pole_contact=True)`: 0 points | |
+| ⚠️ Lumbar moment 120 N m | Side protocol: Mx; CP 007 v1.2: My | Mx, as in the side protocol | |
 | 17-point rule | Driver total in AE-MDB and pole below 17.0 of 20 removes far side rewards | All far side points removed | `near_side_driver_points=` |
 | Not implemented | OEM colour prediction and verification, head protection coverage geometry, DAMAGE monitoring | Give the outcome (`curtain_zone_rows_failed`, modifiers) | |
 

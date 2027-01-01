@@ -1,7 +1,7 @@
 """Euro NCAP frontal impact scoring: MPDB and full width (2026 protocols).
 
-Follows the Euro NCAP Crash Protection Frontal Impact Protocol v1.1
-(September 2025, for 2026-2028) and CP 007 Assessment Modifiers v1.1.
+Follows the Euro NCAP Crash Protection Frontal Impact Protocol v1.2
+(July 2026, for 2026-2028) and CP 007 Assessment Modifiers v1.2.
 
 Scoring scheme
 --------------
@@ -18,8 +18,9 @@ lower (LPL) performance limits. The band width is ``(LPL - HPL) / 3``
 A criterion with an LPL only (no HPL) is green below the LPL and red at
 or above it. A body region takes the band of its lowest-scoring
 criterion and earns that band's share of the region's points (Section
-3.5: green 1.25, yellow 1.0, orange 0.75, brown 0.5, red 0 of 1.25,
-i.e. 100, 80, 60, 40 and 0 %; see `BAND_FRACTIONS`).
+3.4: 100, 80, 40, 20 and 0 %; see `BAND_FRACTIONS`). The text of v1.1 said
+60 and 40 % for orange and brown (`BAND_FRACTIONS_V1_1`). The colour that is
+published comes from the points after modifiers (`RegionScore.colour`).
 
 Occupant modifiers are percentages of the region's maximum points (Q
 dummy score modifiers of the whole dummy score) and full-scale modifiers
@@ -40,12 +41,13 @@ import math
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 
-PROTOCOL = "Euro NCAP Crash Protection Frontal Impact Protocol v1.1 (September 2025)"
+PROTOCOL = "Euro NCAP Crash Protection Frontal Impact Protocol v1.2 (July 2026)"
 
 __all__ = [
     "ADULT_REGIONS",
     "BAND_FRACTIONS",
     "BAND_FRACTIONS_TABLE",
+    "BAND_FRACTIONS_V1_1",
     "CHEST_COMPRESSION_LIMITS",
     "CHILD_REGIONS",
     "COMPATIBILITY_MAX_PENALTY",
@@ -89,21 +91,21 @@ class Limit:
 
 
 BAND_FRACTIONS: dict[str, float] = {
-    "green": 1.0,
-    "yellow": 0.8,
-    "orange": 0.6,
-    "brown": 0.4,
-    "red": 0.0,
-}
-"""Share of the region points per band, from the protocol's Section 3.5
-text (1.25 / 1.0 / 0.75 / 0.5 / 0 points). The colour band tables of the
-same protocol (Section 3.4) print 100 / 80 / 40 / 20 / 0 % instead; pass
-``band_fractions=BAND_FRACTIONS_TABLE`` to use those."""
-
-BAND_FRACTIONS_TABLE: dict[str, float] = {
     "green": 1.0, "yellow": 0.8, "orange": 0.4, "brown": 0.2, "red": 0.0,
 }
-"""Band shares as printed in the Section 3.4 colour band tables."""
+"""Share of the region points per band, from the colour band tables of the
+frontal (Section 3.4) and side (3.3) protocols v1.2."""
+
+BAND_FRACTIONS_TABLE = BAND_FRACTIONS
+"""The same; the name from the time of v1.1, when the table was the second
+choice."""
+
+BAND_FRACTIONS_V1_1: dict[str, float] = {
+    "green": 1.0, "yellow": 0.8, "orange": 0.6, "brown": 0.4, "red": 0.0,
+}
+"""Shares from the text of the protocols v1.1 (1.25 / 1.0 / 0.75 / 0.5 / 0
+points), which contradicted their tables and is gone in v1.2. Default of
+crashmetrics before 0.29.0."""
 
 ADULT_REGIONS: dict[str, tuple[str, ...]] = {
     "head_neck": ("hic15", "head_a3ms", "neck_shear", "neck_tension",
@@ -323,7 +325,7 @@ class RegionScore:
     def colour(self) -> str:
         """Published colour of the region, from its points after modifiers:
         green for all points, yellow from 2/3, orange from 1/3, brown below,
-        red for none (Side Impact Protocol v1.2, Section 3.4)."""
+        red for none (frontal protocol v1.2, Section 3.5; side, 3.4)."""
         share = self.points / self.max_points
         if share >= 1.0 - 1e-9:
             return "green"

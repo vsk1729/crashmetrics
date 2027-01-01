@@ -27,7 +27,7 @@ Functions:
 Points per colour band: 100, 80, 40, 20 and 0 % of the body region, as in
 the table of Section 3.3. The text of v1.1 said 60 and 40 % for orange and
 brown; v1.2 no longer has it. For the old reading pass
-``band_fractions=BAND_FRACTIONS`` of `crashmetrics.frontal_scoring`, which
+``band_fractions=BAND_FRACTIONS_V1_1`` of `crashmetrics.frontal_scoring`, which
 also has the colour bands and the result types.
 
 Units: forces N, moments N m, compressions mm, accelerations g, VC m/s.
@@ -40,11 +40,11 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal
 
 from crashmetrics.frontal_scoring import (
-    BAND_FRACTIONS_TABLE,
+    BAND_FRACTIONS,
     CriterionResult,
     DummyScore,
     Limit,
@@ -177,7 +177,7 @@ def score_side_dummy(
     occupant: SideOccupant,
     region_points: Mapping[str, float],
     test: Test = "ae_mdb",
-    band_fractions: Mapping[str, float] = BAND_FRACTIONS_TABLE,
+    band_fractions: Mapping[str, float] = BAND_FRACTIONS,
 ) -> DummyScore:
     """Score one dummy in the AE-MDB or pole test.
 
@@ -298,7 +298,7 @@ def score_ae_mdb(
     door_openings: int = 0,
     door_detachment: bool = False,
     restraint_failure: bool = False,
-    band_fractions: Mapping[str, float] = BAND_FRACTIONS_TABLE,
+    band_fractions: Mapping[str, float] = BAND_FRACTIONS,
 ) -> TestScore:
     """AE-MDB test score, 15 points.
 
@@ -328,7 +328,8 @@ def score_pole(
     door_openings: int = 0,
     door_detachment: bool = False,
     restraint_failure: bool = False,
-    band_fractions: Mapping[str, float] = BAND_FRACTIONS_TABLE,
+    band_fractions: Mapping[str, float] = BAND_FRACTIONS,
+    head_pole_contact: bool = False,
 ) -> TestScore:
     """Pole test score, 10 points.
 
@@ -346,6 +347,9 @@ def score_pole(
         shown: -20 %.
     door_openings, door_detachment, restraint_failure:
         As for `score_ae_mdb`.
+    head_pole_contact:
+        True if the head touched the pole itself: the test is capped and
+        scores zero (CP 007 v1.2, Section 4).
     """
     if not head_protection_fitted:
         return TestScore(0.0, 10.0, {}, 0.0, 0.0, 0.0)
@@ -360,7 +364,15 @@ def score_pole(
     mods += [10.0] * curtain_zone_rows_failed
     if not rollover_protection:
         mods.append(20.0)
-    return _test_score(scores, mods)
+    result = _test_score(scores, mods)
+    if not head_pole_contact:
+        return result
+    d = scores["driver"]
+    regions = {**d.regions, "head": replace(d.regions["head"], points=0.0,
+                                            governing="contact with the pole")}
+    driver_score = replace(d, regions=regions, points=0.0,
+                           capping_exceeded=(*d.capping_exceeded, "contact with pole"))
+    return replace(result, points=0.0, occupants={"driver": driver_score})
 
 
 # --- Far side -----------------------------------------------------------------

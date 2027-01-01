@@ -21,11 +21,16 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- **Euro NCAP side scores are lower for orange and brown body regions.**
-  `crashmetrics.side_scoring` follows the Side Impact Protocol v1.2 (July
-  2026): orange gives 40 % and brown 20 % of the points, not 60 and 40 %. The
-  contradicting text of v1.1 is gone. `band_fractions=BAND_FRACTIONS` gives
-  the old scores.
+- **Euro NCAP frontal, sled and virtual, and side scores are lower for orange
+  and brown body regions**: 40 and 20 % of the points, not 60 and 40 %. The
+  protocols v1.2 (July 2026) no longer have the text of v1.1 that
+  contradicted their tables. `band_fractions=BAND_FRACTIONS_V1_1` gives the
+  old scores; `BAND_FRACTIONS` has the new values.
+- `crashmetrics.frontal_scoring` follows the Frontal Impact Protocol v1.2 and
+  CP 007 v1.2, `crashmetrics.side_scoring` the Side Impact Protocol v1.2. All
+  other limits, points and modifiers of the frontal protocol are unchanged.
+- `score_pole(head_pole_contact=True)`: a head that touches the pole caps the
+  test at 0 points (CP 007 v1.2).
 
 ## [0.28.0] - 2027-01-01
 

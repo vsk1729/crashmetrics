@@ -3,6 +3,7 @@ import pytest
 from crashmetrics.frontal_scoring import (
     BAND_FRACTIONS,
     BAND_FRACTIONS_TABLE,
+    BAND_FRACTIONS_V1_1,
     CHEST_COMPRESSION_LIMITS,
     DUMMY_LIMITS,
     FWDB_OCCUPANTS,
@@ -44,10 +45,10 @@ def test_colour_band_lpl_only():
 
 
 def test_band_fractions_match_region_points():
-    # Section 3.5: 1.25, 1.0, 0.75, 0.5 and 0 points of 1.25.
+    # Tables of Section 3.4 (v1.2): 100, 80, 40, 20 and 0 %.
     points = {band: 1.25 * f for band, f in BAND_FRACTIONS.items()}
     assert points == pytest.approx(
-        {"green": 1.25, "yellow": 1.0, "orange": 0.75, "brown": 0.5, "red": 0.0}
+        {"green": 1.25, "yellow": 1.0, "orange": 0.5, "brown": 0.25, "red": 0.0}
     )
 
 
@@ -160,27 +161,27 @@ def test_mpdb_hand_calculation():
     assert d["head_neck"].points == pytest.approx(0.75)
     assert d["chest_abdomen"].band == "orange"
     assert d["knee_femur_pelvis"].band == "yellow"
-    assert occ["driver"].points == pytest.approx(3.75)
+    assert occ["driver"].points == pytest.approx(3.5)
     assert not occ["driver"].hard_contact
 
     # Passenger: HIC15 600 orange; chest yellow; knee green; tibia 9 kN red.
     p = occ["front_passenger"].regions
     assert p["head_neck"].governing == "hic15" and p["head_neck"].band == "orange"
     assert p["lower_leg"].band == "red" and p["lower_leg"].governing == "tibia_force"
-    assert occ["front_passenger"].points == pytest.approx(3.0)
+    assert occ["front_passenger"].points == pytest.approx(2.75)
 
     # Q6 without hard contact: head on 3 ms only (65 g yellow) -> 2.0 of 2.5;
-    # neck 1.25; chest 35 mm orange 0.75.
+    # neck 1.25; chest 35 mm orange 0.5.
     q6 = occ["rear_q6"].regions
     assert [c.name for c in q6["head"].criteria] == ["head_a3ms"]
-    assert occ["rear_q6"].points == pytest.approx(4.0)
-    # Q10: head green 2.5; neck tension red 0; chest 3 ms 50 g orange 0.75.
-    assert occ["rear_q10"].points == pytest.approx(3.25)
+    assert occ["rear_q6"].points == pytest.approx(3.75)
+    # Q10: head green 2.5; neck tension red 0; chest 3 ms 50 g orange 0.5.
+    assert occ["rear_q10"].points == pytest.approx(3.0)
 
-    assert result.occupant_points == pytest.approx(14.0)
+    assert result.occupant_points == pytest.approx(13.0)
     assert result.max_points == 20.0
     assert result.full_scale_deduction == pytest.approx(0.25)  # 2.5 % of 10
-    assert result.points == pytest.approx(14.0 - 0.25 - 1.5)
+    assert result.points == pytest.approx(13.0 - 0.25 - 1.5)
 
 
 def test_adult_head_without_hard_contact_ignores_hic():
@@ -213,10 +214,11 @@ def test_modifiers_do_not_go_below_zero():
 
 
 def test_band_fraction_override():
-    result = score_mpdb(_mpdb_occupants(), band_fractions=BAND_FRACTIONS_TABLE)
-    # Driver chest orange: 0.4 * 1.25 instead of 0.75
+    result = score_mpdb(_mpdb_occupants(), band_fractions=BAND_FRACTIONS_V1_1)
+    # Driver chest orange: 0.6 * 1.25 as in the text of v1.1, not 0.5
     assert result.occupants["driver"].regions["chest_abdomen"].points == \
-        pytest.approx(0.5)
+        pytest.approx(0.75)
+    assert BAND_FRACTIONS_TABLE == BAND_FRACTIONS  # the older name still works
 
 
 # --- Full width ---------------------------------------------------------------
@@ -296,7 +298,7 @@ def test_q_dummy_score_modifier():
     q6 = _mpdb_occupants()["rear_q6"]
     partial = Occupant(q6.values, hard_contact=False, dummy_modifiers=[50.0])
     score = score_dummy("q6", partial, MPDB_OCCUPANTS["rear_q6"][1])
-    assert score.points == pytest.approx(4.0 - 0.5 * 5.0)
+    assert score.points == pytest.approx(3.75 - 0.5 * 5.0)
 
 
 def test_compatibility_percentages():

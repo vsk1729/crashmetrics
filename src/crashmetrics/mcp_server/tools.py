@@ -1246,7 +1246,8 @@ class CrashTools(InjuryTools):
                 "",
                 _table(head, rows),
                 "Not included: modifiers of the whole test (doors, structure, "
-                "compatibility). A red critical region limits the car to 4 stars.",
+                "compatibility, head contact with the pole). A red critical region "
+                "limits the car to 4 stars.",
             ]
         )
 
