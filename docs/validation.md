@@ -64,6 +64,7 @@ every scoring module; that is not repeated in each row below.
 | Euro NCAP MPDB and full width | Hand-worked MPDB example; compatibility penalty examples of CP 007 | Protocol example, hand calculation | `test_frontal_scoring.py` |
 | Euro NCAP sled and virtual testing | Thresholds of the Virtual Testing Protocol v1.0.2; a score example worked by hand | Hand calculation | `test_virtual_testing.py` |
 | Euro NCAP side, pole, far side | Hand cases for bands, capping and modifiers | Hand calculation | `test_side_scoring.py` |
+| Euro NCAP stars | Every threshold of every year at the limit and one point below; compensation, rounding and red region cases by hand; thresholds equal in the Euro NCAP (v10.1) and ANCAP (v10.0) editions | Hand calculation | `test_euroncap_rating.py` |
 | Euro NCAP whiplash | Sliding scales, capping and seat scores by hand | Hand calculation | `test_whiplash.py` |
 | Bharat NCAP adult occupant, rating | Frontal and side scores worked by hand; exceedance curves; balance, capping and qualifier rules | Hand calculation | `test_bncap.py`, `test_bncap_channels.py`, `test_bncap_report.py` |
 | Bharat NCAP child occupant, complete rating | Clause by clause against AIS-197 Annexures V, VI and VIII, including the standard's own CRS installation example | Protocol example | `test_bncap_cop.py` |

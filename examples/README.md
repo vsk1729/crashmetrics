@@ -54,6 +54,7 @@ python examples/07_bharat_ncap.py
 | `39_mcp_server.py` | crashmetrics as tools of an AI assistant (MCP server): made-up runs, a deck with mistakes and a test; the questions a user asks and the answers an AI would get; a file outside the shared folder refused; the log of everything sent. ⚠️ **DATA GOES TO AI SERVER** with a real AI app; in this script nothing leaves the computer. Needs `crashmetrics[mcp]` |
 | `40_html_report.py` | One HTML page for a made-up crash run, against its baseline: findings, main results and events; the page with its charts, pictures and intrusion map is written to `loop2.html` |
 | `41_why_did_my_run_fail.py` | Why a run failed: a made-up run that became unstable and one that the queue killed; the cause, the part to look at first, what the results show and what to check |
+| `42_euroncap_stars.py` | Euro NCAP 2026 stars: Crash Protection total, a red pelvis that limits the car to 4 stars, and the same car rated in 2027 |
 | `hic_convergence.py` | Grid search against the exact HIC maximum for several pulses (including a real LS-DYNA head drop), and run times |
 
 The full step-by-step explanations are in the documentation:

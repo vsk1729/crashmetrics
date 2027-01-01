@@ -6,6 +6,27 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Euro NCAP stars (2026 to 2028)**: `crashmetrics.euroncap_rating` with
+  `euroncap_2026_crash_protection` (the 100 points from all crash tests, and
+  the red critical body regions) and `euroncap_2026_rating` (stars from the
+  four stages, compensation between stages, what one more star needs), after
+  the Overall Assessment Protocol v10.1.
+- `RegionScore.colour`: the published colour of a body region, after
+  modifiers.
+- MCP server (DATA GOES TO AI SERVER): `euroncap_2026_test_score` and
+  `euroncap_2026_star_rating`, 37 tools in all.
+- Guide "Euro NCAP stars" and example 42.
+
+### Changed
+
+- **Euro NCAP side scores are lower for orange and brown body regions.**
+  `crashmetrics.side_scoring` follows the Side Impact Protocol v1.2 (July
+  2026): orange gives 40 % and brown 20 % of the points, not 60 and 40 %. The
+  contradicting text of v1.1 is gone. `band_fractions=BAND_FRACTIONS` gives
+  the old scores.
+
 ## [0.28.0] - 2027-01-01
 
 ### Added

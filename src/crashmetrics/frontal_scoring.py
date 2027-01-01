@@ -40,6 +40,8 @@ import math
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 
+PROTOCOL = "Euro NCAP Crash Protection Frontal Impact Protocol v1.1 (September 2025)"
+
 __all__ = [
     "ADULT_REGIONS",
     "BAND_FRACTIONS",
@@ -57,6 +59,7 @@ __all__ = [
     "CriterionResult",
     "DummyScore",
     "Limit",
+    "PROTOCOL",
     "Occupant",
     "RegionScore",
     "TestScore",
@@ -315,6 +318,20 @@ class RegionScore:
     modifier_percent: float
     """Sum of the occupant modifiers applied, % of ``max_points``."""
     criteria: tuple[CriterionResult, ...]
+
+    @property
+    def colour(self) -> str:
+        """Published colour of the region, from its points after modifiers:
+        green for all points, yellow from 2/3, orange from 1/3, brown below,
+        red for none (Side Impact Protocol v1.2, Section 3.4)."""
+        share = self.points / self.max_points
+        if share >= 1.0 - 1e-9:
+            return "green"
+        if share <= 0:
+            return "red"
+        if share >= 2.0 / 3.0:
+            return "yellow"
+        return "orange" if share >= 1.0 / 3.0 else "brown"
 
 
 @dataclass(frozen=True)

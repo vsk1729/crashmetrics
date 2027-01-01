@@ -1,7 +1,7 @@
 """Euro NCAP side impact scoring: AE-MDB, pole and far side (2026).
 
-Follows the Euro NCAP Crash Protection Side Impact Protocol v1.1
-(October 2025, for 2026-2028). The side impact total is 35 points:
+Follows the Euro NCAP Crash Protection Side Impact Protocol v1.2
+(July 2026, for 2026-2028). The side impact total is 35 points:
 
 - AE-MDB, 15 points: driver WorldSID 50th (10), rear Q10 (2.5), rear
   Q6 (2.5).
@@ -24,10 +24,14 @@ Functions:
   with the disqualification rules.
 - `score_side`: The 35-point side impact total.
 
-The colour bands, band points and result types are shared with
-`crashmetrics.frontal_scoring` (the protocol's Section 3.3 is the same
-scheme). Units: forces N, moments N m, compressions mm, accelerations g,
-VC m/s. Pass the worst of left and right where a dummy has both.
+Points per colour band: 100, 80, 40, 20 and 0 % of the body region, as in
+the table of Section 3.3. The text of v1.1 said 60 and 40 % for orange and
+brown; v1.2 no longer has it. For the old reading pass
+``band_fractions=BAND_FRACTIONS`` of `crashmetrics.frontal_scoring`, which
+also has the colour bands and the result types.
+
+Units: forces N, moments N m, compressions mm, accelerations g, VC m/s.
+Pass the worst of left and right where a dummy has both.
 
 Check all limits against the protocol version you assess to.
 """
@@ -40,7 +44,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from crashmetrics.frontal_scoring import (
-    BAND_FRACTIONS,
+    BAND_FRACTIONS_TABLE,
     CriterionResult,
     DummyScore,
     Limit,
@@ -49,6 +53,8 @@ from crashmetrics.frontal_scoring import (
     colour_band,
 )
 
+PROTOCOL = "Euro NCAP Crash Protection Side Impact Protocol v1.2 (July 2026)"
+
 __all__ = [
     "AE_MDB_OCCUPANTS",
     "FAR_SIDE_CAPPING_LIMITS",
@@ -56,6 +62,7 @@ __all__ = [
     "FAR_SIDE_ZONE_POINTS",
     "FAR_SIDE_ZONES",
     "POLE_OCCUPANTS",
+    "PROTOCOL",
     "SIDE_DUMMY_LIMITS",
     "SIDE_REGIONS",
     "FarSideCase",
@@ -170,7 +177,7 @@ def score_side_dummy(
     occupant: SideOccupant,
     region_points: Mapping[str, float],
     test: Test = "ae_mdb",
-    band_fractions: Mapping[str, float] = BAND_FRACTIONS,
+    band_fractions: Mapping[str, float] = BAND_FRACTIONS_TABLE,
 ) -> DummyScore:
     """Score one dummy in the AE-MDB or pole test.
 
@@ -291,7 +298,7 @@ def score_ae_mdb(
     door_openings: int = 0,
     door_detachment: bool = False,
     restraint_failure: bool = False,
-    band_fractions: Mapping[str, float] = BAND_FRACTIONS,
+    band_fractions: Mapping[str, float] = BAND_FRACTIONS_TABLE,
 ) -> TestScore:
     """AE-MDB test score, 15 points.
 
@@ -321,7 +328,7 @@ def score_pole(
     door_openings: int = 0,
     door_detachment: bool = False,
     restraint_failure: bool = False,
-    band_fractions: Mapping[str, float] = BAND_FRACTIONS,
+    band_fractions: Mapping[str, float] = BAND_FRACTIONS_TABLE,
 ) -> TestScore:
     """Pole test score, 10 points.
 

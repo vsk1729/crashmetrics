@@ -116,6 +116,7 @@ nav:
       - Euro NCAP MPDB and full width: guides/euroncap-frontal.md
       - Euro NCAP sled and virtual testing (VTC): guides/euroncap-virtual-testing.md
       - Euro NCAP side and far side: guides/euroncap-side.md
+      - Euro NCAP stars (2026): guides/euroncap-stars.md
       - Rear impact (whiplash): guides/whiplash.md
       - Bharat NCAP star rating: guides/bharat-ncap.md
       - Bharat NCAP child occupant and complete rating: guides/bharat-ncap-cop.md
@@ -159,6 +160,7 @@ nav:
       - frontal_scoring: reference/frontal_scoring.md
       - virtual_testing: reference/virtual_testing.md
       - side_scoring: reference/side_scoring.md
+      - euroncap_rating: reference/euroncap_rating.md
       - whiplash: reference/whiplash.md
       - bncap: reference/bncap.md
       - bncap_channels and bncap_report: reference/bncap_channels.md

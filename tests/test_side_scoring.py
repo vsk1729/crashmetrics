@@ -1,7 +1,7 @@
 import pytest
 
 from crashmetrics.features import flatten
-from crashmetrics.frontal_scoring import BAND_FRACTIONS_TABLE
+from crashmetrics.frontal_scoring import BAND_FRACTIONS
 from crashmetrics.side_scoring import (
     AE_MDB_OCCUPANTS,
     FAR_SIDE_ZONE_POINTS,
@@ -61,7 +61,7 @@ def test_all_green_scores_full_points():
 
 @pytest.mark.parametrize("value, band, points", [
     (27.9, "green", 2.5), (28.0, "yellow", 2.0), (35.3, "yellow", 2.0),
-    (35.4, "orange", 1.5), (42.7, "brown", 1.0), (49.9, "brown", 1.0),
+    (35.4, "orange", 1.0), (42.7, "brown", 0.5), (49.9, "brown", 0.5),
     (50.0, "red", 0.0),
 ])
 def test_chest_bands(value, band, points):
@@ -71,12 +71,12 @@ def test_chest_bands(value, band, points):
     assert d.regions["chest"].points == pytest.approx(points)
 
 
-def test_table_band_fractions_option():
+def test_band_shares_of_the_text_of_v1_1():
     d = score_side_dummy("worldsid_50", ws(chest_compression=36.0),
                          AE_MDB_OCCUPANTS["driver"][1],
-                         band_fractions=BAND_FRACTIONS_TABLE)
+                         band_fractions=BAND_FRACTIONS)
     assert d.regions["chest"].band == "orange"
-    assert d.regions["chest"].points == pytest.approx(0.4 * 2.5)
+    assert d.regions["chest"].points == pytest.approx(0.6 * 2.5)
 
 
 def test_chest_capping_differs_between_tests():

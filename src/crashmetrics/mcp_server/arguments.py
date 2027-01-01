@@ -102,6 +102,41 @@ class FrontalValues(BaseModel):
     )
 
 
+class EuroNcapValues(BaseModel):
+    """Results of one dummy in a Euro NCAP 2026 test: only what its dummy has, the
+    worst of left and right."""
+
+    hic15: float | None = None
+    head_a3ms_g: float | None = Field(None, description="Head 3 ms clip, g")
+    head_hard_contact: bool = Field(
+        description="Did the head hit something hard (peak above 80 g, or seen on film)"
+    )
+    neck_shear_n: float | None = None
+    neck_tension_n: float | None = None
+    neck_extension_nm: float | None = None
+    chest_compression_mm: float | None = None
+    viscous_criterion: float | None = Field(None, description="Chest VC, m/s (frontal)")
+    chest_a3ms_g: float | None = Field(
+        None, description="Chest 3 ms clip, g (Q dummies)"
+    )
+    abdomen_compression_mm: float | None = None
+    acetabulum_force_n: float | None = Field(None, description="THOR")
+    femur_force_n: float | None = Field(None, description="Peak compression, positive")
+    knee_displacement_mm: float | None = None
+    tibia_index: float | None = None
+    tibia_force_n: float | None = None
+    pubic_force_n: float | None = Field(None, description="WorldSID")
+    shoulder_force_n: float | None = Field(None, description="WorldSID")
+    chest_vc: float | None = Field(None, description="WorldSID rib VC, m/s")
+    abdomen_vc: float | None = Field(None, description="WorldSID rib VC, m/s")
+    modifiers: dict[str, float] = Field(
+        default_factory=dict,
+        description="Penalty per body region in % of its points, as in the report: "
+        "head_neck, chest_abdomen, knee_femur_pelvis, lower_leg (frontal, adults); "
+        "head, neck, chest, abdomen, pelvis (side and children)",
+    )
+
+
 class SideValues(BaseModel):
     """Results of the ES-2 in the 50 km/h side test."""
 

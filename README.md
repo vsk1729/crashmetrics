@@ -69,6 +69,7 @@ your computer; it loads nothing and sends nothing. [The report guide](https://vs
 | Pedestrian (India) | AIS-100 compliance: Flex-PLI and legacy legform, upper legform, HIC1000 / HIC1700 zones; Flex-PLI assessment interval and Euro NCAP Flex-PLI score | [Flex-PLI and AIS-100](https://vsk1729.github.io/crashmetrics/guides/flexpli-ais100/) |
 | Frontal dummies | DAMAGE, BrIC, neck loads, Nij, R94 limits, chest deflection, VC, CTI, THOR Rmax and abdomen, acetabulum, iliac force drop, femur, Tibia Index, knee slider | [Frontal criteria](https://vsk1729.github.io/crashmetrics/guides/frontal-dummy-criteria/) |
 | Euro NCAP 2026 | MPDB (20 points) and full width (10 points) with modifiers and the compatibility penalty; sled and virtual testing (VTC: model quality, ISO/TS 18571 validation, 10 points); side impact AE-MDB (15), pole (10) and far side (10) | [MPDB and full width](https://vsk1729.github.io/crashmetrics/guides/euroncap-frontal/), [Virtual testing](https://vsk1729.github.io/crashmetrics/guides/euroncap-virtual-testing/), [Side and far side](https://vsk1729.github.io/crashmetrics/guides/euroncap-side/) |
+| Euro NCAP stars (2026 to 2028) | The 100 points of Crash Protection from all crash tests, red critical body regions, stars from the four stages for the year of the rating, points from an adjacent stage, and what one more star needs | [Euro NCAP stars](https://vsk1729.github.io/crashmetrics/guides/euroncap-stars/) |
 | Homologation | UN R94 / AIS-098, UN R95 / AIS-099 and UN R135 pass/fail per requirement with clause and utilisation; strength checks named by Regulation and series: R14 09 anchorages, R17 08 seats and head restraints, R21 01 interior fittings, R12 04 steering (AIS-096); post-crash electrical safety (voltage, energy, IPXXB, isolation, electrolyte, REESS, fire) | [Homologation](https://vsk1729.github.io/crashmetrics/guides/homologation/), [Strength checks](https://vsk1729.github.io/crashmetrics/guides/strength-checks/) |
 | Whiplash | BioRID NIC and Nkm; 2026 rear impact score (front seat geometry and medium/high sled pulses with capping, rear seats; 5 points) | [Rear impact](https://vsk1729.github.io/crashmetrics/guides/whiplash/) |
 | Bharat NCAP | AIS-197 (2023 edition, ratings to September 2027) ODB frontal and MDB side scores, ES-2 criteria, pole test, star rating; scores straight from dummy channels or ISO-MME; named modifiers; scorecard with point losses and the next star; child occupant protection (Q1.5/Q3 dynamic, CRS installation, vehicle based); safety assist star qualifiers | [Bharat NCAP](https://vsk1729.github.io/crashmetrics/guides/bharat-ncap/), [Child occupant and rating](https://vsk1729.github.io/crashmetrics/guides/bharat-ncap-cop/) |
@@ -86,7 +87,7 @@ your computer; it loads nothing and sends nothing. [The report guide](https://vs
 | HTML report | One command, one offline HTML file per run: findings, main results, events in time, every chart with one time cursor, pictures of the crash, intrusion map, comparison with a baseline; prints to PDF; `crashmetrics-report` | [HTML report](https://vsk1729.github.io/crashmetrics/guides/html-report/) |
 | Test vs CAE | ISO/TS 18571 rating (corridor, phase, magnitude, slope) and grade, corridor and cross-correlation (CC) rating, peak / timing / RMSE / Sprague & Geers / Russell errors | [Test-versus-CAE correlation](https://vsk1729.github.io/crashmetrics/guides/test-cae-correlation/) |
 | Analytics and ML | Batch runs into tables; signal shape features, criteria and design parameters per run as a training set; DOE sampling (Latin hypercube, Halton, Morris) with LS-DYNA parameters; margins to limits as targets; sensitivity ranking (PRCC, Morris); probabilistic star ratings (Monte Carlo) | [Batch and analytics](https://vsk1729.github.io/crashmetrics/guides/batch-analytics/), [ML features](https://vsk1729.github.io/crashmetrics/guides/ml-features/), [DOE and sensitivity](https://vsk1729.github.io/crashmetrics/guides/doe-sensitivity/) |
-| AI assistants (MCP) ⚠️ **data goes to AI server** | An MCP server with 35 tools for Claude Desktop, Claude Code, VS Code, Cursor and others: ask in plain words, crashmetrics calculates; reads only the folders you share and changes nothing; a log of everything sent; demo data; `crashmetrics-mcp` | [Ask an AI](https://vsk1729.github.io/crashmetrics/guides/mcp-server/) |
+| AI assistants (MCP) ⚠️ **data goes to AI server** | An MCP server with 37 tools for Claude Desktop, Claude Code, VS Code, Cursor and others: ask in plain words, crashmetrics calculates; reads only the folders you share and changes nothing; a log of everything sent; demo data; `crashmetrics-mcp` | [Ask an AI](https://vsk1729.github.io/crashmetrics/guides/mcp-server/) |
 
 ## Quick examples
 
@@ -190,7 +191,7 @@ if you ask for one).
 of every answer, word for word. To stop, remove `crashmetrics` from the
 settings of the app and restart it.
 
-All 35 tools with what each one sends, your own data, unit systems, safety and
+All 37 tools with what each one sends, your own data, unit systems, safety and
 help when it does not start: [the MCP guide](https://vsk1729.github.io/crashmetrics/guides/mcp-server/).
 
 ## Why did my run fail?
@@ -207,8 +208,8 @@ Works offline.
 ## Runnable examples
 
 The [`examples/`](https://github.com/vsk1729/crashmetrics/tree/main/examples)
-folder has 41 scripts, one per topic, from `01_signals_hic.py` to
-`41_why_did_my_run_fail.py`, with synthetic data except the five LS-DYNA
+folder has 42 scripts, one per topic, from `01_signals_hic.py` to
+`42_euroncap_stars.py`, with synthetic data except the five LS-DYNA
 examples, which read real output files and decks. The test suite checks that
 each one still prints exactly its documented output.
 

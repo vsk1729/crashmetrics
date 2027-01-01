@@ -39,6 +39,8 @@ crashmetrics.loadpath
 crashmetrics.spotweld
     Spot weld failure from swforc: failed and critical welds, failure
     sequence, bursts, comparison between runs.
+crashmetrics.euroncap_rating
+    Euro NCAP 2026 Crash Protection total and stars from the four stages.
 crashmetrics.failure, crashmetrics.solverlog
     Why a run failed: cause and part to look at; LS-DYNA message files.
 crashmetrics.quality

@@ -152,6 +152,8 @@ The question shows the title of the tool, with the label.
 | How far does the toe board move into the car, relative to the rear floor? | `intrusion` |
 | How well does the CAE pulse match the test? | `list_channels`, `compare_channels` |
 | Chest compression is 32 mm. How many Bharat NCAP points do I win with 28 mm? | `bharat_ncap_2023_score` |
+| How many Euro NCAP points and which colour does the driver get in the pole test? | `euroncap_2026_test_score` |
+| 68, 76, 83 and 85 points in 2026: how many stars, and what about 2027? | `euroncap_2026_star_rating` |
 | What data did you send? | `what_is_sent` |
 
 Four questions are ready-made (in Claude Desktop in the **+** menu, in
@@ -194,6 +196,8 @@ answer.
 | `compare_d3plots` | Compare two runs part by part (d3plot) | part names, strains, failed elements, displacements |
 | `bharat_ncap_2023_score` | Bharat NCAP (AIS-197, 2023) points and stars from values | the scores of the values given |
 | `bharat_ncap_2023_frontal_test` | Bharat NCAP (AIS-197, 2023) frontal points from an ISO-MME test | the injury values and scores |
+| `euroncap_2026_test_score` | Euro NCAP 2026 points of a frontal or side test from values | the scores and colours of the values given |
+| `euroncap_2026_star_rating` | Euro NCAP stars (2026 scheme) from the four stages | the stars, and the scores given |
 | `check_un_r94_occupant` | UN R94 / AIS-098 frontal limits | pass or fail per limit |
 | `check_un_r95_occupant` | UN R95 / AIS-099 side limits | pass or fail per limit |
 | `check_un_r135_01_occupant` | UN R135 (01 series) pole side impact limits | pass or fail per limit |

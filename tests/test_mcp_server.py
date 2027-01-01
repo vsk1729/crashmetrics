@@ -95,6 +95,13 @@ CALLS = {
     "bharat_ncap_2023_frontal_test": {"test": TEST, "driver_pedal_rearward_mm": 60},
     "check_un_r94_occupant": {"hpc": 700, "chest_compression_mm": 45},
     "check_un_r95_occupant": {"hpc": 700, "rib_deflection_mm": 35},
+    "euroncap_2026_test_score": {"test": "pole", "occupants": {"driver": {
+        "hic15": 520, "head_a3ms_g": 70, "head_hard_contact": True,
+        "chest_compression_mm": 36, "abdomen_compression_mm": 40,
+        "pubic_force_n": 1500}}},
+    "euroncap_2026_star_rating": {
+        "safe_driving": 71, "crash_avoidance": 74, "crash_protection": 83.4,
+        "post_crash": 90, "red_critical_region": False, "year": 2026},
     "why_run_failed": {"run": "demo/runs/failed1"},
     "neck_injury": {"source": TEST},
     "chest_injury": {"source": TEST},

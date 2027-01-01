@@ -119,7 +119,8 @@ Virtual Testing Protocol v1.0.2 and Frontal Impact Protocol v1.2.
 
 | Topic | Source | crashmetrics | Change it |
 | --- | --- | --- | --- |
-| ⚠️ Points per colour band | Side Impact Protocol §3.3 text: 1.25 / 1.0 / 0.75 / 0.5 / 0; the band percentages printed alongside: 100 / 80 / 40 / 20 / 0 % | Text values, as for the frontal tests | `band_fractions=BAND_FRACTIONS_TABLE` |
+| Points per colour band | Side Impact Protocol v1.2, §3.3 table: 100 / 80 / 40 / 20 / 0 %. The contradicting text of v1.1 (0.75 and 0.50 of 1.25 points for orange and brown) is gone | Table values since crashmetrics 0.29.0; before, the text of v1.1 | `band_fractions=BAND_FRACTIONS` |
+| Colour of a body region | v1.2, §3.4: from the share of points after modifiers: 100 %, from 66.67 %, from 33.33 %, below, 0 % | `RegionScore.colour`; `band` stays the band of the criterion | |
 | WorldSID chest limits | §3.4 table: HPL 28 mm, LPL 50 mm, capping 50 mm (AE-MDB) and 55 mm (pole); the table layout leaves open whether the pole LPL is also 55 mm | LPL 50 mm in both tests; capping 50 / 55 mm | Edit `SIDE_DUMMY_LIMITS` |
 | Q6 / Q10 neck and chest | Printed as single values (neck 2.4 / 2.2 kN, chest 3 ms 67 g) | Used as LPLs: green below, red at or above | |
 | Capping (near side) | Capping limits tabulated; consequence not stated in §3.4 | Reported in `capping_exceeded`, not applied (as for the frontal tests) | Apply your rule to the result |
@@ -131,6 +132,24 @@ Virtual Testing Protocol v1.0.2 and Frontal Impact Protocol v1.2.
 | Far side capping | Any capping limit exceeded caps the load case; a head in the capping zone caps both | As stated; neck moments compared as magnitudes | |
 | 17-point rule | Driver total in AE-MDB and pole below 17.0 of 20 removes far side rewards | All far side points removed | `near_side_driver_points=` |
 | Not implemented | OEM colour prediction and verification, head protection coverage geometry, DAMAGE monitoring | Give the outcome (`curtain_zone_rows_failed`, modifiers) | |
+
+## Euro NCAP 2026 stars
+
+Overall Assessment Protocol v10.1 (July 2026); thresholds and tables compared
+with the ANCAP edition v10.0.
+
+| Topic | Source | crashmetrics | Change it |
+| --- | --- | --- | --- |
+| Thresholds | §2.1 and §2.1.1 | As stated; 2028 has no values of its own, the standard ones are used | `THRESHOLDS` |
+| ⚠️ Compensation | §2.1.2: at most 5 points for the adjacent stage, each surplus once; Crash Avoidance may split 5 points; Safe Driving and Crash Protection not for each other | Surplus above the threshold of the star level in question; a stage gives at most 5 and receives at most 5 | `compensation` in the result shows what was used |
+| ⚠️ Post-Crash | §2.1.2 speaks of the first three stages | Neither gives nor receives | |
+| Rounding | §2.4 | Test scores to 3 decimals, stage scores rounded down | |
+| ⚠️ Critical body regions | §2.2.3; the table is hard to read in the PDF text | Frontal: driver and front passenger head and neck, chest and abdomen; rear head and neck. Side: all driver regions. Rear impact: no dynamic points. VRU: a region without points | `red_regions=` |
+| ⚠️ Rear chest (frontal), rear head and neck (side) | The readings of the two editions differ | Listed as unclear, not applied | Pass `red_critical_region=True` |
+| Virtual tests | §2.2.3: excluded | Sled tests count, virtual ones do not | |
+| VRU below 10 points | §2.2.2: no points for pedestrians and cyclists in frontal collisions | A note: Crash Avoidance is given by you | |
+| Child occupant prerequisites | §2.2.3.1 and CP 008-1 | The shortage is given by you and deducted | `child_shortage=` |
+| Below 1 star | Not stated | 0 stars, with a note | |
 
 ## Rear impact (whiplash, 2026)
 

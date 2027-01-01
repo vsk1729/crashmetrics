@@ -50,9 +50,9 @@ and 2.2 kN (Q10), chest 3 ms 67 g.
 
 - **Colour bands** as in the frontal tests: green below the HPL, red at
   or above the LPL, three equal bands between. A region scores its
-  lowest criterion's band share (green 100 %, yellow 80 %, orange
-  60 %, brown 40 %; pass `band_fractions=BAND_FRACTIONS_TABLE` for the
-  table's 100/80/40/20 %).
+  lowest criterion's band share: green 100 %, yellow 80 %, orange 40 %,
+  brown 20 %, red 0 % (v1.2). The text of v1.1 said 60 and 40 % for orange
+  and brown; `band_fractions=BAND_FRACTIONS` uses those.
 - **No hard head contact**: the head is assessed on the 3 ms
   acceleration only. Give `hard_contact` from the film, or
   `values["head_peak"]` (contact assumed above 80 g).
