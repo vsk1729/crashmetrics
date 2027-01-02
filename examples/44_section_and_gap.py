@@ -47,13 +47,21 @@ split = load_split(section_forces(crash), {"upper": 1, "middle": 2, "lower": 3})
 print(split.summary())
 
 print("\n3. Engine and toe board")
-gap = part_gap(car, "Engine", "Toe board")
-print(gap.summary())
-print(gap.table(6))
-print(f"Nearer than 20 mm from {gap.time_below(20):.1f} ms on")
+gap = part_gap(car, "Engine", "Toe board")         # gap.summary() names the place too
+smallest, when = gap.minimum
+print(f"Gap {gap.initial:.1f} mm at the start, {smallest:.1f} mm at {when:g} ms")
+print(f"First contact seen at {gap.first_contact:g} ms, "
+      f"nearer than 20 mm from {gap.time_below(20):.1f} ms on")
+for k in range(0, len(gap.time), 5):
+    print(f"  {gap.time[k]:3.0f} ms {gap.gap[k]:6.1f} mm")
 
 print("\n4. Which part comes near the engine first?")
-print(part_gap(car, "Engine").summary())
+every = part_gap(car, "Engine")
+last = None
+for time, distance, part in zip(every.time, every.gap, every.part_b, strict=True):
+    if part != last:
+        print(f"  from {time:g} ms: {part} {every.part_names[part]}, {distance:.1f} mm")
+        last = part
 
 print("\n5. A real run: projectile through a plate")
 packed = Path(__file__).resolve().parents[1] / "tests" / "data" / "lsdyna"
@@ -66,4 +74,6 @@ impact = read_d3plot(real)
 flight = impact.velocity(0, parts="Projectile").mean(axis=0)
 # The repository has three of its 16 states: cm, microseconds, 1e7 N.
 print(section_force(impact, "Projectile", normal=flight).table())
-print(part_gap(impact, "Projectile", "Plate").table())
+gap = part_gap(impact, "Projectile", "Plate")
+for time, distance, touch in zip(gap.time, gap.gap, gap.touching, strict=True):
+    print(f"{time:.0f} microseconds: {'contact' if touch else f'{distance:.4f} cm'}")

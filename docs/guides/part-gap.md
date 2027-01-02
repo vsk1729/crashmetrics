@@ -59,6 +59,8 @@ parts that need a closer look come out by themselves.
   at each time. `thickness=False` measures between the middle surfaces.
 - Solids count with their outside. Beams count as lines without thickness.
 - Deleted elements are gone, so the gap can grow when a part tears.
+- **The place**: if several places are equally near, as along two parallel edges,
+  one of them is named. While parts touch, it is one of the places of contact.
 
 **Touching** means: the gap is at most a tenth of both half thicknesses. A
 contact lets sheets come a little too near, or keeps them a little apart.

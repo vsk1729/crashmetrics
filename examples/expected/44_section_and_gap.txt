@@ -23,27 +23,23 @@ Load split, from the d3plot:
   lower       23.7 %  impulse 6050 kN ms, peak 175.6 kN
 
 3. Engine and toe board
-Engine to Toe board: gap 111.2 at the start, smallest 0 at 44
-  first seen touching at 44
-  nearest then: solid 2400064 (part 240 Engine) and shell 2200299 (part 220 Toe board), at (-584.63, -310, 733.27)
-  51 output times, one every 2: what happens between them is not seen
-| Time | Gap | Closing | Engine | Toe board |
-| --- | --- | --- | --- | --- |
-| 0 | 111.2 | 0 | solid 2400064 (part 240) | shell 2200299 (part 220) |
-| 20 | 37.66 | 73.54 | solid 2400064 (part 240) | shell 2200299 (part 220) |
-| 40 | 1.926 | 109.3 | solid 2400064 (part 240) | shell 2200299 (part 220) |
-| 44 | touch | 111.2 | solid 2400064 (part 240) | shell 2200299 (part 220) |
-| 60 | 1.884 | 109.3 | solid 2400064 (part 240) | shell 2200299 (part 220) |
-| 80 | 8.228 | 103 | solid 2400064 (part 240) | shell 2200299 (part 220) |
-| 100 | 14.57 | 96.63 | solid 2400064 (part 240) | shell 2200299 (part 220) |
-Nearer than 20 mm from 27.5 ms on
+Gap 111.2 mm at the start, 0.0 mm at 44 ms
+First contact seen at 44 ms, nearer than 20 mm from 27.5 ms on
+    0 ms  111.2 mm
+   10 ms   70.3 mm
+   20 ms   37.7 mm
+   30 ms   15.2 mm
+   40 ms    1.9 mm
+   50 ms    0.0 mm
+   60 ms    1.9 mm
+   70 ms    5.1 mm
+   80 ms    8.2 mm
+   90 ms   11.4 mm
+  100 ms   14.6 mm
 
 4. Which part comes near the engine first?
-Engine to all other parts: gap 52.24 at the start, smallest 0 at 44
-  first seen touching at 44
-  nearest then: solid 2400064 (part 240 Engine) and shell 2200299 (part 220 Toe board), at (-584.63, -310, 733.27)
-  nearest part over time: 152 Subframe from 0, 220 Toe board from 16
-  51 output times, one every 2: what happens between them is not seen
+  from 0 ms: 152 Subframe, 52.2 mm
+  from 16 ms: 220 Toe board, 49.3 mm
 
 5. A real run: projectile through a plate
 | Time | Normal | Shear | Fx | Fy | Fz | Moment | Failed |
@@ -51,8 +47,6 @@ Engine to all other parts: gap 52.24 at the start, smallest 0 at 44
 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | 34.99 | -0.002927 | 0.0001984 | -0.002878 | 1.031e-05 | 0.0005662 | 1.392e-05 | 0 |
 | 70.03 | 0.000649 | 0.0004328 | 0.0005271 | 0.0001961 | -0.0005407 | 0.0002231 | 0 |
-| Time | Gap | Closing | Projectile | Plate |
-| --- | --- | --- | --- | --- |
-| 0 | 0.003281 | 0 | solid 5 (part 1) | solid 3480 (part 2) |
-| 34.99 | touch | 0.003281 | solid 58 (part 1) | solid 2597 (part 2) |
-| 70.03 | 0.02632 | -0.02304 | solid 1694 (part 1) | solid 2312 (part 2) |
+0 microseconds: 0.0033 cm
+35 microseconds: contact
+70 microseconds: 0.0263 cm
