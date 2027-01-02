@@ -1,0 +1,52 @@
+1. Cut a rail after the run
+Front rail LH: cut at (-600, 450, 480), normal (1, 0, 0), 16 shells, area 684
+  largest normal force 259.6 (compression) at 42; largest total force 260.1
+  51 output times, one every 2: a peak between them is not seen
+  from the force resultants of the shells
+| Time | Normal | Shear | Fx | Fy | Fz | Moment | Failed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 14 | -157.1 | 10.06 | -157.1 | 6.285 | -7.856 | 77.82 | 0 |
+| 28 | -126.9 | 8.126 | -126.9 | 5.076 | -6.346 | 67.73 | 0 |
+| 42 | -259.6 | 16.62 | -259.6 | 10.38 | -12.98 | 43.09 | 0 |
+| 56 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 70 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 84 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+Largest difference from the run's own secforc: 0.0000 kN
+Peak in the secforc at all its times: 274.3 kN, in the d3plot: 259.6 kN
+
+2. Who carries the load at x = -350?
+Load split, from the d3plot:
+  upper       16.3 %  impulse 4156 kN ms, peak 107.7 kN
+  middle      60.0 %  impulse 15290 kN ms, peak 519.2 kN
+  lower       23.7 %  impulse 6050 kN ms, peak 175.6 kN
+
+3. Engine and toe board
+Gap 111.2 mm at the start, 0.0 mm at 44 ms
+First contact seen at 44 ms, nearer than 20 mm from 27.5 ms on
+    0 ms  111.2 mm
+   10 ms   70.3 mm
+   20 ms   37.7 mm
+   30 ms   15.2 mm
+   40 ms    1.9 mm
+   50 ms    0.0 mm
+   60 ms    1.9 mm
+   70 ms    5.1 mm
+   80 ms    8.2 mm
+   90 ms   11.4 mm
+  100 ms   14.6 mm
+
+4. Which part comes near the engine first?
+  from 0 ms: 152 Subframe, 52.2 mm
+  from 16 ms: 220 Toe board, 49.3 mm
+
+5. A real run: projectile through a plate
+| Time | Normal | Shear | Fx | Fy | Fz | Moment | Failed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 34.99 | -0.002927 | 0.0001984 | -0.002878 | 1.031e-05 | 0.0005662 | 1.392e-05 | 0 |
+| 70.03 | 0.000649 | 0.0004328 | 0.0005271 | 0.0001961 | -0.0005407 | 0.0002231 | 0 |
+0 microseconds: 0.0033 cm
+35 microseconds: contact
+70 microseconds: 0.0263 cm

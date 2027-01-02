@@ -79,7 +79,11 @@ your computer; it loads nothing and sends nothing. [The report guide](https://vs
 | Data formats | ISO-MME (ISO/TS 13499) read and write for test and simulation channels | [Virtual testing](https://vsk1729.github.io/crashmetrics/guides/euroncap-virtual-testing/), [Loading data](https://vsk1729.github.io/crashmetrics/getting-started/loading-data/) |
 | LS-DYNA | binout reader (every output, several files, restarts; run folders with binout only work in every analysis), `crashmetrics-binout`; ASCII output readers (nodout, rcforc, sleout, secforc, rwforc, sbtout, deforc, jntforc, abstat, rbdout, spcforc, swforc), `crashmetrics-ascii` to CSV; glstat / matsum energy checks, d3hsp run summary, `crashmetrics-energy` command | [binout](https://vsk1729.github.io/crashmetrics/guides/binout/), [ASCII output](https://vsk1729.github.io/crashmetrics/guides/lsdyna-ascii/), [LS-DYNA energy](https://vsk1729.github.io/crashmetrics/guides/lsdyna-energy/) |
 | Whole model (d3plot) | Intrusion map of the toe board, dash or door relative to the vehicle (table, CSV, SVG); PNG pictures of the deformed car without a post-processor; failed elements and plastic strain per part, when and where; strain hot spots; two runs part by part; one feature row per run or the fields on the mesh for ML; files for ParaView; the reading checked on your own file; `crashmetrics-d3plot` | [d3plot](https://vsk1729.github.io/crashmetrics/guides/d3plot/) |
+| Section force after the run | Cut any part with any plane in a finished d3plot: force, moment, area and load split where no cross-section was planned; shells, solids, beams; `crashmetrics-d3plot --section` | [Section force](https://vsk1729.github.io/crashmetrics/guides/section-force/) |
+| Gap between parts | Closest distance over time, surface to surface with the sheet thickness: engine to toe board, battery to sill; place, first contact, which part comes near first; `crashmetrics-d3plot --gap` | [Gap](https://vsk1729.github.io/crashmetrics/guides/part-gap/) |
 | Keyword decks | Read a deck with every include and `*PARAMETER` (fixed, long, comma formats); parts with mass and centre of gravity, time step and mass scaling estimate before the run; missing includes and IDs, duplicates, parts in no contact, welds without a tied contact; load case summary and whether the outputs give what the analyses need; edits written back with only the edited fields changed, DOE variants; `crashmetrics-deck` command | [Keyword decks](https://vsk1729.github.io/crashmetrics/guides/keyword-decks/) |
+| Loose parts | Parts, and pieces of parts, that no shared node, rigid body, joint, weld or tied contact holds; tied contacts are checked for distance, so a weld that does not reach its sheet is found; `crashmetrics-deck --loose` | [Loose parts](https://vsk1729.github.io/crashmetrics/guides/loose-parts/) |
+| Units of a whole deck | Convert every file of a deck between unit systems (mm-ms-kg, mm-s-t, m-s-kg ...): curves by what uses them, logarithmic rates, parameters, includes; everything whose unit is not known is listed, never guessed; `crashmetrics-deck --convert` | [Unit conversion](https://vsk1729.github.io/crashmetrics/guides/unit-conversion/) |
 | Load paths | Energy absorbed per part and group (matsum), section forces (secforc), load split between upper, middle and lower paths, crush sequence check, baseline against variant with the culprit parts, energy matrix of many runs; a synthetic frontal crash (matsum, secforc, swforc, glstat, sleout, d3hsp) to try it without a solver | [Load paths](https://vsk1729.github.io/crashmetrics/guides/load-paths/) |
 | Spot welds | Failed and critical welds from swforc, utilisation against force limits, failure sequence and unzipping bursts, new and earlier failures against a baseline | [Spot weld failure](https://vsk1729.github.io/crashmetrics/guides/spot-welds/) |
 | Model quality | One pass/fail sheet per run from d3hsp, glstat, matsum and sleout: termination, mass and centre of gravity against targets, added mass, time step and smallest elements, energy balance, negative contact energy; runs side by side | [Model quality](https://vsk1729.github.io/crashmetrics/guides/model-quality/) |
@@ -87,7 +91,7 @@ your computer; it loads nothing and sends nothing. [The report guide](https://vs
 | HTML report | One command, one offline HTML file per run: findings, main results, events in time, every chart with one time cursor, pictures of the crash, intrusion map, comparison with a baseline; prints to PDF; `crashmetrics-report` | [HTML report](https://vsk1729.github.io/crashmetrics/guides/html-report/) |
 | Test vs CAE | ISO/TS 18571 rating (corridor, phase, magnitude, slope) and grade, corridor and cross-correlation (CC) rating, peak / timing / RMSE / Sprague & Geers / Russell errors | [Test-versus-CAE correlation](https://vsk1729.github.io/crashmetrics/guides/test-cae-correlation/) |
 | Analytics and ML | Batch runs into tables; signal shape features, criteria and design parameters per run as a training set; DOE sampling (Latin hypercube, Halton, Morris) with LS-DYNA parameters; margins to limits as targets; sensitivity ranking (PRCC, Morris); probabilistic star ratings (Monte Carlo) | [Batch and analytics](https://vsk1729.github.io/crashmetrics/guides/batch-analytics/), [ML features](https://vsk1729.github.io/crashmetrics/guides/ml-features/), [DOE and sensitivity](https://vsk1729.github.io/crashmetrics/guides/doe-sensitivity/) |
-| AI assistants (MCP) ⚠️ **data goes to AI server** | An MCP server with 37 tools for Claude Desktop, Claude Code, VS Code, Cursor and others: ask in plain words, crashmetrics calculates; reads only the folders you share and changes nothing; a log of everything sent; demo data; `crashmetrics-mcp` | [Ask an AI](https://vsk1729.github.io/crashmetrics/guides/mcp-server/) |
+| AI assistants (MCP) ⚠️ **data goes to AI server** | An MCP server with 41 tools for Claude Desktop, Claude Code, VS Code, Cursor and others: ask in plain words, crashmetrics calculates; reads only the folders you share and changes nothing; a log of everything sent; demo data; `crashmetrics-mcp` | [Ask an AI](https://vsk1729.github.io/crashmetrics/guides/mcp-server/) |
 
 ## Quick examples
 
@@ -191,7 +195,7 @@ if you ask for one).
 of every answer, word for word. To stop, remove `crashmetrics` from the
 settings of the app and restart it.
 
-All 37 tools with what each one sends, your own data, unit systems, safety and
+All 41 tools with what each one sends, your own data, unit systems, safety and
 help when it does not start: [the MCP guide](https://vsk1729.github.io/crashmetrics/guides/mcp-server/).
 
 ## Why did my run fail?
@@ -208,8 +212,8 @@ Works offline.
 ## Runnable examples
 
 The [`examples/`](https://github.com/vsk1729/crashmetrics/tree/main/examples)
-folder has 42 scripts, one per topic, from `01_signals_hic.py` to
-`42_euroncap_stars.py`, with synthetic data except the five LS-DYNA
+folder has 44 scripts, one per topic, from `01_signals_hic.py` to
+`44_section_and_gap.py`, with synthetic data except the seven LS-DYNA
 examples, which read real output files and decks. The test suite checks that
 each one still prints exactly its documented output.
 
@@ -273,7 +277,7 @@ code of other d3plot, binout or keyword readers, is included.
 MIT. See the [LICENSE](https://github.com/vsk1729/crashmetrics/blob/main/LICENSE) file.
 
 The real LS-DYNA files (output and keyword decks) and ISO-MME files in `tests/data/` come from other
-MIT-licensed projects and keep their own copyright notices: each folder
+projects under the MIT licence (one under BSD-3-Clause) and keep their own copyright notices: each folder
 has its licence file and a README naming the source and commit. The
 NHTSA crash test signals are public information of the NHTSA Vehicle
 Crash Test Database, copied from an MIT-licensed project.

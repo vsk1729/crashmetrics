@@ -27,6 +27,7 @@ from typing import cast
 import numpy as np
 from numpy.typing import NDArray
 
+from crashmetrics.d3plot._geometry import skin
 from crashmetrics.d3plot.reader import D3plot, Parts, as_d3plot
 
 __all__ = ["STRAIN_BANDS", "VIEWS", "Camera", "Scene", "write_picture"]
@@ -49,16 +50,6 @@ STRAIN_COLOURS = ("#f3a06b", "#ea7431", "#c64c0c", "#8f2f00")
 _BODY = (196, 202, 208)
 _INK = (38, 43, 48)
 
-# The faces of a brick, thick shell or wedge by its local nodes.
-_FACES = (
-    (0, 1, 2, 3),
-    (4, 5, 6, 7),
-    (0, 1, 5, 4),
-    (1, 2, 6, 5),
-    (2, 3, 7, 6),
-    (3, 0, 4, 7),
-)
-_TETRA = ((0, 1, 2, 2), (0, 1, 3, 3), (1, 2, 3, 3), (0, 2, 3, 3))
 _CHUNK = 4_000_000
 _FACES_AT_ONCE = 400_000
 # Boxes of pixels to test for a triangle: the next larger size is taken.
@@ -187,7 +178,7 @@ class Scene:
             return elements.nodes[rows], rows
         known = self._skin.get(kind)
         if known is None or known[0] != len(rows):
-            known = (len(rows), *_skin(elements.nodes[rows], rows))
+            known = (len(rows), *skin(elements.nodes[rows], rows))
             self._skin[kind] = known
         return known[1], known[2]
 
@@ -293,32 +284,6 @@ class Scene:
             nothing = np.zeros(0, dtype=np.int64)
             return x, np.zeros((0, 4), dtype=np.int64), np.zeros(0), nothing
         return x, np.concatenate(faces), np.concatenate(values), np.concatenate(part)
-
-
-def _skin(nodes: IntArray, rows: IntArray) -> tuple[IntArray, IntArray]:
-    """The faces of solids that no two of them share."""
-    tetra = np.all(nodes[:, 3:4] == nodes[:, 4:], axis=1)
-    faces = [nodes[~tetra][:, list(f)] for f in _FACES]
-    owner = [rows[~tetra]] * len(_FACES)
-    faces += [nodes[tetra][:, list(f)] for f in _TETRA]
-    owner += [rows[tetra]] * len(_TETRA)
-    face, own = np.concatenate(faces), np.concatenate(owner)
-    # The same face has other first nodes in the neighbour, and a triangle may
-    # repeat another corner: compare the sorted different nodes.
-    key = np.sort(face, axis=1)
-    key[:, 1:][key[:, 1:] == key[:, :-1]] = -1
-    key.sort(axis=1)
-    whole = (key >= 0).sum(axis=1) >= 3
-    face, own, key = face[whole], own[whole], key[whole]
-    if not len(key):
-        return face, own
-    order = np.lexsort(key.T)
-    ordered = key[order]
-    new = np.ones(len(key) + 1, dtype=bool)
-    new[1:-1] = np.any(ordered[1:] != ordered[:-1], axis=1)
-    single = order[new[1:] & new[:-1]]
-    single.sort()
-    return face[single], own[single]
 
 
 # --- Drawing -------------------------------------------------------------------

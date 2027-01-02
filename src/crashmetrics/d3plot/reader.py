@@ -180,6 +180,14 @@ class D3plot:
             )
         return out
 
+    @cached_property
+    def _beam_third_nodes(self) -> IntArray:
+        """Row of the node that gives each beam's direction, -1 without one."""
+        n = self._layout.counts["beam"]
+        raw = self._db.family.read(0, self._layout.geometry.beams, 6 * n, "i")
+        third = raw.reshape(-1, 6)[:, 2].astype(np.int64) - 1
+        return np.where((third >= 0) & (third < self.n_nodes), third, -1)
+
     def _read_ids(self, start: int, count: int) -> IntArray:
         """User IDs from the numbering block (4- or 8-byte integers)."""
         layout = self._layout

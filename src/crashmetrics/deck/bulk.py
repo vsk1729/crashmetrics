@@ -169,6 +169,7 @@ def nodes(deck: Deck) -> Nodes:
             continue
         w = _widths(b, (8, 16, 16, 16, 8, 8), (10, 16, 16, 16, 10, 10))
         off = _file_offset(b.file, "node")
+        name = b.file.name
         tr = _chain_transform(deck, b.file)
         start = len(ids)
         for line_no, line in b.data_lines():
@@ -190,7 +191,7 @@ def nodes(deck: Deck) -> Nodes:
                     continue
             ids.append(nid + off)
             xyz.append(p)
-            files.append(b.file.name)
+            files.append(name)
         if tr is not None and len(ids) > start:
             pts = np.array(xyz[start:], dtype=float)
             pts = pts @ tr[:3, :3].T + tr[:3, 3]
@@ -314,6 +315,7 @@ def elements(deck: Deck) -> dict[str, Elements]:
         eoff, poff = _file_offset(b.file, kind), _file_offset(b.file, "part")
         noff = _file_offset(b.file, "node")
         a = acc[kind]
+        name = b.file.name
         data = [(i, t) for i, t in b.data_lines() if t.strip()]
         two_line = False
         if kind == "solid" and data:
@@ -370,7 +372,7 @@ def elements(deck: Deck) -> dict[str, Elements]:
             a["parts"].append(pid + poff)
             a["nodes"].append(ns[:8])
             a["t"].append(t)
-            a["files"].append(b.file.name)
+            a["files"].append(name)
             a["second"].append(bool(mid) or bool(_CONVERTED & set(opts)))
             a["mid"].append(tuple(n + noff for n in mid if n))
             i += 1 + extra
@@ -662,7 +664,7 @@ def curves(deck: Deck) -> dict[int, Curve]:
                 except (ValueError, KeyError) as exc:
                     _note(deck, b.where(line_no), "unreadable curve point", exc)
             arr = np.array(pts, dtype=float).reshape(-1, 2)
-            x, y = sfa * arr[:, 0] + offa, sfo * arr[:, 1] + offo
+            x, y = sfa * (arr[:, 0] + offa), sfo * (arr[:, 1] + offo)
         c = Curve(cid, title, x, y, k, b.where())
         if cid in out:
             dups.append((cid, b.where()))

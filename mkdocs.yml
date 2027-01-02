@@ -128,12 +128,16 @@ nav:
       - LS-DYNA ASCII output: guides/lsdyna-ascii.md
       - LS-DYNA binout: guides/binout.md
       - "LS-DYNA d3plot: intrusion, strain, failure": guides/d3plot.md
+      - "Section force: cut after the run": guides/section-force.md
+      - Gap between parts: guides/part-gap.md
       - Load paths and energy across runs: guides/load-paths.md
       - Spot weld failure: guides/spot-welds.md
       - "HTML report of a run": guides/html-report.md
       - "Why did my run fail?": guides/why-run-failed.md
       - Model quality check sheet: guides/model-quality.md
       - "Keyword decks: check before you run": guides/keyword-decks.md
+      - "Loose parts: what is joined to nothing?": guides/loose-parts.md
+      - Convert a deck to other units: guides/unit-conversion.md
       - Batch runs, analytics and ML: guides/batch-analytics.md
       - Features for machine learning: guides/ml-features.md
       - DOE, sensitivity and probabilistic ratings: guides/doe-sensitivity.md

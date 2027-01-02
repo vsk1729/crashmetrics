@@ -6,6 +6,54 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Loose parts**: `crashmetrics.deck.loose_parts` and `crashmetrics-deck
+  MAIN.k --loose` find the parts, and separate pieces of parts, that are
+  joined to nothing: no shared node, rigid body, joint, weld or tied contact.
+  Tied contacts are checked for distance, so a weld that does not reach its
+  sheet is found. `check_deck` has it as *Connections / Loose parts*.
+- **Units of a whole deck**: `crashmetrics.deck.convert_units` and
+  `crashmetrics-deck MAIN.k --convert mm-s-t --out FOLDER` convert every file
+  of a deck. Curves are converted by what uses them. What is not known is
+  listed, and the deck is then not written. Mass, centre of gravity, time step
+  and speed are compared before and after.
+- **Section force after the run**: `crashmetrics.d3plot.section_force` and
+  `crashmetrics-d3plot RUN --section PART --at -600 --normal x` cut any part of
+  a finished d3plot with any plane and give force, moment, centroid and area over
+  time, where no `*DATABASE_CROSS_SECTION` was planned. Solids, thick shells,
+  shells and beams. `section_output` gives the sections to
+  `crashmetrics.loadpath`, for example for a load split.
+- **Gap between parts**: `crashmetrics.d3plot.part_gap` and
+  `crashmetrics-d3plot RUN --gap Engine "Toe board*"` give the closest distance
+  over time, surface to surface less the shell thickness, with the elements, the
+  place and the first contact. Without a second side it finds the part that comes
+  near first.
+- MCP server (DATA GOES TO AI SERVER): `find_loose_parts`,
+  `check_unit_conversion` (writes nothing), `section_force` and `part_gap`, 41
+  tools in all.
+- Guides "Loose parts", "Convert a deck to other units", "Section force from a
+  d3plot" and "Gap between parts", and examples 43 and 44.
+
+### Changed
+
+- The deck check of a full car (1.2 million elements) takes about 20 s, not 75:
+  values of a part are worked out once, and the part table is remembered.
+- The shells of the made-up car carry the section forces of its run, so a cut
+  through its d3plot gives back its secforc. Their stresses are different from
+  before; its motion, strains and energies are the same.
+- `crashmetrics-d3plot --info` leaves out the tables per part, but still gives
+  `--section` and `--gap`.
+
+### Fixed
+
+- **Curves and tables with a scale factor and an offset** (SFA and OFFA, SFO
+  and OFFO): the offset is added before scaling, as LS-DYNA does; it was added
+  after it. Affects `crashmetrics.deck.curves` and
+  `crashmetrics.materials.read_keyword`, only where both are used.
+- `*CONTROL_UNITS` was read as length, mass, time; its order is length, time,
+  mass. The units were then seen from the materials instead.
+
 ## [0.29.0] - 2027-01-01
 
 ### Added

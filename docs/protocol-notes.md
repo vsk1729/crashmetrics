@@ -467,6 +467,11 @@ something else, the choice is listed here (see also
 | Thinning | — | 100 x (1 - thickness / thickness in the first state) | |
 | ⚠️ Part titles | One number per title | In files up to R10 it is the part ID, in files from R12 on the position of the part in the model. Where both would fit, the version decides (R11 as R10); titles that fit neither are left out, with a note | |
 | ⚠️ Beam integration points | The description lists the axial stress third; a real R10 file has it first | Plastic strain only if the axial stress in first place follows the axial force and the values can be plastic strains | |
+| ⚠️ Section force sign | secforc: the components depend on the normal in the deck | `normal_force`: tension positive, compression negative; `force` in global axes, what the side in front of the plane does to the side behind it | `normal=` |
+| ⚠️ Section force source | Resultants and stresses may both be there | Resultants of shells, in the axes that fit the stresses of the whole model better; if those of the cut shells fit their stresses with a correlation below 0.9, the stresses with `CHECK`; solids with eight points from all of them; nodes within 1e-5 of the size of the parts count as behind the plane | — |
+| ⚠️ Layers through the thickness | The order is not described for MAXINT other than 3 | The order in which bent elements have a stress that grows with the height; Gauss weights; for three layers of NIP points, the parabola through them | `layers=` |
+| ⚠️ Two parts touch | — | Gap at most a tenth of both half shell thicknesses; for solids, when they meet | `touch=` |
+| Gap between parts | — | Between faces, less half the current shell thickness on both sides; without a second side, parts that are joined to the first or touch it at the first time are left out, with a note | `thickness=`, `b=` |
 | Displacements instead of coordinates | IU 2 (newer versions) | Recognised by the flag, or by values close to zero in the first state; both are given | |
 | States behind the end marker | — | Not part of the run (left by an earlier, longer run) | |
 | Restarts | — | A state at or before the previous time replaces the states from that time on (as for binout) | |
@@ -492,6 +497,11 @@ reader had to choose, it says so here.
 | ⚠️ Node sampling | SAE J211: sample well above the channel class | nodout at most 1 / (10 x CFC): 0.1 ms for CFC 1000 | `output_requirements(..., cfc=)` |
 | ⚠️ Contact coverage | Contacts can use segment, node and element sets | Only part, part-set and all-part contacts are counted (type 6: all parts except those of the set); others make the result INFO | |
 | Unknown keywords | — | Kept and written back unchanged; listed in `DeckInfo.unknown` and the check sheet | |
+| Curve offsets | The offset is added before the scale factor: SFA × (value + OFFA) | The same for curves and for the values of tables | |
+| ⚠️ Tying distance | Nodes near enough to a segment are tied | The larger of 0.6 × (sum of the thicknesses) and 0.05 × (shorter diagonal of the segment); negative SST or MST: 0.6 × abs(SST + MST) alone. Used for every tied, spot weld and tiebreak contact; boxes and thickness scale factors are not applied | |
+| ⚠️ Main group | — | The group with the most parts; weld parts are those with `*MAT_100` | |
+| ⚠️ Logarithmic rates | A table of strain rates with a negative first value holds natural logarithms | Converted by adding ln(factor); if the first would no longer be negative, the slowest curve is repeated at ln = -1 | |
+| Order of `*CONTROL_UNITS` | Length, time, mass, temperature | The same; a unit name in another place is also understood | |
 | Units | `*CONTROL_UNITS`, else none in the file | `*CONTROL_UNITS`, else a vote of the materials' density and modulus | `unit_system=` |
 
 ## HTML report, pictures and node results

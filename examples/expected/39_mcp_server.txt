@@ -1,7 +1,7 @@
-37 tools, for example:
+41 tools, for example:
   deck_summary: Parts, mass and centre of gravity of a deck [DATA GOES TO AI SERVER]
   check_deck: Check a deck before the run [DATA GOES TO AI SERVER]
-  deck_load_case: Load case and outputs of a deck [DATA GOES TO AI SERVER]
+  find_loose_parts: Parts of a deck that are joined to nothing [DATA GOES TO AI SERVER]
 
 >>> Which runs and decks do I have?
     [list_files]
@@ -23,7 +23,7 @@ ISO-MME tests: 1
 >>> Can I submit this deck tonight?
     [check_deck]
 
-tube.k: FAILED (2 failed, 1 warnings, 7 passed, 2 info)
+tube.k: FAILED (2 failed, 1 warnings, 8 passed, 2 info)
 ❌ FAIL References / Missing materials: 1 IDs referred to but not defined
       3: *PART (tube.k:24)
 ❌ FAIL Model / Density: 1 parts without density

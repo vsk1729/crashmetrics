@@ -63,7 +63,7 @@ _GISSMO = re.compile(r"^\*MAT_ADD_DAMAGE_GISSMO(_TITLE)?(\+)?\s*$", re.I)
 @dataclass(frozen=True)
 class KeywordCurve:
     """A ``*DEFINE_CURVE``, with SFA/SFO/OFFA/OFFO applied
-    (``x = SFA a + OFFA``, ``y = SFO o + OFFO``)."""
+    (``x = SFA (a + OFFA)``, ``y = SFO (o + OFFO)``)."""
 
     lcid: int
     x: FloatArray
@@ -394,8 +394,8 @@ def read_keyword(source: str | Path) -> KeywordDeck:
             pts = [[_num(f, params, "point") for f in _fields(r, w20, 2)]
                    for _, r in rows[1:]]
             arr = np.array(pts, dtype=float).reshape(-1, 2)
-            curves[lcid] = KeywordCurve(lcid, sfa * arr[:, 0] + head[4],
-                                        sfo * arr[:, 1] + head[5], title, no)
+            curves[lcid] = KeywordCurve(lcid, sfa * (arr[:, 0] + head[4]),
+                                        sfo * (arr[:, 1] + head[5]), title, no)
             if pending_table is not None:
                 table_curves.append(lcid)
                 if len(table_curves) == pending_table[4]:
@@ -409,7 +409,7 @@ def read_keyword(source: str | Path) -> KeywordDeck:
             values = np.array([_num(_fields(r, w20, 1)[0], params, "value")
                                for _, r in rows[1:]])
             sfa = head[1] or 1.0
-            pending_table = (int(head[0]), sfa * values + head[2], title, no,
+            pending_table = (int(head[0]), sfa * (values + head[2]), title, no,
                              len(values))
         elif gm := _GISSMO.match(upper):
             titled = bool(gm.group(1))

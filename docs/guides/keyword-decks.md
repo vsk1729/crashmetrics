@@ -132,8 +132,12 @@ when the edges are straight.
 | Model | Free nodes | Info only |
 | Contacts | Contacts, parts in a contact | Warns without any contact, and for deformable parts in no part or part-set contact (info only when other contacts use segment or node sets) |
 | Contacts | Spot welds | Warns when weld elements (`*MAT_100` parts) have no tied or spot weld contact |
+| Connections | [Loose parts](loose-parts.md) | Warns for groups of parts that are joined to nothing (`loose=False` leaves it out) |
 | Time step | Smallest step, mass scaling | Info; mass scaling warns above 5 % added mass (`mass_scaling_limit=`), not in an implicit run |
 | Unused | Sections, materials, curves, sets | Info only |
+
+See also [Loose parts](loose-parts.md) and
+[Convert a deck to other units](unit-conversion.md).
 
 ## 4. Load case and outputs
 

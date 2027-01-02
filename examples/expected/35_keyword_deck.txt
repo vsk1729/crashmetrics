@@ -13,7 +13,7 @@ Smallest estimated time step 0.0008409 ms (TSSFAC 0.9)
   8 elements not estimated: rigid (solid)
 d3hsp of this run: smallest time step 8.4091E-07
 
-ball_drop.k: PASSED (0 failed, 0 warnings, 10 passed, 3 info)
+ball_drop.k: PASSED (0 failed, 0 warnings, 11 passed, 3 info)
 ℹ️ INFO Time step / Smallest estimated time step: 0.0008409 ms (shell 100000, part 1)
       shell 100000 part 1: 0.0008409 ms
       shell 100001 part 1: 0.0008409 ms
@@ -27,10 +27,12 @@ ball_drop.k: PASSED (0 failed, 0 warnings, 10 passed, 3 info)
       12: mesh_plate.k:1877
       13: mesh_plate.k:1884
       14: mesh_plate.k:1891
-impact_broken.k: FAILED (1 failed, 1 warnings, 8 passed, 1 info)
+impact_broken.k: FAILED (1 failed, 2 warnings, 8 passed, 1 info)
 ❌ FAIL References / Missing sections: 1 IDs referred to but not defined
       3: *PART (impact_broken.k:15)
 ⚠️ WARN Contacts / Contacts: no contact defined
+⚠️ WARN Connections / Loose parts: 1 group beside the main one: 1 joined to nothing
+      2 block
 ℹ️ INFO Time step / Smallest estimated time step: 0.000565 ms (solid 1, part 1)
       solid 1 part 1: 0.000565 ms
       solid 2 part 1: 0.000565 ms

@@ -520,7 +520,7 @@ _CONTROL: dict[str, str | list[Card]] = {
     "SOLID": "esort:i fmatrix:i niptets:i swlocl:i psfail:i:set_part t10jtol icoh:i"
     " tet13k:i",
     "OUTPUT": "npopt:i neecho:i nrefup:i iaccop:i opifs ipnint:i ikedit:i iflush:i",
-    "UNITS": "length:s mass:s time:s temp:s",
+    "UNITS": "length:s time:s mass:s temp:s",
     "IMPLICIT_GENERAL": "imflag:i dt0 imform:i nsbs:i igs:i cnstn:i form:i zero_v:i",
     "DYNAMIC_RELAXATION": "nrcyck:i drtol drfctr drterm tssfdr irelal:i edttl idrflg:i",
 }

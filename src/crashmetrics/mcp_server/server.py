@@ -189,8 +189,9 @@ def _add_prompts(server: MCPServer) -> None:
         return (
             f"{remind}Then review the LS-DYNA run {run} with crashmetrics. Start with "
             "check_run: say whether the run can be trusted. Then use what its files "
-            "allow: load_paths, spot_welds, d3plot_parts and strain_hot_spots. Finish "
-            "with the three most important findings and what to do next."
+            "allow: load_paths, spot_welds, d3plot_parts, strain_hot_spots, and "
+            "part_gap for parts that must not touch. Finish with the three most "
+            "important findings and what to do next."
         )
 
     @server.prompt(

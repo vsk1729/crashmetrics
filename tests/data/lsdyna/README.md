@@ -3,7 +3,8 @@
 Real LS-DYNA output and keyword decks used to test the readers in
 `crashmetrics.lsdyna`, `crashmetrics.lsdyna_ascii`, `crashmetrics.d3hsp`,
 `crashmetrics.binout`, `crashmetrics.d3plot` and `crashmetrics.deck`.
-Only files under the MIT licence are included, each with its licence file.
+Only files under the MIT or BSD-3-Clause licence are included, each with its
+licence file.
 
 ## `kagent/`
 
@@ -105,7 +106,23 @@ save space, so the reader reports them as missing.
   (with the checksums of the same files).
 - `d3plot_projectile/d3plot`, `d3plot01`, `d3plot16`: a projectile
   through a plate, LS-DYNA R14 double precision, 7668 nodes, 5664 solids,
-  of which 614 fail; the first and the last of 16 states.
+  of which 614 fail; the first and the last of 16 states (cm, g,
+  microseconds).
+- `d3plot_projectile/middle/d3plot08`: the state at 35 microseconds of the
+  same run, in the impact; used for section forces.
+
+## `lasso_python/`
+
+From [open-lasso-python/lasso-python](https://github.com/open-lasso-python/lasso-python),
+commit `3ceef6c7a8700afa03c6ffb852dd42d6a12bf676`, folder
+`test/test_data/`, BSD-3-Clause licence (see `lasso_python/LICENSE`,
+Copyright 2022 lasso-open-source). Only data files were taken; the code of
+that reader was not used or read. Unchanged files, compressed with gzip.
+
+- `d3plot_solid_int/d3plot`, `d3plot02`, `d3plot06`, `d3plot11`: two
+  cantilevers of solids with eight points and two of shells with five layers,
+  LS-DYNA R9.2 single precision, 106 nodes; three of 22 states. Used for
+  section forces.
 
 ## Checked locally, not included
 

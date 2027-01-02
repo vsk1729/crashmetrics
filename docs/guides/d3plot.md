@@ -12,13 +12,16 @@ not plan for:
 | How far did the toe board, dash or door come in, and where? | `intrusion_map` |
 | Where does the structure strain most? | `hot_spots`, `D3plot.max_plastic_strain` |
 | Which elements failed, in which part, and when? | `D3plot.failed_elements` |
+| What force goes through a place where no section was planned? | [`section_force`](section-force.md) |
+| How near do the engine and the toe board come, and when? | [`part_gap`](part-gap.md) |
 | What did every part do? What changed between two designs? | `part_table`, `compare_parts` |
 | What can a machine learning model learn from? | `run_features` (one row per run), `write_npz` (fields on the mesh) |
 | How do I look at it without LS-PrePost? | `write_picture` (PNG), `write_vtu` for ParaView, `IntrusionMap.to_svg` for a report |
 | Can I have all of it in one page? | [`crashmetrics-report`](html-report.md) |
 
-For HIC, pulses and forces stay with [nodout](lsdyna-ascii.md) and
-[binout](binout.md): d3plot has far too few output times for them.
+For HIC, pulses and planned section forces stay with
+[nodout](lsdyna-ascii.md) and [binout](binout.md): d3plot has far too few
+output times for them.
 
 ## Step 1: open a run
 
@@ -179,7 +182,10 @@ one element over time, `d3.element_data()` the raw words.
     normal. `point="max"` (the default here) takes the highest,
     `"mid"`, `"inner"`, `"outer"` or a number one of them, `"mean"` the
     average, `"all"` every one. With another `MAXINT` the points are the
-    first ones in the solver's own order, so they are numbered. The
+    first ones in the solver's own order, so they are numbered: in two
+    public runs with `MAXINT 5`, 1 is the middle and 2 to 5 go from bottom
+    to top. Four points in the plane come one after the other, each with
+    all its layers. The
     integration points lie inside the sheet: the strain at the surface
     of a bent sheet is higher.
 
@@ -264,15 +270,19 @@ crashmetrics-d3plot runs/loop12 --reference "Rear floor*" \
     --map "Toe board*" --direction -x --svg toe_board.svg # intrusion map
 crashmetrics-d3plot runs/loop12 --baseline runs/base      # what changed
 crashmetrics-d3plot runs/loop12 --picture loop12.png --view side
+crashmetrics-d3plot runs/loop12 --info --section "Front rail LH" --at -600 --normal x
+crashmetrics-d3plot runs/loop12 --info --gap Engine "Toe board*"   # closest distance
 ```
 
 It prints the summary, the checks of the reading, the table per part and
 the hot spots, and with `--map` and `--baseline` the intrusion map and
-the comparison. `--parts` and `--exclude` choose the parts of the tables
+the comparison. `--section` adds the [force through a plane](section-force.md)
+and `--gap` the [closest distance between parts](part-gap.md); with `--info`
+the tables per part are left out. `--parts` and `--exclude` choose the parts of the tables
 (`--exclude "*foam*" "*barrier*"`), `--threshold` sets the plastic
 strain that counts as high, and `--every 5` reads only every fifth state
 of a very large run. `--csv` writes `parts.csv`, `plastic_strain.csv`,
-`failed_elements.csv` and `intrusion.csv`, `--picture` a picture of the
+`failed_elements.csv`, `intrusion.csv`, `section.csv` and `gap.csv`, `--picture` a picture of the
 last state (`--view` turns it), `--vtu` the last state for ParaView. The exit code is 0, or 1 if a check of the reading failed, or
 2 if the file could not be read or an option was wrong.
 
@@ -348,6 +358,9 @@ differently:
 | Beam integration points | Axial stress first (R10), not third; resultant beams (ELFORM 2, 13) hold their end moments there instead, by the solver's release notes. The reader tests every file and gives no plastic strain for beams if the values do not fit |
 | 2D elements | Their energy is per unit of depth, not per volume times thickness |
 | Residual forces | Behind the accelerations |
+| Layers of a shell (MAXINT 5) | The middle one first, then from bottom to top (R9.2, R9.3.1); with four points in the plane, all layers of one point come before the next point |
+| Moment resultants of shells | Minus the integral of stress times height |
+| Axes of the shell resultants | The first axis follows side 1-2, or, with INN 2 or 4, both axes have the same angle to the lines through the middles of opposite sides |
 
 Large models are split: when a state is longer than one file, it goes on
 in the next. The [protocol notes](../protocol-notes.md#ls-dyna-d3plot)

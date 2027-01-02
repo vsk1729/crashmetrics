@@ -30,6 +30,17 @@ TOOLS = (
         "IDs and names with a problem, file names, the smallest time step",
     ),
     ToolInfo(
+        "find_loose_parts",
+        "Parts of a deck that are joined to nothing",
+        "part names and IDs, masses, positions, names of tied contacts",
+    ),
+    ToolInfo(
+        "check_unit_conversion",
+        "What changing the units of a deck would change, and what it cannot",
+        "keyword names and counts, file names and lines, values not converted, mass, "
+        "centre of gravity, time step, speed",
+    ),
+    ToolInfo(
         "deck_load_case",
         "Load case and outputs of a deck",
         "end time, velocities, walls, contact names, output settings",
@@ -126,6 +137,16 @@ TOOLS = (
         "intrusion",
         "Intrusion of a panel (d3plot)",
         "part names, node IDs, intrusion values",
+    ),
+    ToolInfo(
+        "section_force",
+        "Force through a plane, cut after the run (d3plot)",
+        "part names, forces and moments over time",
+    ),
+    ToolInfo(
+        "part_gap",
+        "Closest distance between parts over time (d3plot)",
+        "part names, element IDs, distances, positions",
     ),
     ToolInfo(
         "compare_d3plots",
