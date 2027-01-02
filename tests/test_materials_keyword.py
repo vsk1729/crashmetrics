@@ -300,3 +300,20 @@ def test_summary_and_library(tmp_path):
         lib.load("missing")
     with pytest.raises(ValueError, match="Library names"):
         lib.save(mat, "a/b")
+
+
+def test_curve_and_table_offsets_are_added_before_scaling():
+    """LS-DYNA: abscissa = SFA (value + OFFA), ordinate = SFO (value + OFFO)."""
+    text = (
+        "*DEFINE_TABLE\n" + f"{5:>10}{10.0:>10}{1.0:>10}\n" + f"{0.0:>20}\n{2.0:>20}\n"
+        + "".join(
+            f"*DEFINE_CURVE\n{i:>10}{0:>10}{2.0:>10}{3.0:>10}{0.5:>10}{1.0:>10}\n"
+            f"{0.0:>20}{1.0:>20}\n{1.0:>20}{2.0:>20}\n"
+            for i in (6, 7)
+        )
+        + "*END\n"
+    )
+    deck = read_keyword(text)
+    assert deck.tables[5].values.tolist() == [10, 30]
+    assert deck.curves[6].x.tolist() == [1, 3]
+    assert deck.curves[6].y.tolist() == [6, 9]

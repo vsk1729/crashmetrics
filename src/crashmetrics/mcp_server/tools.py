@@ -301,6 +301,44 @@ class CrashTools(InjuryTools):
         contact, bad elements, smallest time step."""
         return dk.check_deck(self._deck(deck), unit_system=unit_system).summary()
 
+    def find_loose_parts(self, deck: Deck, top: Rows = 20) -> str:
+        """Parts of an LS-DYNA deck (and separate pieces of parts) that are joined to
+        nothing: no shared node, rigid body, joint, weld or tied contact that is near
+        enough. Sliding contact is not a joint. Rigid bodies and parts held by a
+        boundary condition are listed apart: a wall or an impactor is meant to be on
+        its own, so ask before calling a group a mistake."""
+        return dk.loose_parts(self._deck(deck)).summary(top)
+
+    def check_unit_conversion(
+        self,
+        deck: Deck,
+        to_system: Annotated[
+            str,
+            Field(
+                description="New unit system, length-time-mass: mm-s-t, mm-ms-kg, "
+                "mm-ms-g, m-s-kg, cm-us-g ..."
+            ),
+        ],
+        from_system: Annotated[
+            str | None,
+            Field(
+                description="Unit system of the deck, written the same way; empty: "
+                "found from the deck"
+            ),
+        ] = None,
+    ) -> str:
+        """Try the conversion of a whole deck to another unit system: how many values
+        change, which cards cannot be converted, and whether mass, time step and speed
+        stay the same. Writes nothing; the answer names the command that writes it."""
+        d = self._deck(deck)
+        result = dk.convert_units(d, to_system, from_system)
+        how = (
+            "This server writes no files. To write the converted deck, run on your "
+            f"computer: crashmetrics-deck {d.main.name} --convert {result.to_system} "
+            f"--units {result.from_system} --out NEW_FOLDER"
+        )
+        return "\n\n".join([result.summary(20), result.table(), how])
+
     def deck_load_case(self, deck: Deck, unit_system: UnitSystem | None = None) -> str:
         """What a deck will run: end time, initial velocity, walls, contacts, energy
         settings; and whether its outputs are enough for the analyses after the run."""

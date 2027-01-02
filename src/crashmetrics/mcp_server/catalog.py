@@ -30,6 +30,17 @@ TOOLS = (
         "IDs and names with a problem, file names, the smallest time step",
     ),
     ToolInfo(
+        "find_loose_parts",
+        "Parts of a deck that are joined to nothing",
+        "part names and IDs, masses, positions, names of tied contacts",
+    ),
+    ToolInfo(
+        "check_unit_conversion",
+        "What changing the units of a deck would change, and what it cannot",
+        "keyword names and counts, file names and lines, values not converted, mass, "
+        "centre of gravity, time step, speed",
+    ),
+    ToolInfo(
         "deck_load_case",
         "Load case and outputs of a deck",
         "end time, velocities, walls, contact names, output settings",

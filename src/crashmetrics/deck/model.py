@@ -32,6 +32,7 @@ from __future__ import annotations
 import csv
 import math
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -184,7 +185,11 @@ def _solid_geometry(
             np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]), axis=1
         ) + 0.5 * np.linalg.norm(np.cross(q[:, 2] - q[:, 0], q[:, 3] - q[:, 0]), axis=1)
         amax = np.maximum(amax, fa)
-    for i in range(n):  # tetrahedra: exact
+    places = np.ones(n, dtype=np.int64)  # nodes at different places
+    for j in range(1, 8):
+        same = (p[:, :j] == p[:, j : j + 1]).all(axis=2)
+        places += ~same.any(axis=1)
+    for i in np.flatnonzero(places == 4):  # tetrahedra: exact
         u: list[FloatArray] = []
         for row in p[i]:
             if not any(np.array_equal(row, x) for x in u):
@@ -216,7 +221,7 @@ def _cohesive(
     """True for the elements whose part has a cohesive formulation."""
     forms = {"solid": _COHESIVE_SOLIDS, "shell": _COHESIVE_SHELLS}.get(kind, set())
     hit = {int(p) for p in np.unique(pids) if _elform(parts, secs, int(p)) in forms}
-    return np.array([int(p) in hit for p in pids], dtype=bool)
+    return np.asarray(np.isin(pids, list(hit)))
 
 
 def _bond_area(p: FloatArray) -> FloatArray:
@@ -227,17 +232,56 @@ def _bond_area(p: FloatArray) -> FloatArray:
 # --- Units --------------------------------------------------------------------
 
 
+_UNIT_WORDS = {
+    "length": {
+        **dict.fromkeys(("mm", "millimeter", "millimetre"), "mm"),
+        **dict.fromkeys(("cm", "centimeter", "centimetre"), "cm"),
+        **dict.fromkeys(("m", "meter", "metre"), "m"),
+        **dict.fromkeys(("in", "inch", "inches"), "in"),
+        **dict.fromkeys(("ft", "foot", "feet"), "ft"),
+    },
+    "time": {
+        **dict.fromkeys(("s", "sec", "second"), "s"),
+        **dict.fromkeys(("ms", "msec", "millisec"), "ms"),
+        **dict.fromkeys(("us", "micro_s", "microsec"), "us"),
+    },
+    "mass": {
+        **{"mg": "mg", "g": "g", "gram": "g", "kg": "kg", "slug": "slug"},
+        **dict.fromkeys(("t", "ton", "tonne", "mtrc_ton"), "t"),
+        "slinch": "slinch",
+    },
+}
+"""Names used in ``*CONTROL_UNITS`` -> names of the unit systems here."""
+
+
+def declared_units(deck: Deck) -> str | None:
+    """The unit system that ``*CONTROL_UNITS`` states, written
+    length-time-mass; None without that card or with a unit not known here.
+
+    The card's order is length, time, mass (blank: m, s, kg); each word is
+    also accepted in another place, since no name has two meanings."""
+    for rec in deck.records("CONTROL_UNITS"):
+        found = {"length": "m", "time": "s", "mass": "kg"}
+        for name in ("length", "time", "mass"):
+            word = str(rec.get(name, "")).strip().lower()
+            if not word:
+                continue
+            hit = [
+                (q, names[word]) for q, names in _UNIT_WORDS.items() if word in names
+            ]
+            if not hit:
+                return None
+            found[hit[0][0]] = hit[0][1]
+        return f"{found['length']}-{found['time']}-{found['mass']}"
+    return None
+
+
 def guess_units(deck: Deck) -> str | None:
     """The unit system from ``*CONTROL_UNITS``, else the one most
     materials' density and Young's modulus agree with (None if unclear)."""
-    for rec in deck.records("CONTROL_UNITS"):
-        length = str(rec.get("length", "")).lower()
-        time = str(rec.get("time", "")).lower()
-        time = {"sec": "s", "msec": "ms"}.get(time, time)
-        mass = str(rec.get("mass", "")).lower()
-        key = f"{length}-{time}-{'t' if mass in ('ton', 'tonne', 'mtrc_ton') else mass}"
-        if key in UNIT_SYSTEMS:
-            return key
+    declared = declared_units(deck)
+    if declared in UNIT_SYSTEMS:
+        return declared
     from crashmetrics.materials.keyword import guess_unit_system
 
     votes: Counter[str] = Counter()
@@ -477,11 +521,35 @@ def _material_type(mat: Record | None) -> str:
     return f"{sub} {MATERIAL_NAMES[sub]}" if sub in MATERIAL_NAMES else sub
 
 
+def _per_part(pids: NDArray[np.int64], value: Callable[[int], float]) -> FloatArray:
+    """``value`` of the part of every element, worked out once per part."""
+    ids, which = np.unique(pids, return_inverse=True)
+    v = np.array([value(int(p)) for p in ids], dtype=float)
+    return np.asarray(v[which.ravel()])
+
+
+def _composite(rec: Record, mats: dict[int, Record]) -> tuple[float, float]:
+    """(thickness, mean density) of a ``*PART_COMPOSITE``."""
+    moff = _offset(rec, "material")
+    layers = [
+        (row.get(f"mid{k}", 0) + moff if row.get(f"mid{k}", 0) else 0, row[f"thick{k}"])
+        for row in rec.rows
+        for k in (1, 2)
+        if f"thick{k}" in row
+    ]
+    t = sum(th for _, th in layers)
+    m = sum(th * float(mats[i].get("ro", 0.0)) for i, th in layers if i in mats)
+    return t, m / t if t else math.nan
+
+
 def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
     """Parts, mass and centre of gravity of a deck (see the module notes)."""
     us = unit_system or guess_units(deck)
     if us is not None and us not in UNIT_SYSTEMS:
         raise ValueError(f"Unknown unit_system {us!r}; known: {list(UNIT_SYSTEMS)}.")
+    kept = deck.cache.setdefault("model_summary", {})
+    if us in kept:  # forgotten when the deck is edited
+        return kept[us]  # type: ignore[no-any-return]
     nd = nodes(deck)
     els = elements(deck)
     secs = _sections(deck)
@@ -494,12 +562,16 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
 
     def add(pids: NDArray[np.int64], m: FloatArray, c: FloatArray) -> None:
         ok = np.isfinite(m)
-        for pid in np.unique(pids).tolist():
-            sel = (pids == pid) & ok
-            mass[int(pid)] = mass.get(int(pid), 0.0) + float(m[sel].sum())
-            mom[int(pid)] = mom.get(int(pid), np.zeros(3)) + (
-                m[sel, None] * c[sel]
-            ).sum(axis=0)
+        m, c = np.where(ok, m, 0.0), np.where(ok[:, None], c, 0.0)
+        ids, which = np.unique(pids, return_inverse=True)
+        which = which.ravel()
+        totals = np.bincount(which, weights=m)
+        moments = np.stack(
+            [np.bincount(which, weights=m * c[:, j]) for j in range(3)], axis=1
+        )
+        for pid, total, moment in zip(ids.tolist(), totals.tolist(), moments):
+            mass[pid] = mass.get(pid, 0.0) + total
+            mom[pid] = mom.get(pid, np.zeros(3)) + moment
 
     def density(pid: int) -> float:
         m = _mat(part_recs.get(pid), mats)
@@ -525,49 +597,45 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
         if not ok.any():
             continue
         e_parts = e.parts[ok]
-        rho = np.array([density(int(p)) for p in e_parts])
+        rho = _per_part(e_parts, density)
         if kind == "shell":
             nn = e.nodes[ok, :4]
             ii = idx[ok, :4].copy()
             ii[:, 3] = np.where(nn[:, 3] > 0, ii[:, 3], ii[:, 2])
             area, cen, _, _ = _shell_geometry(nd.xyz[ii])
             t = e.thickness[ok].copy()
-            for j, pid in enumerate(e_parts.tolist()):
-                if math.isnan(t[j]):
-                    r = part_recs.get(int(pid))
-                    if r is not None and r.block.family == "PART_COMPOSITE":
-                        moff = _offset(r, "material")
-                        layers = [
-                            (
-                                row.get(f"mid{k}", 0) + moff
-                                if row.get(f"mid{k}", 0)
-                                else 0,
-                                row.get(f"thick{k}", 0.0),
-                            )
-                            for row in r.rows
-                            for k in (1, 2)
-                        ]
-                        t[j] = sum(th for _, th in layers)
-                        rho[j] = (
-                            (
-                                sum(
-                                    th * float(mats[m].get("ro", 0.0))
-                                    for m, th in layers
-                                    if m in mats
-                                )
-                                / t[j]
-                            )
-                            if t[j]
-                            else math.nan
-                        )
-                    else:
-                        t[j] = _shell_thickness(_sec(r, secs))
+            own = {
+                p: _composite(rec, mats)
+                for p, rec in part_recs.items()
+                if rec.block.family == "PART_COMPOSITE"
+            }
+            by_section = _per_part(
+                e_parts,
+                lambda p: (
+                    own[p][0]
+                    if p in own
+                    else _shell_thickness(_sec(part_recs.get(p), secs))
+                ),
+            )
+            open_ = np.isnan(t)
+            t = np.where(open_, by_section, t)
+            if own:
+                layered = open_ & np.isin(e_parts, list(own))
+                rho = np.where(
+                    layered,
+                    _per_part(e_parts, lambda p: own[p][1] if p in own else math.nan),
+                    rho,
+                )
             add(e_parts, area * t * rho, cen)
         elif kind in ("solid", "tshell"):
             ii = idx[ok]
             ii = np.where(e.nodes[ok] > 0, ii, ii[:, 3:4])
-            onept = np.array(
-                [_elform(part_recs, secs, int(p)) in _ONE_POINT for p in e_parts]
+            onept = (
+                _per_part(
+                    e_parts,
+                    lambda p: float(_elform(part_recs, secs, p) in _ONE_POINT),
+                )
+                > 0
             )
             vol, cen, _ = _solid_geometry(
                 nd.xyz[ii], onept if kind == "solid" else None
@@ -575,7 +643,7 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
             size = np.abs(vol)
             if kind == "solid":  # cohesive with ROFLG 1: density per area
                 coh = _cohesive(kind, e_parts, part_recs, secs)
-                per_area = coh & np.array([roflg(int(p)) == 1 for p in e_parts])
+                per_area = coh & (_per_part(e_parts, lambda p: float(roflg(p))) == 1)
                 size[per_area] = _bond_area(nd.xyz[ii[per_area]])
                 cen[coh] = nd.xyz[ii[coh]].mean(axis=1)
             add(e_parts, size * rho, cen)
@@ -583,8 +651,8 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
             ii = idx[ok, :2]
             p1, p2 = nd.xyz[ii[:, 0]], nd.xyz[ii[:, 1]]
             length = np.linalg.norm(p2 - p1, axis=1)
-            area = np.array(
-                [_beam_area(_sec(part_recs.get(int(p)), secs)) for p in e_parts]
+            area = _per_part(
+                e_parts, lambda p: _beam_area(_sec(part_recs.get(p), secs))
             )
             if np.isnan(area).any():
                 notes.append(
@@ -645,15 +713,17 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
                 lumped += me.mass
                 lumped_mom += me.mass * nd.xyz[i]
 
-    for pid, r in part_recs.items():
-        if "INERTIA" in r.block.options and r.get("tm", 0.0) > 0:
-            mass[pid] = float(r["tm"])
-            centre_node = nd.index([record_id(r, "nodeid", "node")])[0]
-            if r.get("nodeid", 0) > 0 and centre_node >= 0:
+    for pid, rec in part_recs.items():
+        if "INERTIA" in rec.block.options and rec.get("tm", 0.0) > 0:
+            mass[pid] = float(rec["tm"])
+            centre_node = nd.index([record_id(rec, "nodeid", "node")])[0]
+            if rec.get("nodeid", 0) > 0 and centre_node >= 0:
                 at = nd.xyz[centre_node]
             else:
-                at = np.array([r.get("xc", 0.0), r.get("yc", 0.0), r.get("zc", 0.0)])
-            mom[pid] = float(r["tm"]) * at
+                at = np.array(
+                    [rec.get("xc", 0.0), rec.get("yc", 0.0), rec.get("zc", 0.0)]
+                )
+            mom[pid] = float(rec["tm"]) * at
 
     parts = []
     for pid in sorted(set(part_recs) | set(count) | set(mass)):
@@ -691,7 +761,7 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
     tmom = sum((mom[p] for p in mom), np.zeros(3)) + lumped_mom
     cgv = tmom / total if total else np.full(3, np.nan)
     cg = (float(cgv[0]), float(cgv[1]), float(cgv[2]))
-    return ModelSummary(
+    kept[us] = out = ModelSummary(
         tuple(parts),
         lumped,
         total,
@@ -701,6 +771,7 @@ def model_summary(deck: Deck, unit_system: str | None = None) -> ModelSummary:
         us,
         tuple(dict.fromkeys(notes)),
     )
+    return out
 
 
 # --- Time step ----------------------------------------------------------------
@@ -846,16 +917,16 @@ def time_steps(
                 props[int(p)] = "second-order element"
         for p in np.unique(e.parts[_cohesive(kind, e.parts, part_recs, secs)]):
             props[int(p)] = "cohesive element"
-        ok = np.array([not isinstance(props[int(p)], str) for p in e.parts])
+        ok = _per_part(e.parts, lambda p: float(not isinstance(props[p], str))) > 0
         for p, n in Counter(e.parts[~ok].tolist()).items():
             skipped[f"{props[int(p)]} ({kind})"] += n
         ok &= ~np.any((idx < 0) & (e.nodes > 0), axis=1)
         if not ok.any():
             continue
         ep = e.parts[ok]
-        E = np.array([props[int(p)][0] for p in ep])  # type: ignore[index]
-        nu = np.array([props[int(p)][1] for p in ep])  # type: ignore[index]
-        ro = np.array([props[int(p)][2] for p in ep])  # type: ignore[index]
+        E = _per_part(ep, lambda p: props[p][0])
+        nu = _per_part(ep, lambda p: props[p][1])
+        ro = _per_part(ep, lambda p: props[p][2])
         if kind == "shell":
             nn = e.nodes[ok, :4]
             ii = idx[ok, :4].copy()
@@ -866,9 +937,7 @@ def time_steps(
             base = diag if isdo == 1 else side
             length = np.where(tri, 2.0, 1.0) * area / base
             c = np.sqrt(E / (ro * (1 - nu**2)))
-            t = np.array(
-                [_shell_thickness(_sec(part_recs.get(int(p)), secs)) for p in ep]
-            )
+            t = _per_part(ep, lambda p: _shell_thickness(_sec(part_recs.get(p), secs)))
             own = e.thickness[ok]
             t = np.where(np.isnan(own), t, own)
             mass = area * np.nan_to_num(t) * ro
@@ -876,8 +945,11 @@ def time_steps(
             ii = idx[ok]
             nn = e.nodes[ok]
             ii = np.where(nn > 0, ii, ii[:, 3:4])
-            onept = np.array(
-                [_elform(part_recs, secs, int(p)) in _ONE_POINT for p in ep]
+            onept = (
+                _per_part(
+                    ep, lambda p: float(_elform(part_recs, secs, p) in _ONE_POINT)
+                )
+                > 0
             )
             vol, _, amax = _solid_geometry(
                 nd.xyz[ii], onept if kind == "solid" else None

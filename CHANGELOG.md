@@ -6,6 +6,36 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Loose parts**: `crashmetrics.deck.loose_parts` and `crashmetrics-deck
+  MAIN.k --loose` find the parts, and separate pieces of parts, that are
+  joined to nothing: no shared node, rigid body, joint, weld or tied contact.
+  Tied contacts are checked for distance, so a weld that does not reach its
+  sheet is found. `check_deck` has it as *Connections / Loose parts*.
+- **Units of a whole deck**: `crashmetrics.deck.convert_units` and
+  `crashmetrics-deck MAIN.k --convert mm-s-t --out FOLDER` convert every file
+  of a deck. Curves are converted by what uses them. What is not known is
+  listed, and the deck is then not written. Mass, centre of gravity, time step
+  and speed are compared before and after.
+- MCP server (DATA GOES TO AI SERVER): `find_loose_parts` and
+  `check_unit_conversion` (writes nothing), 39 tools in all.
+- Guides "Loose parts" and "Convert a deck to other units", and example 43.
+
+### Changed
+
+- The deck check of a full car (1.2 million elements) takes about 20 s, not 75:
+  values of a part are worked out once, and the part table is remembered.
+
+### Fixed
+
+- **Curves and tables with a scale factor and an offset** (SFA and OFFA, SFO
+  and OFFO): the offset is added before scaling, as LS-DYNA does; it was added
+  after it. Affects `crashmetrics.deck.curves` and
+  `crashmetrics.materials.read_keyword`, only where both are used.
+- `*CONTROL_UNITS` was read as length, mass, time; its order is length, time,
+  mass. The units were then seen from the materials instead.
+
 ## [0.29.0] - 2027-01-01
 
 ### Added

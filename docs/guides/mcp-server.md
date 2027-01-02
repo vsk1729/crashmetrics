@@ -137,6 +137,8 @@ The question shows the title of the tool, with the label.
 | You ask | The AI uses |
 | --- | --- |
 | Can I submit this deck tonight? Show me the cards to correct. | `check_deck`, `deck_cards` |
+| Is any part of this deck loose? | `find_loose_parts` |
+| Can this deck be converted to mm-s-t, and what is left to do by hand? | `check_unit_conversion` |
 | What will this deck run, and does it write what I need afterwards? | `deck_load_case` |
 | Can I trust loop 3? | `check_run` |
 | Where does the energy go, and what changed in loop 2? | `load_paths`, `compare_runs` |
@@ -172,6 +174,8 @@ answer.
 | `list_files` | List runs, decks and tests | file and folder names |
 | `deck_summary` | Parts, mass and centre of gravity of a deck | deck title, part names, masses, thicknesses, material names |
 | `check_deck` | Check a deck before the run | IDs and names with a problem, file names, the smallest time step |
+| `find_loose_parts` | Parts of a deck that are joined to nothing | part names and IDs, masses, positions, names of tied contacts |
+| `check_unit_conversion` | What changing the units of a deck would change, and what it cannot | keyword names and counts, file names and lines, values not converted, mass, centre of gravity, time step, speed |
 | `deck_load_case` | Load case and outputs of a deck | end time, velocities, walls, contact names, output settings |
 | `deck_time_step` | Time step and mass scaling of a deck | part names, element IDs, time steps, added mass |
 | `deck_cards` | Show cards of a deck | the lines of the cards asked for, as they are in the deck |

@@ -492,6 +492,11 @@ reader had to choose, it says so here.
 | ⚠️ Node sampling | SAE J211: sample well above the channel class | nodout at most 1 / (10 x CFC): 0.1 ms for CFC 1000 | `output_requirements(..., cfc=)` |
 | ⚠️ Contact coverage | Contacts can use segment, node and element sets | Only part, part-set and all-part contacts are counted (type 6: all parts except those of the set); others make the result INFO | |
 | Unknown keywords | — | Kept and written back unchanged; listed in `DeckInfo.unknown` and the check sheet | |
+| Curve offsets | The offset is added before the scale factor: SFA × (value + OFFA) | The same for curves and for the values of tables | |
+| ⚠️ Tying distance | Nodes near enough to a segment are tied | The larger of 0.6 × (sum of the thicknesses) and 0.05 × (shorter diagonal of the segment); negative SST or MST: 0.6 × abs(SST + MST) alone. Used for every tied, spot weld and tiebreak contact; boxes and thickness scale factors are not applied | |
+| ⚠️ Main group | — | The group with the most parts; weld parts are those with `*MAT_100` | |
+| ⚠️ Logarithmic rates | A table of strain rates with a negative first value holds natural logarithms | Converted by adding ln(factor); if the first would no longer be negative, the slowest curve is repeated at ln = -1 | |
+| Order of `*CONTROL_UNITS` | Length, time, mass, temperature | The same; a unit name in another place is also understood | |
 | Units | `*CONTROL_UNITS`, else none in the file | `*CONTROL_UNITS`, else a vote of the materials' density and modulus | `unit_system=` |
 
 ## HTML report, pictures and node results

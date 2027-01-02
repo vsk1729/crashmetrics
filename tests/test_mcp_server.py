@@ -64,6 +64,8 @@ CALLS = {
     "list_files": {},
     "deck_summary": {"deck": DECK},
     "check_deck": {"deck": DECK},
+    "find_loose_parts": {"deck": DECK},
+    "check_unit_conversion": {"deck": DECK, "to_system": "mm-s-t"},
     "deck_load_case": {"deck": DECK},
     "deck_time_step": {"deck": DECK},
     "deck_cards": {"deck": DECK, "keyword": "PART", "id": 2},
@@ -363,7 +365,8 @@ def test_include_files_outside_are_not_read(area, how):
     tools = CrashTools(SharedFolders([shared]))
     everything = "\n".join([
         tools.check_deck("main.k"), tools.deck_summary("main.k"),
-        tools.deck_cards("main.k", "*")])
+        tools.deck_cards("main.k", "*"), tools.find_loose_parts("main.k"),
+        tools.check_unit_conversion("main.k", "mm-s-t", "mm-ms-kg")])
     assert "SECRET" not in everything
     assert "Include files" in everything and "in the folders given" in everything
     # The same deck without a limit reads the file.

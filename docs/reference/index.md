@@ -11,7 +11,7 @@ dataclass, so `dataclasses.asdict(result)` turns it into a plain dict.
 | [`pedestrian`](pedestrian.md) | HIC, headform and legform grid scoring, Flex-PLI, AIS-100 |
 | [`pedestrian.clearance`](clearance.md) | Bonnet clearance to the hard parts, deformation space needed, headform impacts from nodout: bottoming out, its time and cause, why a point is red; a synthetic bonnet and its impacts (`pedestrian.synthetic`) |
 | [`mesh`](mesh.md) | Nodes, elements and part titles of an LS-DYNA keyword file; node coordinates per part |
-| [`deck`](deck.md) | LS-DYNA keyword decks: every include and parameter read, parts with mass and centre of gravity, time step estimate, checks (missing includes and IDs, duplicates, contacts, welds), load case and output requirements, edits written back unchanged elsewhere, DOE variants; `crashmetrics-deck` command |
+| [`deck`](deck.md) | LS-DYNA keyword decks: every include and parameter read, parts with mass and centre of gravity, time step estimate, checks (missing includes and IDs, duplicates, contacts, welds), load case and output requirements, loose parts, edits written back unchanged elsewhere, DOE variants, conversion of the whole deck to other units; `crashmetrics-deck` command |
 | [`head`](head.md) | DAMAGE, BrIC, loading phase |
 | [`neck`](neck.md) | Neck loads, occipital condyle moment, R94 limits, Nij |
 | [`thorax`](thorax.md) | Chest deflection, VC, THOR Rmax and abdomen, CTI |
@@ -50,4 +50,4 @@ dataclass, so `dataclasses.asdict(result)` turns it into a plain dict.
 | [`margins`](margins.md) | Distance to performance limits as continuous ML targets |
 | [`materials`](materials.md) | Tensile tests: read (CSV, text, xlsx), clean, properties (E, Rp0.2, Rm, Ag, A); Lüders plateau, machine compliance; mean curve and scatter of several specimens; true stress, necking, plastic strain, Swift / Voce / Hockett-Sherby / Swift-Voce extrapolation, n and K; Cowper-Symonds and Johnson-Cook rate fits, strain-rate `*DEFINE_TABLE` with checks; the `*MAT_024` card in any unit system; GISSMO failure: failure curves from fracture tests with their paths (Hosford-Coulomb, Johnson-Cook, tabulated), instability from the forming limit curve, element size regularisation, damage along a path, `*MAT_ADD_DAMAGE_GISSMO` written, read and checked; read, check, convert and compare existing cards; single-element verification deck; material library |
 | [`uncertainty`](uncertainty.md) | Monte Carlo scatter of inputs, probabilistic scores and star ratings |
-| [`mcp_server`](mcp_server.md) | MCP server for AI assistants (⚠️ **data goes to AI server**): 37 read-only tools on the folders you share, data label, log of everything sent, demo data; `crashmetrics-mcp` command |
+| [`mcp_server`](mcp_server.md) | MCP server for AI assistants (⚠️ **data goes to AI server**): 39 read-only tools on the folders you share, data label, log of everything sent, demo data; `crashmetrics-mcp` command |

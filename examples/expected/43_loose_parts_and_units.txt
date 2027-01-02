@@ -1,0 +1,44 @@
+rail.k: 1 group beside the main one: 1 joined to nothing
+  Main: the main group: 1 rail, 2 cover, 9 spot welds
+     116 elements, mass 0.1758, around (100, 20, 1) [mm-ms-kg], node 1000
+  1. FREE: joined to nothing: 3 bracket
+     16 elements, mass 0.02512, around (160, 20, 7) [mm-ms-kg], node 3000
+  *CONTACT_SPOTWELD_ID 1 (rail.k:29): 6 of 8 nodes are near enough to be tied
+
+rail.k: all parts hang together
+  Main: the main group: 1 rail, 2 cover, 3 bracket and 1 more
+     132 elements, mass 0.201, around (100, 20, 1) [mm-ms-kg], node 1000
+
+crash.k: mm-s-t to mm-ms-kg: COMPLETE
+  59 values changed in 9 keyword types, 2 files
+  Same model in mm, ms, kg (before / after):
+    mass [kg]: 20.2663 / 20.2663
+    centre of gravity x [mm]: 0 / 0
+    centre of gravity y [mm]: 0 / 0
+    centre of gravity z [mm]: 120.212 / 120.212
+    smallest time step [ms]: 0.000497977 / 0.000497977
+    end time [ms]: 4 / 4
+    largest initial speed [km/h]: 36 / 36
+| Keyword | Values changed |
+| --- | --- |
+| *CONTROL_TERMINATION | 1 |
+| *DATABASE_BINARY_D3PLOT | 1 |
+| *DATABASE_GLSTAT | 1 |
+| *DATABASE_MATSUM | 1 |
+| *DATABASE_RWFORC | 1 |
+| *ELEMENT_MASS | 48 |
+| *INITIAL_VELOCITY_GENERATION | 1 |
+| *MAT_PIECEWISE_LINEAR_PLASTICITY | 4 |
+| *RIGIDWALL_PLANAR | 1 |
+written: crash.k, mesh_tube.k
+mm-s-t: RO 7.85e-09, E 210000
+mm-ms-kg: RO 7.85e-06, E 210
+
+foam.k: mm-ms-kg to mm-s-t: NOT COMPLETE, do not run it
+  0 values changed in 0 keyword types, 1 file
+  Not converted (1):
+    *MAT_USER_DEFINED_FOAM (foam.k:2): the units of this keyword are not known here
+  Note: 1 curve or table that no converted card uses kept the old units: 7
+not written: 1 point not converted, the first: *MAT_USER_DEFINED_FOAM ( ...
+foam.k: mm-ms-kg to mm-s-t: COMPLETE
+  3 values changed in 2 keyword types, 1 file

@@ -55,6 +55,7 @@ python examples/07_bharat_ncap.py
 | `40_html_report.py` | One HTML page for a made-up crash run, against its baseline: findings, main results and events; the page with its charts, pictures and intrusion map is written to `loop2.html` |
 | `41_why_did_my_run_fail.py` | Why a run failed: a made-up run that became unstable and one that the queue killed; the cause, the part to look at first, what the results show and what to check |
 | `42_euroncap_stars.py` | Euro NCAP 2026 stars: Crash Protection total, a red pelvis that limits the car to 4 stars, and the same car rated in 2027 |
+| `43_loose_parts_and_units.py` | A bracket that its spot welds do not reach, found before the run; a real deck converted from mm-s-t to mm-ms-kg, and a card whose unit is not known |
 | `hic_convergence.py` | Grid search against the exact HIC maximum for several pulses (including a real LS-DYNA head drop), and run times |
 
 The full step-by-step explanations are in the documentation:

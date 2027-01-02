@@ -18,6 +18,8 @@ FAIL, WARN or INFO, with the items concerned and where they are:
   elements without a tied or spot weld contact.
 - **Time step**: the smallest estimated time step, and the mass that
   mass scaling would add (`crashmetrics.deck.model.time_steps`).
+- **Connections**: groups of parts that are joined to nothing
+  (`crashmetrics.deck.loose_parts`).
 - **Unused**: sections, materials, curves and sets nothing refers to;
   keywords not interpreted here (kept unchanged).
 """
@@ -42,6 +44,7 @@ from crashmetrics.deck.bulk import (
     sets,
 )
 from crashmetrics.deck.cards import Record, references
+from crashmetrics.deck.connections import _SURFACE, loose_parts
 from crashmetrics.deck.model import (
     UNIT_SYSTEMS,
     _bond_area,
@@ -60,15 +63,6 @@ __all__ = ["DeckCheck", "DeckSheet", "check_deck"]
 
 _ICON = {"PASS": "✅", "FAIL": "❌", "WARN": "⚠️", "INFO": "ℹ️"}
 
-_SURFACE = {
-    0: "set_segment",
-    1: "set_shell",
-    2: "set_part",
-    3: "part",
-    4: "set_node",
-    6: "set_part",
-}
-"""Contact SSTYP / MSTYP -> what SSID / MSID is (5: all parts)."""
 _IVG = {1: "set_part", 2: "part", 3: "set_node"}
 
 _NAMES = {
@@ -298,12 +292,17 @@ def _items(d: dict[int, list[str]], limit: int = 50) -> tuple[str, ...]:
 
 
 def check_deck(
-    deck: Deck, *, unit_system: str | None = None, mass_scaling_limit: float = 5.0
+    deck: Deck,
+    *,
+    unit_system: str | None = None,
+    mass_scaling_limit: float = 5.0,
+    loose: bool = True,
 ) -> DeckSheet:
     """Check a deck before running it (see the module notes).
 
     ``mass_scaling_limit``: added mass that mass scaling would add, % of
-    the model mass, above which the time step check warns.
+    the model mass, above which the time step check warns. ``loose``: look for
+    parts that are joined to nothing (`loose_parts`).
     """
     checks: list[DeckCheck] = []
     add = checks.append
@@ -462,6 +461,17 @@ def check_deck(
 
     # Contacts and welds
     checks.extend(_contacts(deck, ix, summary))
+    if loose:
+        found = loose_parts(deck)
+        add(
+            DeckCheck(
+                "Connections",
+                "Loose parts",
+                "PASS" if found.passed else "WARN",
+                found.line(),
+                tuple(g.names() for g in found.free),
+            )
+        )
 
     # Time step
     ts = time_steps(deck, unit_system=unit_system or summary.unit_system)
