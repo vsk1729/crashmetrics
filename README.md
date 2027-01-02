@@ -210,8 +210,8 @@ Works offline.
 ## Runnable examples
 
 The [`examples/`](https://github.com/vsk1729/crashmetrics/tree/main/examples)
-folder has 42 scripts, one per topic, from `01_signals_hic.py` to
-`43_loose_parts_and_units.py`, with synthetic data except the five LS-DYNA
+folder has 43 scripts, one per topic, from `01_signals_hic.py` to
+`43_loose_parts_and_units.py`, with synthetic data except the six LS-DYNA
 examples, which read real output files and decks. The test suite checks that
 each one still prints exactly its documented output.
 
