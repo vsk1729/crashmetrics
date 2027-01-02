@@ -8,12 +8,12 @@ import pytest
 
 from crashmetrics.d3plot import D3Elements, D3State, read_d3plot, write_d3plot
 from crashmetrics.d3plot import main as d3plot_main
+from crashmetrics.d3plot._geometry import skin
 from crashmetrics.d3plot.car import CarModel, write_car_run
 from crashmetrics.d3plot.picture import (
     STRAIN_COLOURS,
     VIEWS,
     Scene,
-    _skin,
     encode_png,
     ghost,
     nearest_faces,
@@ -160,7 +160,7 @@ def test_only_the_outside_of_solids_is_drawn():
         [n[i, j, k], n[i + 1, j, k], n[i + 1, j + 1, k], n[i, j + 1, k],
          n[i, j, k + 1], n[i + 1, j, k + 1], n[i + 1, j + 1, k + 1], n[i, j + 1, k + 1]]
         for i in range(2) for j in range(3) for k in range(4)])
-    faces, owner = _skin(bricks, np.arange(24))
+    faces, owner = skin(bricks, np.arange(24))
     assert len(faces) == 2 * (2 * 3 + 3 * 4 + 2 * 4)
     # No face has a node from the inside of the block.
     assert not np.isin(n[1:-1, 1:-1, 1:-1], faces).any()
@@ -170,14 +170,14 @@ def test_only_the_outside_of_solids_is_drawn():
 def test_wedges_and_tetrahedra():
     # A cube of two wedges: 4 triangles and 4 of 5 quadrilaterals outside.
     wedges = np.array([[0, 1, 5, 4, 3, 3, 7, 7], [1, 2, 6, 5, 3, 3, 7, 7]])
-    faces, _ = _skin(wedges, np.arange(2))
+    faces, _ = skin(wedges, np.arange(2))
     sizes = [len(set(f)) for f in faces.tolist()]
     assert sorted(sizes) == [3, 3, 3, 3, 4, 4, 4, 4]
     # Six tetrahedra around the diagonal of a cube: 12 triangles outside.
     ring = [1, 2, 3, 7, 4, 5, 1]
     tetra = np.array([[0, a, b, 6, 6, 6, 6, 6]
                       for a, b in zip(ring[:-1], ring[1:], strict=True)])
-    faces, _ = _skin(tetra, np.arange(6))
+    faces, _ = skin(tetra, np.arange(6))
     assert len(faces) == 12 and all(len(set(f)) == 3 for f in faces.tolist())
 
 

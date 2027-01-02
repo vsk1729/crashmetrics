@@ -58,6 +58,8 @@ curve. How to make yours: [the report guide](guides/html-report.md).
 | Data formats | ISO-MME (ISO/TS 13499) read and write | [Virtual testing](guides/euroncap-virtual-testing.md) |
 | LS-DYNA | binout reader (every output, as the ASCII readers return it), `crashmetrics-binout`; ASCII output readers (nodout, rcforc, sleout, secforc, rwforc, sbtout, abstat and more), `crashmetrics-ascii` to CSV; glstat / matsum energy balance checks, d3hsp run summary, `crashmetrics-energy` command | [binout](guides/binout.md), [ASCII output](guides/lsdyna-ascii.md), [LS-DYNA energy](guides/lsdyna-energy.md) |
 | Whole model (d3plot) | Intrusion maps, pictures of the deformed car, failed elements, plastic strain and hot spots per part, two runs side by side, features and mesh fields for ML, ParaView files; `crashmetrics-d3plot` | [d3plot](guides/d3plot.md) |
+| Section force after the run | Cut any part with any plane in a finished d3plot: force, moment, load split where no section was planned; `crashmetrics-d3plot --section` | [Section force](guides/section-force.md) |
+| Gap between parts | Closest distance over time, such as engine to toe board or battery to sill, with place and first contact; `crashmetrics-d3plot --gap` | [Gap](guides/part-gap.md) |
 | Keyword decks | Includes and parameters read; mass, centre of gravity and time step before the run; missing IDs, duplicates, contacts; load case and output requirements; edits and DOE variants | [Keyword decks](guides/keyword-decks.md) |
 | Loose parts | Parts and pieces of parts that are joined to nothing, with the distance of tied contacts checked; `crashmetrics-deck --loose` | [Loose parts](guides/loose-parts.md) |
 | Units of a whole deck | Every file of a deck in other units; what is not known is listed, never guessed; `crashmetrics-deck --convert` | [Unit conversion](guides/unit-conversion.md) |
@@ -68,7 +70,7 @@ curve. How to make yours: [the report guide](guides/html-report.md).
 | HTML report | One command, one offline HTML file per run with every chart, pictures of the crash, HIC against the limits, intrusion map and the comparison with a baseline; `crashmetrics-report` | [HTML report](guides/html-report.md) |
 | Test vs CAE | ISO/TS 18571 rating and grade, corridor and cross-correlation (CC) rating, peak, timing and RMSE errors | [Test-versus-CAE correlation](guides/test-cae-correlation.md) |
 | Analytics and ML | Batch runs into tables; signal shape features, criteria and design parameters per run as a training set; DOE sampling, margins as targets, sensitivity ranking, probabilistic star ratings | [Batch and analytics](guides/batch-analytics.md), [ML features](guides/ml-features.md), [DOE and sensitivity](guides/doe-sensitivity.md) |
-| AI assistants (MCP) ⚠️ **data goes to AI server** | Ask Claude Desktop, Claude Code, VS Code, Cursor and others about your runs in plain words: 39 tools that read only the folders you share; a log of everything sent; `crashmetrics-mcp` | [Ask an AI](guides/mcp-server.md) |
+| AI assistants (MCP) ⚠️ **data goes to AI server** | Ask Claude Desktop, Claude Code, VS Code, Cursor and others about your runs in plain words: 41 tools that read only the folders you share; a log of everything sent; `crashmetrics-mcp` | [Ask an AI](guides/mcp-server.md) |
 
 ## A first taste
 

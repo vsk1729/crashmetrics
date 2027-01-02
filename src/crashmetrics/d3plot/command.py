@@ -18,9 +18,11 @@ from crashmetrics.d3plot.analysis import (
     part_table,
 )
 from crashmetrics.d3plot.export import write_vtu
+from crashmetrics.d3plot.gaps import part_gap
 from crashmetrics.d3plot.picture import VIEWS, write_picture
 from crashmetrics.d3plot.reader import D3plot, read_d3plot
 from crashmetrics.d3plot.results import ElementPeaks
+from crashmetrics.d3plot.sections import section_force
 from crashmetrics.intrusion import _unit
 
 
@@ -28,10 +30,11 @@ def main(argv: list[str] | None = None) -> int:
     """``crashmetrics-d3plot PATH``: what is in a d3plot, the reading
     checked, a table per part and the strain hot spots.
 
-    ``--map`` adds the intrusion map of a panel, ``--baseline`` the
-    comparison with another run; ``--csv``, ``--svg``, ``--picture`` and
-    ``--vtu`` write files. Exit code 0: read; 1: a check of the reading failed;
-    2: not readable, or a wrong option.
+    ``--map`` adds the intrusion map of a panel, ``--section`` the force
+    through a plane, ``--gap`` the closest distance between parts,
+    ``--baseline`` the comparison with another run; ``--csv``, ``--svg``,
+    ``--picture`` and ``--vtu`` write files. Exit code 0: read; 1: a check of
+    the reading failed; 2: not readable, or a wrong option.
     """
     plain_output()
     args = _arguments(sys.argv[1:] if argv is None else argv)
@@ -50,12 +53,16 @@ def _arguments(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="crashmetrics-d3plot",
         description="Summarise an LS-DYNA d3plot: parts, plastic strain, failed "
-        "elements, hot spots, intrusion map. Parts are given by ID or title "
-        "pattern.",
+        "elements, hot spots, intrusion map, section forces, gaps. Parts are given by "
+        "ID or title pattern.",
     )
     add = parser.add_argument
     add("path", help="d3plot root file or run folder")
-    add("--info", action="store_true", help="only what is in the file, and checks")
+    add(
+        "--info",
+        action="store_true",
+        help="no tables per part, which take long on a large model",
+    )
     add("--parts", nargs="+", metavar="PART", help="limit the tables to these parts")
     add(
         "--exclude",
@@ -88,6 +95,32 @@ def _arguments(argv: list[str]) -> argparse.Namespace:
         "--direction",
         help="direction of intrusion: x, -x, y, -y, z or -z (default: resultant)",
     )
+    add(
+        "--section",
+        nargs="+",
+        metavar="PART",
+        help="force over time through a plane that cuts these parts",
+    )
+    add(
+        "--at",
+        nargs="+",
+        type=float,
+        metavar="POS",
+        help="where --section cuts: one or more positions along --normal "
+        "(default: the middle of the parts)",
+    )
+    add(
+        "--normal",
+        help="direction across the cut: x, -x, y, -y, z or -z (default: the longest "
+        "direction of the parts)",
+    )
+    add(
+        "--gap",
+        nargs="+",
+        metavar="PART",
+        help="closest distance over time from the first part to the others given "
+        "(only one given: to all other parts)",
+    )
     add("--baseline", metavar="PATH", help="another run to compare with, per part")
     add("--csv", metavar="DIR", help="write the tables into this folder")
     add("--svg", metavar="FILE", help="write the intrusion map as a picture")
@@ -107,12 +140,12 @@ def _arguments(argv: list[str]) -> argparse.Namespace:
     # argparse takes the "-x" of "--direction -x" for an option.
     joined: list[str] = []
     for word in argv:
-        if joined and joined[-1] in ("--direction", "--view"):
+        if joined and joined[-1] in ("--direction", "--normal", "--view"):
             joined[-1] += f"={word}"
         else:
             joined.append(word)
     args = parser.parse_args(joined)
-    for name in ("parts", "exclude", "reference", "map"):
+    for name in ("parts", "exclude", "reference", "map", "section", "gap"):
         given = getattr(args, name)
         if given is not None:
             ids = [int(v) if v.isdigit() else v for v in given]
@@ -146,11 +179,17 @@ def _run(args: argparse.Namespace) -> int:
     # Wrong options first: the tables of a large run take a while.
     if args.svg and args.map is None:
         raise ValueError("--svg draws the intrusion map: give its parts with --map.")
-    if args.direction is not None:
-        _unit(args.direction)
+    for direction in (args.direction, args.normal):
+        if direction is not None:
+            _unit(direction)
+    if args.section is None and (args.at is not None or args.normal is not None):
+        raise ValueError("--at and --normal belong to --section: give its parts.")
     if args.every < 1:
         raise ValueError("--every must be 1 or more.")
-    d3 = _open(args.path, args.parts, args.exclude, args.reference, args.map)
+    d3 = _open(
+        args.path,
+        *(args.parts, args.exclude, args.reference, args.map, args.section, args.gap),
+    )
     _chosen(d3, args)
     before = None
     if args.baseline:
@@ -164,14 +203,40 @@ def _run(args: argparse.Namespace) -> int:
     for c in checks:
         print(f"  {'ok' if c.passed else 'CHECK'}: {c.name}: {c.detail}")
     failed = 0 if all(c.passed for c in checks) else 1
-    if not args.info:
+    wanted = args.section is not None or args.gap is not None
+    if wanted or not args.info:
         known = len(d3.notes)
-        written = _tables(d3, before, args)
+        written = [] if args.info else _tables(d3, before, args)
+        written += _histories(d3, args)
         for note in d3.notes[known:]:
             print(f"note: {note}")
         for path in written:
             print(f"written: {path}")
     return failed
+
+
+def _histories(d3: D3plot, args: argparse.Namespace) -> list[Path]:
+    """Section forces and gaps; returns the files written."""
+    written: list[Path] = []
+    folder = Path(args.csv) if args.csv else None
+    if folder:
+        folder.mkdir(parents=True, exist_ok=True)
+    states = [*range(0, d3.n_states, args.every), d3.n_states - 1]
+    if args.section is not None:
+        places = args.at or [None]
+        for k, at in enumerate(places, 1):
+            cut = section_force(d3, args.section, at, args.normal, states=states)
+            print(f"\n{cut.summary()}\n\n{cut.table(args.top)}")
+            if folder:
+                name = "section.csv" if len(places) == 1 else f"section_{k}.csv"
+                written.append(cut.to_csv(folder / name))
+    if args.gap is not None:
+        first, *others = args.gap
+        gap = part_gap(d3, first, others or None, states=states)
+        print(f"\n{gap.summary()}\n\n{gap.table(args.top)}")
+        if folder:
+            written.append(gap.to_csv(folder / "gap.csv"))
+    return written
 
 
 def _tables(d3: D3plot, before: D3plot | None, args: argparse.Namespace) -> list[Path]:

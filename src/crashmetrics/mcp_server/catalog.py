@@ -139,6 +139,16 @@ TOOLS = (
         "part names, node IDs, intrusion values",
     ),
     ToolInfo(
+        "section_force",
+        "Force through a plane, cut after the run (d3plot)",
+        "part names, forces and moments over time",
+    ),
+    ToolInfo(
+        "part_gap",
+        "Closest distance between parts over time (d3plot)",
+        "part names, element IDs, distances, positions",
+    ),
+    ToolInfo(
         "compare_d3plots",
         "Compare two runs part by part (d3plot)",
         "part names, strains, failed elements, displacements",

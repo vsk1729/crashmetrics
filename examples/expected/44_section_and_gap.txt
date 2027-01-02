@@ -1,0 +1,58 @@
+1. Cut a rail after the run
+Front rail LH: cut at (-600, 450, 480), normal (1, 0, 0), 16 shells, area 684
+  largest normal force 259.6 (compression) at 42; largest total force 260.1
+  51 output times, one every 2: a peak between them is not seen
+  from the force resultants of the shells
+| Time | Normal | Shear | Fx | Fy | Fz | Moment | Failed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 14 | -157.1 | 10.06 | -157.1 | 6.285 | -7.856 | 77.82 | 0 |
+| 28 | -126.9 | 8.126 | -126.9 | 5.076 | -6.346 | 67.73 | 0 |
+| 42 | -259.6 | 16.62 | -259.6 | 10.38 | -12.98 | 43.09 | 0 |
+| 56 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 70 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 84 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 100 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+Largest difference from the run's own secforc: 0.0000 kN
+Peak in the secforc at all its times: 274.3 kN, in the d3plot: 259.6 kN
+
+2. Who carries the load at x = -350?
+Load split, from the d3plot:
+  upper       16.3 %  impulse 4156 kN ms, peak 107.7 kN
+  middle      60.0 %  impulse 15290 kN ms, peak 519.2 kN
+  lower       23.7 %  impulse 6050 kN ms, peak 175.6 kN
+
+3. Engine and toe board
+Engine to Toe board: gap 111.2 at the start, smallest 0 at 44
+  first seen touching at 44
+  nearest then: solid 2400064 (part 240 Engine) and shell 2200299 (part 220 Toe board), at (-584.63, -310, 733.27)
+  51 output times, one every 2: what happens between them is not seen
+| Time | Gap | Closing | Engine | Toe board |
+| --- | --- | --- | --- | --- |
+| 0 | 111.2 | 0 | solid 2400064 (part 240) | shell 2200299 (part 220) |
+| 20 | 37.66 | 73.54 | solid 2400064 (part 240) | shell 2200299 (part 220) |
+| 40 | 1.926 | 109.3 | solid 2400064 (part 240) | shell 2200299 (part 220) |
+| 44 | touch | 111.2 | solid 2400064 (part 240) | shell 2200299 (part 220) |
+| 60 | 1.884 | 109.3 | solid 2400064 (part 240) | shell 2200299 (part 220) |
+| 80 | 8.228 | 103 | solid 2400064 (part 240) | shell 2200299 (part 220) |
+| 100 | 14.57 | 96.63 | solid 2400064 (part 240) | shell 2200299 (part 220) |
+Nearer than 20 mm from 27.5 ms on
+
+4. Which part comes near the engine first?
+Engine to all other parts: gap 52.24 at the start, smallest 0 at 44
+  first seen touching at 44
+  nearest then: solid 2400064 (part 240 Engine) and shell 2200299 (part 220 Toe board), at (-584.63, -310, 733.27)
+  nearest part over time: 152 Subframe from 0, 220 Toe board from 16
+  51 output times, one every 2: what happens between them is not seen
+
+5. A real run: projectile through a plate
+| Time | Normal | Shear | Fx | Fy | Fz | Moment | Failed |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 34.99 | -0.002927 | 0.0001984 | -0.002878 | 1.031e-05 | 0.0005662 | 1.392e-05 | 0 |
+| 70.03 | 0.000649 | 0.0004328 | 0.0005271 | 0.0001961 | -0.0005407 | 0.0002231 | 0 |
+| Time | Gap | Closing | Projectile | Plate |
+| --- | --- | --- | --- | --- |
+| 0 | 0.003281 | 0 | solid 5 (part 1) | solid 3480 (part 2) |
+| 34.99 | touch | 0.003281 | solid 58 (part 1) | solid 2597 (part 2) |
+| 70.03 | 0.02632 | -0.02304 | solid 1694 (part 1) | solid 2312 (part 2) |

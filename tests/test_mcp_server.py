@@ -89,6 +89,9 @@ CALLS = {
         "run": RUN1, "parts": ["Toe board"], "reference_parts": ["100"],
         "direction": "-x",
     },
+    "section_force": {"run": RUN1, "parts": ["Front rail LH"], "at": -600,
+                      "normal": "x"},
+    "part_gap": {"run": RUN1, "parts": ["Engine"], "other_parts": ["Toe board"]},
     "compare_d3plots": {"baseline": RUN1, "variant": RUN2},
     "bharat_ncap_2023_score": {
         "driver": {**FRONTAL, "pedal_rearward_mm": 120}, "passenger": FRONTAL,
@@ -557,6 +560,22 @@ def test_intrusion_hint_for_the_wrong_direction(tools):
     largest = re.search(r"largest dynamic ([\d.]+)", good).group(1)
     assert f"along -x the largest value is {float(largest):.4g}" in bad
     assert "Measured from the ground" in tools.intrusion(RUN1, [120])
+
+
+def test_sections_and_gaps_equal_the_library(tools, demo):
+    plot = d3plot.read_d3plot(demo / "runs" / "loop1")
+    cut = d3plot.section_force(plot, "Front rail LH", -600, "x")
+    text = tools.section_force(RUN1, ["Front rail LH"], -600, "x", top=100)
+    assert cut.summary() in text and cut.table(100) in text
+    gap = d3plot.part_gap(plot, 240, 220)
+    text = tools.part_gap(RUN1, ["240"], [220])
+    assert gap.summary() in text and gap.table(15) in text
+    everything = tools.part_gap(RUN1, ["Engine"], every=5)
+    assert "Engine to all other parts" in everything and "from 0" in everything
+    thick = tools.part_gap(RUN1, ["Engine"], ["Toe board"], thickness={220: 21.2})
+    before = float(re.search(r"gap ([\d.]+) at the start", text).group(1))
+    after = float(re.search(r"gap ([\d.]+) at the start", thick).group(1))
+    assert before - after == pytest.approx(10.0, abs=0.06)
 
 
 def test_wrong_units_are_noticed(tools):

@@ -66,6 +66,7 @@ from crashmetrics.mcp_server.arguments import (
     Reference,
     Rows,
     Run,
+    ShellThickness,
     SideValues,
     Source,
     Units,
@@ -1075,6 +1076,84 @@ class CrashTools(InjuryTools):
                 "Measured from the ground: give reference_parts for the vehicle."
             )
         return "\n".join([*lines, *self._notes(plot)])
+
+    def section_force(
+        self,
+        run: Run,
+        parts: Annotated[
+            list[int | str],
+            Field(
+                description="Parts to cut, by ID or title pattern: all that carry the "
+                "load there (inner, outer, reinforcement)",
+                min_length=1,
+            ),
+        ],
+        at: Annotated[
+            float | None,
+            Field(
+                description="Position of the plane along its normal in the undeformed "
+                "model, model units. Empty: the middle of the parts"
+            ),
+        ] = None,
+        normal: Annotated[
+            Literal["x", "-x", "y", "-y", "z", "-z"] | None,
+            Field(
+                description="Direction across the plane. Empty: the longest direction "
+                "of the parts"
+            ),
+        ] = None,
+        thickness: ShellThickness = None,
+        top: Rows = 15,
+        every: Every = 1,
+    ) -> str:
+        """Force and moment over time through a plane that cuts parts (d3plot), also
+        where no cross-section was defined before the run. Tension is positive,
+        compression negative; model units. Peaks between the output times are missed:
+        load_paths is better where the run has a section."""
+        plot = self._d3plot(run)
+        cut = d3.section_force(
+            plot,
+            _parts(parts) or [],
+            at,
+            normal,
+            thickness=thickness,
+            states=self._states(plot, every),
+        )
+        return "\n".join([cut.summary(), "", cut.table(top), *self._notes(plot)])
+
+    def part_gap(
+        self,
+        run: Run,
+        parts: Annotated[
+            list[int | str],
+            Field(
+                description="Parts of one side, by ID or title pattern (engine, "
+                "battery case)",
+                min_length=1,
+            ),
+        ],
+        other_parts: Annotated[
+            list[int | str] | None,
+            Field(
+                description="Parts of the other side (firewall, sill). Empty: all "
+                "parts that do not touch the first ones at the start"
+            ),
+        ] = None,
+        thickness: ShellThickness = None,
+        top: Rows = 15,
+        every: Every = 1,
+    ) -> str:
+        """Closest distance between parts over time (d3plot), surface to surface, with
+        the elements, the place and the first contact; model units."""
+        plot = self._d3plot(run)
+        gap = d3.part_gap(
+            plot,
+            _parts(parts) or [],
+            _parts(other_parts),
+            thickness=thickness or True,
+            states=self._states(plot, every),
+        )
+        return "\n".join([gap.summary(), "", gap.table(top), *self._notes(plot)])
 
     def compare_d3plots(
         self,

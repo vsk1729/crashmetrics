@@ -97,6 +97,8 @@ every scoring module; that is not repeated in each row below.
 | d3plot: every output option | Files built word by word from the format description, for every option that changes the layout: each number read from its place, unknown layouts refused | Synthetic truth | `test_d3plot_layout.py` |
 | d3plot, whole run | LS-DYNA R12 bolted joint against the binout of the same run: displacements, part energies and the axial beam force within 0.2 % of their peaks (interpolated between the output times); largest displacement and smallest thickness equal to published LS-PrePost values; shell energies add up to the part energies to seven digits | Real data, independent implementation (checked locally) | — |
 | d3plot: intrusion map, hot spots, part tables, ML features | A toy footwell with prescribed deformation, strain and failure: every result equal to its formula, also with vehicle motion and freed nodes | Synthetic truth | `test_d3plot.py` |
+| d3plot: section forces | The force inside a projectile (LS-DYNA R14) against mass × acceleration of its rear (0.05 %), the moment within 1 %; cantilevers of shells and solids (R9.2): the same shear in every section, moment = shear × lever (0.03 %, shells); free nodes of a beam grid (R10) in balance to 2.5 %; the made-up car gives back its secforc; bars and sheets with known stress. Locally: a bolted joint (R12) against its pull force (0.1 %), a tensile test (0.01 %), every free node of a plate (0.2 to 0.6 %). Not compared with a secforc of a real run | Real data, closed form, synthetic truth | `test_d3plot_sections.py` |
+| d3plot: gap between parts | Random surfaces against every pair of triangles; known distances of blocks, sheets, wedges and beams; a real projectile before and after the impact. Not compared with another post-processor | Closed form, real data | `test_d3plot_gaps.py` |
 | d3plot: pictures | Which element is in front: panels at every angle without holes, crossing panels, faces seen from the edge; values between the nodes exact for a plane; the outside of bricks, wedges and tetrahedra; the PNG decoded by the standard and compared | Closed form | `test_picture.py` |
 | Made-up car (demo) | The intrusion map returns the prescribed intrusion (0.001 mm); part energies in the d3plot equal the matsum of the same run; the same welds fail as in swforc | Synthetic truth | `test_picture.py` |
 | Head and pulse from nodout | A square-wave head pulse and a half-sine crash with exact speed, crush and delta-V; four unit systems; equal to the functions called step by step | Closed form | `test_node_results.py` |
@@ -187,6 +189,7 @@ Be aware of these gaps when you use the results:
 | Block on plate decks | An LS-PrePost automation project | MIT | Keyword deck checks |
 | Plate buckling (LS-DYNA R14) | A plate buckling study | MIT | binout, rcforc, spcforc, glstat, matsum; its main keyword deck (LS-PrePost 2024/R2) |
 | Ball on a beam grid (LS-DYNA R10), projectile through a plate (LS-DYNA R14) | Ansys example-data | MIT | d3plot |
+| Cantilevers of shells and solids (LS-DYNA R9.2) | Test data of lasso-python | BSD-3-Clause | d3plot |
 | ISO-MME containers | pyisomme | MIT | ISO-MME reader |
 
 Each folder under `tests/data/` has a README with the exact source,

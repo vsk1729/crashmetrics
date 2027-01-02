@@ -5,7 +5,8 @@ sections. d3plot holds every node and element, at 20 to 100 output times:
 where the structure intruded, strained and tore.
 
 ```python
-from crashmetrics.d3plot import read_d3plot, intrusion_map, hot_spots
+from crashmetrics.d3plot import (
+    hot_spots, intrusion_map, part_gap, read_d3plot, section_force)
 
 d3 = read_d3plot("run/d3plot")            # finds d3plot01, d3plot02 ...
 print(d3.summary())                        # size, parts, what is stored
@@ -14,6 +15,8 @@ d3.max_plastic_strain(by="part")           # worst element of every part
 d3.failed_elements().by_part()             # deleted elements and when
 hot_spots(d3, threshold=0.2)               # places with high strain
 intrusion_map(d3, "Toe board*", reference_parts="Rear floor*", direction="-x")
+section_force(d3, "Front rail LH", at=-600, normal="x")      # cut it after the run
+part_gap(d3, "Engine", "Toe board*")       # closest distance over time
 ```
 
 1. **Read** (`read_d3plot`): geometry, parts with titles, times;
@@ -28,12 +31,17 @@ intrusion_map(d3, "Toe board*", reference_parts="Rear floor*", direction="-x")
    `intrusion_history` for chosen nodes over time.
 4. **Hot spots** (`hot_spots`): one entry per place instead of a list of
    neighbouring elements.
-5. **Runs side by side** (`part_table`, `compare_parts`) and **machine
+5. **Section forces** (`section_force`): force and moment through any plane,
+   also where no cross-section was defined before the run;
+   `section_output` gives them to `crashmetrics.loadpath`.
+6. **Gaps** (`part_gap`): the closest distance between parts over time,
+   surface to surface, with the place and the first contact.
+7. **Runs side by side** (`part_table`, `compare_parts`) and **machine
    learning** (`run_features` for one row per run, `write_npz` for the
    fields on the mesh). `write_vtu` for ParaView.
-6. **Pictures** (`write_picture`): the deformed model as a PNG file, plastic
+8. **Pictures** (`write_picture`): the deformed model as a PNG file, plastic
    strain in colour, from any side; no graphics card and no post-processor.
-7. **Checks** (`D3plot.verify`): the reading checked against quantities the
+9. **Checks** (`D3plot.verify`): the reading checked against quantities the
    file holds twice, on your own file.
 
 The reader was written from the public format description of LS-DYNA's
@@ -63,6 +71,7 @@ from crashmetrics.d3plot.analysis import (
 )
 from crashmetrics.d3plot.command import main
 from crashmetrics.d3plot.export import write_npz, write_vtu
+from crashmetrics.d3plot.gaps import PartGap, part_gap
 from crashmetrics.d3plot.picture import write_picture
 from crashmetrics.d3plot.reader import (
     BEAM_FORCES,
@@ -78,6 +87,11 @@ from crashmetrics.d3plot.results import (
     FailedElements,
     PartFailure,
     PartPeak,
+)
+from crashmetrics.d3plot.sections import (
+    SectionCut,
+    section_force,
+    section_output,
 )
 from crashmetrics.d3plot.writer import D3State, write_d3plot
 
@@ -95,9 +109,11 @@ __all__ = [
     "IntrusionPoint",
     "PartChange",
     "PartFailure",
+    "PartGap",
     "PartPeak",
     "PartResult",
     "PartTable",
+    "SectionCut",
     "UnsupportedD3plot",
     "compare_parts",
     "comparison_table",
@@ -107,9 +123,12 @@ __all__ = [
     "intrusion_history",
     "intrusion_map",
     "main",
+    "part_gap",
     "part_table",
     "read_d3plot",
     "run_features",
+    "section_force",
+    "section_output",
     "write_d3plot",
     "write_npz",
     "write_picture",

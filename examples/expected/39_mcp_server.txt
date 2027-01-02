@@ -1,4 +1,4 @@
-39 tools, for example:
+41 tools, for example:
   deck_summary: Parts, mass and centre of gravity of a deck [DATA GOES TO AI SERVER]
   check_deck: Check a deck before the run [DATA GOES TO AI SERVER]
   find_loose_parts: Parts of a deck that are joined to nothing [DATA GOES TO AI SERVER]

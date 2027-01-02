@@ -62,6 +62,13 @@ Reference = Annotated[
         "title pattern: displacements are measured from them. Empty: from the ground"
     ),
 ]
+ShellThickness = Annotated[
+    dict[int, float] | None,
+    Field(
+        description="Shell thickness by part ID, for parts without one in the file "
+        "(rigid ones, or ENGFLG 2). Ask the user for it"
+    ),
+]
 Rows = Annotated[int, Field(description="Rows per table", ge=1, le=100)]
 Every = Annotated[
     int, Field(description="Read every N-th state (faster on large models)", ge=1)

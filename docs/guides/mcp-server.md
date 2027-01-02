@@ -152,6 +152,8 @@ The question shows the title of the tool, with the label.
 | Why did my run fail, and which part do I look at? | `why_run_failed` |
 | OLC and delta-V at the B-pillar? | `crash_pulse` |
 | How far does the toe board move into the car, relative to the rear floor? | `intrusion` |
+| What force goes through the left front rail at x = -600? There is no section there. | `section_force` |
+| How near does the engine come to the toe board, and when? | `part_gap` |
 | How well does the CAE pulse match the test? | `list_channels`, `compare_channels` |
 | Chest compression is 32 mm. How many Bharat NCAP points do I win with 28 mm? | `bharat_ncap_2023_score` |
 | How many Euro NCAP points and which colour does the driver get in the pole test? | `euroncap_2026_test_score` |
@@ -197,6 +199,8 @@ answer.
 | `d3plot_parts` | Strain, failure and energy per part (d3plot) | part names, strains, failed elements, displacements |
 | `strain_hot_spots` | Places with high plastic strain (d3plot) | part names, element IDs, positions, strains |
 | `intrusion` | Intrusion of a panel (d3plot) | part names, node IDs, intrusion values |
+| `section_force` | Force through a plane, cut after the run (d3plot) | part names, forces and moments over time |
+| `part_gap` | Closest distance between parts over time (d3plot) | part names, element IDs, distances, positions |
 | `compare_d3plots` | Compare two runs part by part (d3plot) | part names, strains, failed elements, displacements |
 | `bharat_ncap_2023_score` | Bharat NCAP (AIS-197, 2023) points and stars from values | the scores of the values given |
 | `bharat_ncap_2023_frontal_test` | Bharat NCAP (AIS-197, 2023) frontal points from an ISO-MME test | the injury values and scores |

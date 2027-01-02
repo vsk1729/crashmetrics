@@ -467,6 +467,11 @@ something else, the choice is listed here (see also
 | Thinning | — | 100 x (1 - thickness / thickness in the first state) | |
 | ⚠️ Part titles | One number per title | In files up to R10 it is the part ID, in files from R12 on the position of the part in the model. Where both would fit, the version decides (R11 as R10); titles that fit neither are left out, with a note | |
 | ⚠️ Beam integration points | The description lists the axial stress third; a real R10 file has it first | Plastic strain only if the axial stress in first place follows the axial force and the values can be plastic strains | |
+| ⚠️ Section force sign | secforc: the components depend on the normal in the deck | `normal_force`: tension positive, compression negative; `force` in global axes, what the side in front of the plane does to the side behind it | `normal=` |
+| ⚠️ Section force source | Resultants and stresses may both be there | Resultants of shells, in the axes that fit the stresses of the whole model better; if those of the cut shells fit their stresses with a correlation below 0.9, the stresses with `CHECK`; solids with eight points from all of them; nodes within 1e-5 of the size of the parts count as behind the plane | — |
+| ⚠️ Layers through the thickness | The order is not described for MAXINT other than 3 | The order in which bent elements have a stress that grows with the height; Gauss weights; for three layers of NIP points, the parabola through them | `layers=` |
+| ⚠️ Two parts touch | — | Gap at most a tenth of both half shell thicknesses; for solids, when they meet | `touch=` |
+| Gap between parts | — | Between faces, less half the current shell thickness on both sides; without a second side, parts that are joined to the first or touch it at the first time are left out, with a note | `thickness=`, `b=` |
 | Displacements instead of coordinates | IU 2 (newer versions) | Recognised by the flag, or by values close to zero in the first state; both are given | |
 | States behind the end marker | — | Not part of the run (left by an earlier, longer run) | |
 | Restarts | — | A state at or before the previous time replaces the states from that time on (as for binout) | |

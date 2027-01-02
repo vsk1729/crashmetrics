@@ -18,14 +18,32 @@ follow [Semantic Versioning](https://semver.org/).
   of a deck. Curves are converted by what uses them. What is not known is
   listed, and the deck is then not written. Mass, centre of gravity, time step
   and speed are compared before and after.
-- MCP server (DATA GOES TO AI SERVER): `find_loose_parts` and
-  `check_unit_conversion` (writes nothing), 39 tools in all.
-- Guides "Loose parts" and "Convert a deck to other units", and example 43.
+- **Section force after the run**: `crashmetrics.d3plot.section_force` and
+  `crashmetrics-d3plot RUN --section PART --at -600 --normal x` cut any part of
+  a finished d3plot with any plane and give force, moment, centroid and area over
+  time, where no `*DATABASE_CROSS_SECTION` was planned. Solids, thick shells,
+  shells and beams. `section_output` gives the sections to
+  `crashmetrics.loadpath`, for example for a load split.
+- **Gap between parts**: `crashmetrics.d3plot.part_gap` and
+  `crashmetrics-d3plot RUN --gap Engine "Toe board*"` give the closest distance
+  over time, surface to surface less the shell thickness, with the elements, the
+  place and the first contact. Without a second side it finds the part that comes
+  near first.
+- MCP server (DATA GOES TO AI SERVER): `find_loose_parts`,
+  `check_unit_conversion` (writes nothing), `section_force` and `part_gap`, 41
+  tools in all.
+- Guides "Loose parts", "Convert a deck to other units", "Section force from a
+  d3plot" and "Gap between parts", and examples 43 and 44.
 
 ### Changed
 
 - The deck check of a full car (1.2 million elements) takes about 20 s, not 75:
   values of a part are worked out once, and the part table is remembered.
+- The shells of the made-up car carry the section forces of its run, so a cut
+  through its d3plot gives back its secforc. Their stresses are different from
+  before; its motion, strains and energies are the same.
+- `crashmetrics-d3plot --info` leaves out the tables per part, but still gives
+  `--section` and `--gap`.
 
 ### Fixed
 

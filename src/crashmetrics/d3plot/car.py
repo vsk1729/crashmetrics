@@ -37,7 +37,12 @@ from typing import cast
 import numpy as np
 from numpy.typing import NDArray
 
-from crashmetrics.d3plot._geometry import element_centres, shell_area
+from crashmetrics.d3plot._geometry import (
+    element_centres,
+    shell_area,
+    shell_axes,
+    shell_gradients,
+)
 from crashmetrics.d3plot.results import D3Elements
 from crashmetrics.d3plot.synthetic import _smooth
 from crashmetrics.d3plot.writer import D3State, write_d3plot
@@ -746,6 +751,7 @@ class CarModel:
         # The energy of a part of the run is that of its matsum.
         energies = self.run.part_energies(times)
         columns = {int(p): j for j, p in enumerate(energies.part_ids)}
+        rings, sections = self._rings(shells, times)
         welds = elements.get("beam")
         failed_at = np.where(
             np.isfinite(self.run.weld_failure_time), self.run.weld_failure_time, np.inf
@@ -758,11 +764,13 @@ class CarModel:
             there &= highest < self.failure_strain
             eps = highest
             sigma = np.where(eps > 0, 0.30 + 0.35 * np.sqrt(eps), 0.0)
-            stress = np.zeros((len(shells), 1, 6))
-            stress[:, 0, 0] = -sigma
+            corners = x[shells.nodes]
             speed2 = (v**2).sum(axis=1)
             thickness = t0 * (1.0 - 0.4 * eps)
-            volume = shell_area(x[shells.nodes]) * thickness
+            stress, resultants = _carried(
+                corners, sigma, thickness, rings, sections[:, i], there
+            )
+            volume = shell_area(corners) * thickness
             density = 0.05 * eps
             density[shells.part_ids == _TOE] *= 6.0
             for pid, j in columns.items():
@@ -784,6 +792,7 @@ class CarModel:
                 velocity=v,
                 shell={
                     "stress": stress,
+                    "resultants": resultants,
                     "plastic_strain": eps[:, None],
                     "thickness": thickness,
                     "energy_density": density,
@@ -798,6 +807,69 @@ class CarModel:
                 },
                 mass=mass,
             )
+
+    def _rings(
+        self, shells: D3Elements, times: FloatArray
+    ) -> tuple[IntArray, FloatArray]:
+        """The shells around each part with a section, 16 to a ring, (rings,
+        16), and the force that a ring carries at each time, (rings, times, 3),
+        from the front of the car on what is behind it."""
+        out = self.run.section_output(times)
+        found: list[IntArray] = []
+        force: list[FloatArray] = []
+        for k, sid in enumerate(out.ids):
+            vector = np.stack([out.data[f"{a}_force"][:, k] for a in "xyz"], axis=1)
+            if self.run.sections()[sid][1].direction[0] > 0:
+                vector = -vector
+            for pid, name in PART_NAMES.items():
+                if name == out.names[sid]:
+                    mine = np.flatnonzero(shells.part_ids == pid).reshape(-1, 16)
+                    found.append(mine)
+                    force.append(np.broadcast_to(vector, (len(mine), *vector.shape)))
+        if not found:
+            return np.zeros((0, 16), dtype=np.int64), np.zeros((0, len(times), 3))
+        return np.concatenate(found), np.concatenate(force)
+
+
+def _carried(
+    corners: FloatArray,
+    sigma: FloatArray,
+    thickness: FloatArray,
+    rings: IntArray,
+    force: FloatArray,
+    there: NDArray[np.bool_],
+) -> tuple[FloatArray, FloatArray]:
+    """Stresses (n, 1, 6) and force resultants (n, 8) of the shells. Those of
+    the rings carry the given forces, so a cut anywhere through such a part
+    gives the force of its section; the others are pressed along x."""
+    full = np.zeros((len(corners), 3, 3))
+    full[:, 0, 0] = -sigma
+    g, e3, _ = shell_gradients(corners)
+    front = g[:, 0] + g[:, 3]
+    wide = np.linalg.norm(front, axis=1)
+    d = front / np.where(wide > 0, wide, 1.0)[:, None]
+    # The elements that are left share the force by their width.
+    total = (wide * there)[rings].sum(axis=1)
+    share = force / np.where(total > 0, total, 1.0)[:, None]
+    t = np.zeros_like(front)
+    t[rings] = share[:, None, :]
+    along = (t * d).sum(axis=1)
+    both = t[:, :, None] * d[:, None, :]
+    n = (
+        both
+        + both.transpose(0, 2, 1)
+        - along[:, None, None] * d[:, :, None] * d[:, None, :]
+    )
+    mine = np.zeros(len(corners), dtype=bool)
+    mine[rings] = True
+    full[mine] = n[mine] / thickness[mine, None, None]
+    stress = full[:, [0, 1, 2, 0, 1, 2], [0, 1, 2, 1, 2, 0]][:, None, :]
+    axes = shell_axes(corners, e3, invariant=False)
+    local = np.einsum("nai,nij,nbj->nab", axes, full, axes) * thickness[:, None, None]
+    resultants = np.zeros((len(corners), 8))
+    for column, (a, b) in enumerate(((0, 2), (1, 2), (0, 0), (1, 1), (0, 1)), 3):
+        resultants[:, column] = local[:, a, b]
+    return stress, resultants
 
 
 def _toe_node(y: float, row: int) -> int:

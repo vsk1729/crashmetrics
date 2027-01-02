@@ -19,6 +19,11 @@
         - IntrusionMap
         - IntrusionPoint
         - intrusion_history
+        - section_force
+        - SectionCut
+        - section_output
+        - part_gap
+        - PartGap
         - write_picture
         - hot_spots
         - hot_spot_table
